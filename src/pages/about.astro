@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { CIVICS_META } from '../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026 } from '../data/officials-2026';
+
+const canonical = `${SITE.url}/about/`;
+const title = `About ${SITE.name} — Independent 2026 USCIS 128-Question Civics Study Tool`;
+const description = `About ${SITE.name} (${SITE.domain}): an independent civic education study tool using public-domain USCIS Form M-1778 study materials. Not affiliated with USCIS or DHS.`;
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: canonical,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: canonical },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm sm:text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+    <header class="border-b pb-6 space-y-2" style="border-color:rgba(34,34,34,0.2)">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:#9B1C1C">
+        Independent Civic Education Resource
+      </p>
+      <h1 class="text-3xl font-bold" style="color:#14213D">About {SITE.name}</h1>
+      <p class="text-xs font-mono" style="color:var(--mf-muted,#444444)">
+        {SITE.domain} · Based on public-domain USCIS Form {CIVICS_META.formNumber} · Officials updated {FEDERAL_OFFICIALS_2026.asOfDate}
+      </p>
+    </header>
+
+    <section
+      class="border-2 p-5 space-y-2"
+      style="background:var(--mf-surface-alt,#F2EFE9);border-color:#9B1C1C"
+    >
+      <h2 class="text-base font-bold uppercase tracking-wide" style="color:#9B1C1C">
+        Official Non-Affiliation &amp; Government Disclaimer
+      </h2>
+      <p class="text-sm" style="color:#14213D">
+        <strong>{SITE.name} ({SITE.domain}) is an independent civic education study tool and is NOT affiliated with, endorsed by, sponsored by, or connected to U.S. Citizenship and Immigration Services (USCIS), the U.S. Department of Homeland Security (DHS), or any U.S. government agency.</strong>{' '}
+        All 128 civics questions and study guidelines are adapted from public-domain educational materials published by USCIS (Form {CIVICS_META.formNumber}) at{' '}
+        <a href={CIVICS_META.officialSourceUrl} target="_blank" rel="noopener noreferrer" class="font-semibold underline" style="color:#9B1C1C">
+          uscis.gov/citizenship
+        </a>. Nothing on this website constitutes legal or immigration advice.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold" style="color:#14213D">Why We Built {SITE.name}</h2>
+      <p>
+        When USCIS rolled out the 128-question naturalization civics test on October 20, 2025 (increasing the oral exam from 10 to 20 spoken questions), many applicants discovered that legacy 100-question apps and passive multiple-choice quizzes did not match the real interview desk experience.
+      </p>
+      <p>
+        {SITE.name} runs directly in your web browser with zero account signup required. You can practice spoken recall with audio read-aloud, load your exact state’s 2026 Governor, U.S. Senators, and State Capital, switch into 65/20 Senior mode (the 20 starred questions), drill English reading and writing sentences, or study side by side in English and Spanish.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-xl font-bold" style="color:#14213D">Editorial Verification &amp; Free Access Model</h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm">
+        <li><strong>Public-Domain Source Alignment:</strong> Every question prompt and accepted answer matches USCIS Form {CIVICS_META.formNumber}.</li>
+        <li><strong>Dynamic Officials Maintenance:</strong> Federal leaders (President, Vice President, Speaker of the House, Chief Justice) and all 50 states plus Washington, D.C. are reviewed regularly, with direct links to official <a href={CIVICS_META.officialUpdatesUrl} target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:#9B1C1C">USCIS Test Updates</a> and <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:#9B1C1C">House.gov</a> for final pre-interview verification.</li>
+        <li><strong>Transparent Support Model:</strong> Core 128-question drills, 50-state lookup pages, and handbook guides are free to use. Optional one-time printable/offline Pro study packs ({SITE.priceDisplay}, backed by our <a href="/refund/" class="underline font-semibold" style="color:#9B1C1C">14-day refund policy</a>) and clearly labeled reader-supported placements help keep the platform online without recurring subscriptions.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-2 border-t pt-6" style="border-color:rgba(34,34,34,0.2)">
+      <h2 class="text-xl font-bold" style="color:#14213D">Contact &amp; Corrections</h2>
+      <p>
+        Spotted a newly sworn-in official, a translation improvement, or a technical issue? Email us anytime at{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:#9B1C1C">{SITE.email}</a>. We review correction notices promptly.
+      </p>
+      <p class="text-xs pt-2 flex flex-wrap gap-4">
+        <a href="/privacy/" class="underline">Privacy Policy</a>
+        <a href="/terms/" class="underline">Terms of Service</a>
+        <a href="/refund/" class="underline">14-Day Refund Policy</a>
+        <a href="/practice/" class="underline font-semibold" style="color:#14213D">Start Practicing →</a>
+      </p>
+    </section>
+  </article>
+</BaseLayout>

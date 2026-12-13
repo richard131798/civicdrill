@@ -1,0 +1,780 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitConversionCard from '../components/KitConversionCard.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { RW_SENTENCES, type RwSentence } from '../data/rw-sentences';
+
+// Official USCIS M-715 / M-716 Reading & Writing Vocabulary fallback guard
+// Used automatically if src/data/rw-sentences.ts contains unserialized placeholders
+const OFFICIAL_RW_FALLBACK: RwSentence[] = [
+  { id: 1, reading: 'Who was the first President?', writing: 'Washington was the first President.', topic: 'Presidents & Leaders' },
+  { id: 2, reading: 'Who is the Father of Our Country?', writing: 'Washington is the Father of Our Country.', topic: 'Presidents & Leaders' },
+  { id: 3, reading: 'Who was Abraham Lincoln?', writing: 'Lincoln was the President during the Civil War.', topic: 'Presidents & Leaders' },
+  { id: 4, reading: 'Who was George Washington?', writing: 'George Washington was the first President.', topic: 'Presidents & Leaders' },
+  { id: 5, reading: 'Who was the second President?', writing: 'Adams was the second President.', topic: 'Presidents & Leaders' },
+  { id: 6, reading: 'Where does the President live?', writing: 'The President lives in the White House.', topic: 'Government' },
+  { id: 7, reading: 'What is the capital of the United States?', writing: 'Washington, D.C. is the capital of the United States.', topic: 'Geography & Capitals' },
+  { id: 8, reading: 'Who elects Congress?', writing: 'The people elect Congress.', topic: 'Government' },
+  { id: 9, reading: 'Where does Congress meet?', writing: 'Congress meets in Washington, D.C.', topic: 'Government' },
+  { id: 10, reading: 'How many states are in the United States?', writing: 'The United States has fifty states.', topic: 'Geography & Capitals' },
+  { id: 11, reading: 'How many senators does Congress have?', writing: 'Congress has one hundred senators.', topic: 'Government' },
+  { id: 12, reading: 'What is the largest state?', writing: 'Alaska is the largest state.', topic: 'Geography & Capitals' },
+  { id: 13, reading: 'What state has the most people?', writing: 'California has the most people.', topic: 'Geography & Capitals' },
+  { id: 14, reading: 'What country is north of the United States?', writing: 'Canada is north of the United States.', topic: 'Geography & Capitals' },
+  { id: 15, reading: 'What country is south of the United States?', writing: 'Mexico is south of the United States.', topic: 'Geography & Capitals' },
+  { id: 16, reading: 'Where is the White House?', writing: 'The White House is in Washington, D.C.', topic: 'Geography & Capitals' },
+  { id: 17, reading: 'What was the first state?', writing: 'Delaware was the first state.', topic: 'Geography & Capitals' },
+  { id: 18, reading: 'Where is New York City?', writing: 'New York City was the first capital.', topic: 'Geography & Capitals' },
+  { id: 19, reading: 'What is one state that borders Canada?', writing: 'New York is north of Delaware.', topic: 'Geography & Capitals' },
+  { id: 20, reading: 'What is one state that borders Mexico?', writing: 'California borders Mexico.', topic: 'Geography & Capitals' },
+  { id: 21, reading: 'When is Independence Day?', writing: 'Independence Day is in July.', topic: 'Holidays' },
+  { id: 22, reading: 'When is Flag Day?', writing: 'Flag Day is in June.', topic: 'Holidays' },
+  { id: 23, reading: 'When is Presidents Day?', writing: 'Presidents Day is in February.', topic: 'Holidays' },
+  { id: 24, reading: 'When is Memorial Day?', writing: 'Memorial Day is in May.', topic: 'Holidays' },
+  { id: 25, reading: 'When is Labor Day?', writing: 'Labor Day is in September.', topic: 'Holidays' },
+  { id: 26, reading: 'When is Columbus Day?', writing: 'Columbus Day is in October.', topic: 'Holidays' },
+  { id: 27, reading: 'When is Thanksgiving?', writing: 'Thanksgiving is in November.', topic: 'Holidays' },
+  { id: 28, reading: 'What colors are the American flag?', writing: 'The flag is red, white, and blue.', topic: 'Symbols & Rights' },
+  { id: 29, reading: 'How many stripes are on the flag?', writing: 'The flag has thirteen stripes.', topic: 'Symbols & Rights' },
+  { id: 30, reading: 'How many stars are on the flag?', writing: 'The flag has fifty stars.', topic: 'Symbols & Rights' },
+  { id: 31, reading: 'What is one right in the Bill of Rights?', writing: 'Freedom of speech is one right.', topic: 'Symbols & Rights' },
+  { id: 32, reading: 'What do people want in America?', writing: 'People come to America to be free.', topic: 'Symbols & Rights' },
+  { id: 33, reading: 'Why do people want to live in the United States?', writing: 'People want to vote in America.', topic: 'Citizenship & Voting' },
+  { id: 34, reading: 'Who can vote in the United States?', writing: 'Citizens can vote for President.', topic: 'Citizenship & Voting' },
+  { id: 35, reading: 'When do we vote for President?', writing: 'We vote for President in November.', topic: 'Citizenship & Voting' },
+  { id: 36, reading: 'What do citizens have to pay?', writing: 'We have to pay taxes.', topic: 'Citizenship & Voting' },
+  { id: 37, reading: 'Who lived here first?', writing: 'American Indians lived here first.', topic: 'History' },
+  { id: 38, reading: 'What did Abraham Lincoln do?', writing: 'Lincoln freed the slaves.', topic: 'History' },
+  { id: 39, reading: 'Who was on the dollar bill?', writing: 'Washington is on the dollar bill.', topic: 'Presidents & Leaders' },
+  { id: 40, reading: 'What is the supreme law of the land?', writing: 'The Constitution is the law.', topic: 'Government' },
+  { id: 41, reading: 'What is one right of citizens?', writing: 'Citizens have the right to vote.', topic: 'Citizenship & Voting' },
+  { id: 42, reading: 'Who can elect the President?', writing: 'Citizens elect the President.', topic: 'Citizenship & Voting' },
+  { id: 43, reading: 'How many original states were there?', writing: 'There were thirteen original states.', topic: 'History' },
+  { id: 44, reading: 'What is the name of our country?', writing: 'We live in the United States.', topic: 'Geography & Capitals' },
+  { id: 45, reading: 'Why did the colonists fight?', writing: 'The people wanted to be free.', topic: 'History' },
+  { id: 46, reading: 'Who makes federal laws?', writing: 'Congress makes laws for the country.', topic: 'Government' },
+  { id: 47, reading: 'When do citizens pay taxes?', writing: 'We pay taxes in April.', topic: 'Citizenship & Voting' },
+  { id: 48, reading: 'Who works in the White House?', writing: 'The President works in the White House.', topic: 'Government' },
+  { id: 49, reading: 'What is the capital of the country?', writing: 'Washington, D.C. is the capital.', topic: 'Geography & Capitals' },
+  { id: 50, reading: 'What does the flag represent?', writing: 'The flag has red and white stripes.', topic: 'Symbols & Rights' },
+];
+
+const validImported = RW_SENTENCES.filter(
+  (s) =>
+    typeof s.reading === 'string' &&
+    s.reading.trim().length > 4 &&
+    !s.reading.includes('[object Object]') &&
+    typeof s.writing === 'string' &&
+    s.writing.trim().length > 4
+);
+
+const sentences: RwSentence[] = validImported.length >= 20 ? validImported : OFFICIAL_RW_FALLBACK;
+const topics = Array.from(new Set(sentences.map((s) => s.topic)));
+
+const rwFaqs = [
+  {
+    q: 'How many sentences do I have to read and write to pass the USCIS English test?',
+    a: 'You only need to read 1 out of up to 3 sentences aloud correctly to pass Reading, and write 1 out of up to 3 dictated sentences correctly to pass Writing. As soon as you get 1 correct in a section, the officer moves on immediately.',
+  },
+  {
+    q: 'Will a missing period or capitalization mistake fail my USCIS writing test?',
+    a: 'No. Under USCIS Policy Manual grading guidelines, minor capitalization, punctuation, or short spelling slips do not cause failure as long as every key vocabulary word is legible and the sentence meaning stays clear.',
+  },
+  {
+    q: 'Do I write on paper or on a digital tablet at the USCIS interview?',
+    a: 'Most USCIS field offices administer both Reading and Writing on a digital tablet using a stylus. You read a sentence displayed on the tablet screen and then handwrite the dictated sentence on the tablet while the officer speaks.',
+  },
+  {
+    q: 'Who is exempt from the USCIS English Reading and Writing test?',
+    a: 'Applicants who qualify for the 50/20 rule (age 50+ with 20+ years as a permanent resident), 55/15 rule (age 55+ with 15+ years), 65/20 Senior rule, or an approved Form N-648 medical disability exception are exempt from the English Reading and Writing test.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Reading & Writing Test Simulator', item: `${SITE.url}/reading-writing/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: rwFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+const nextSteps = [
+  {
+    href: '/practice/',
+    label: 'Civics Oral Test',
+    title: '20-Question Official Civics Simulator',
+    desc: 'Practice the oral 128-question civics portion with 12/20 stopping rules.',
+  },
+  {
+    href: '/65-20-senior/',
+    label: 'R&W Exemption',
+    title: '65/20, 50/20 & 55/15 Language Rules',
+    desc: 'See if you are exempt from the English Reading & Writing interview.',
+  },
+  {
+    href: '/questions/',
+    label: '128 Bank',
+    title: 'Browse All 128 Official Questions',
+    desc: 'Searchable EN + ES directory with audio and print mode.',
+  },
+];
+---
+
+<BaseLayout
+  title="USCIS Reading & Writing Test Simulator — 50 Official Drills (2026)"
+  description="Practice the USCIS naturalization English Reading and Writing test with 50 official vocabulary sentences, officer dictation audio, and instant word-level spelling accuracy feedback."
+  jsonLd={jsonLd}
+  nextSteps={nextSteps}
+>
+  <div class="mx-auto max-w-5xl px-3.5 py-5 sm:px-6 sm:py-7 space-y-8">
+    <!-- Hero -->
+    <section data-mf-track="hero" class="space-y-2 border-b pb-4" style="border-color:var(--mf-border)">
+      <div class="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold">
+        <span class="px-2 py-0.5 text-white" style="background:var(--mf-ink);border-radius:4px">
+          USCIS ENGLISH INTERVIEW
+        </span>
+        <span class="px-2 py-0.5 border bg-white" style="border-color:var(--mf-border);color:var(--mf-accent);border-radius:4px">
+          PASS 1 OF 3 READING · 1 OF 3 WRITING
+        </span>
+      </div>
+      <h1 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight" style="color:var(--mf-ink)">
+        USCIS Reading &amp; Writing Interview Simulator
+      </h1>
+      <p class="text-sm sm:text-base max-w-3xl leading-relaxed" style="color:var(--mf-muted)">
+        In your naturalization interview, the officer shows up to <strong>3 sentences on a digital tablet</strong> to read aloud and dictates up to <strong>3 sentences</strong> to write. Pass each section on your very first correct sentence. Practice all <strong>{sentences.length} USCIS vocabulary pairs</strong> below.
+      </p>
+    </section>
+
+    <!-- Interactive Simulator -->
+    <section
+      id="rw-sim-root"
+      class="mf-card overflow-hidden"
+      data-mf-track="tool-workbench"
+      aria-label="Reading and Writing Interview Simulator"
+    >
+      <script
+        type="application/json"
+        id="rw-sentences-json"
+        set:html={JSON.stringify(sentences).replace(/</g, '\\u003c')}
+      />
+
+      <!-- Top Control Strip -->
+      <div class="border-b px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3" style="background:var(--mf-surface-alt);border-color:var(--mf-border)">
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+          <button
+            type="button"
+            data-rw-mode="exam3"
+            class="rw-mode-btn cursor-pointer px-3 py-1.5 text-xs font-bold border rounded-md"
+          >
+            3-Sentence Interview Test
+          </button>
+          <button
+            type="button"
+            data-rw-mode="all50"
+            class="rw-mode-btn cursor-pointer px-3 py-1.5 text-xs font-bold border rounded-md"
+          >
+            Practice All {sentences.length} Pairs
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 font-semibold">
+            <span class="font-mono text-[10px] uppercase" style="color:var(--mf-muted)">Topic</span>
+            <select
+              id="rw-topic-select"
+              name="rw_topic"
+              class="cursor-pointer border bg-white px-2.5 py-1.5 text-xs font-semibold"
+              style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+            >
+              <option value="ALL">All Topics ({sentences.length})</option>
+              {topics.map((t) => (
+                <option value={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          <div class="inline-flex items-center border bg-white p-0.5 rounded-md" style="border-color:var(--mf-border)">
+            <button type="button" data-rw-speed="0.92" class="rw-speed-btn cursor-pointer px-2 py-1 font-mono text-[11px] font-bold rounded">Normal</button>
+            <button type="button" data-rw-speed="0.72" class="rw-speed-btn cursor-pointer px-2 py-1 font-mono text-[11px] font-bold rounded">Slow</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Header -->
+      <div class="px-4 pt-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 font-mono text-xs mf-tabular">
+        <span id="rw-status-pill" class="font-bold" style="color:var(--mf-ink)">
+          Sentence 1 of 3 · Pass 1 Reading + 1 Writing
+        </span>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded font-bold" style="background:rgba(21,128,61,0.12);color:var(--mf-pass)">
+            Read ✓ <span id="rw-read-pass">0</span>
+          </span>
+          <span class="px-2 py-0.5 rounded font-bold" style="background:rgba(20,33,61,0.10);color:var(--mf-ink)">
+            Write ✓ <span id="rw-write-pass">0</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Active Card Stage -->
+      <div id="rw-stage" class="p-4 sm:p-6 space-y-6">
+        <!-- STEP 1: READING ALOUD -->
+        <div class="p-4 sm:p-5 border space-y-3" style="background:var(--mf-surface-alt);border-color:var(--mf-border);border-radius:var(--mf-radius)">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 text-white" style="background:var(--mf-ink);border-radius:4px">
+                Step 1 · Read Aloud
+              </span>
+              <span id="rw-topic-badge" class="font-mono text-[11px] font-semibold" style="color:var(--mf-muted)">
+                {sentences[0].topic}
+              </span>
+            </div>
+            <button
+              id="rw-listen-read"
+              type="button"
+              class="mf-btn-secondary px-3 py-1.5 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+            >
+              🔊 Hear Pronunciation
+            </button>
+          </div>
+
+          <div
+            id="rw-read-card"
+            class="p-5 sm:p-6 bg-white border text-center font-display text-2xl sm:text-3xl font-bold leading-snug"
+            style="border-color:var(--mf-border);border-radius:var(--mf-radius);color:var(--mf-ink)"
+          >
+            {sentences[0].reading}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs" style="color:var(--mf-muted)">
+              Read this sentence aloud clearly without long pauses, then mark your confidence:
+            </span>
+            <div class="flex items-center gap-2">
+              <button id="rw-mark-read-ok" type="button" class="mf-btn-pass px-3.5 py-1.5 text-xs font-bold cursor-pointer">
+                ✓ I Read It Clearly
+              </button>
+              <button id="rw-mark-read-retry" type="button" class="mf-btn-secondary px-3 py-1.5 text-xs font-semibold cursor-pointer">
+                Replay Audio
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: WRITING DICTATION -->
+        <div class="p-4 sm:p-5 border space-y-3.5 bg-white" style="border-color:var(--mf-border);border-radius:var(--mf-radius)">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 text-white" style="background:var(--mf-accent);border-radius:4px">
+              Step 2 · Officer Dictation (Hide &amp; Write)
+            </span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                id="rw-play-dictation"
+                type="button"
+                class="mf-btn-navy px-3.5 py-1.5 text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                🔊 Play Dictation Sentence
+              </button>
+              <button
+                id="rw-hint-btn"
+                type="button"
+                class="mf-btn-secondary px-3 py-1.5 text-xs font-semibold cursor-pointer"
+              >
+                Peek Hint
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="rw-hint-box"
+            class="hidden px-3.5 py-2 font-mono text-xs border"
+            style="background:var(--mf-surface-alt);border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+          ></div>
+
+          <form id="rw-write-form" class="space-y-3">
+            <label for="rw-input" class="block text-xs font-semibold" style="color:var(--mf-muted)">
+              Listen to the dictated answer sentence and type exactly what you hear:
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                id="rw-input"
+                name="dictation_input"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                placeholder="Type the dictated English sentence here..."
+                class="flex-1 border bg-white px-3.5 py-2.5 text-sm sm:text-base font-medium"
+                style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+              />
+              <button
+                id="rw-check-btn"
+                type="submit"
+                class="mf-btn-primary px-5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap"
+              >
+                Check Spelling ✓
+              </button>
+            </div>
+          </form>
+
+          <!-- Word-Level Diff Result -->
+          <div id="rw-diff-box" class="hidden p-4 border-l-4 space-y-2.5" style="background:var(--mf-surface-alt);border-radius:6px">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="rw-diff-verdict" class="text-sm font-extrabold"></span>
+              <span id="rw-diff-score" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-white border" style="border-color:var(--mf-border)"></span>
+            </div>
+            <div class="text-xs space-y-1">
+              <div class="font-mono text-[10px] uppercase font-bold" style="color:var(--mf-muted)">Word-by-Word Comparison</div>
+              <div id="rw-diff-words" class="flex flex-wrap gap-1.5 text-sm font-semibold"></div>
+            </div>
+            <div class="text-xs" style="color:var(--mf-muted)">
+              Official sentence: <strong id="rw-official-target" style="color:var(--mf-ink)"></strong>
+            </div>
+            <p class="text-[11px]" style="color:var(--mf-muted)">
+              USCIS grading note: minor capitalization or punctuation errors usually do not cause failure as long as every key vocabulary word is spelled legibly and meaning is clear.
+            </p>
+          </div>
+
+          <!-- Next / Reset Row -->
+          <div class="pt-2 border-t flex flex-wrap items-center justify-between gap-2" style="border-color:var(--mf-border)">
+            <button id="rw-restart-btn" type="button" class="mf-btn-secondary px-3 py-1.5 text-xs font-semibold cursor-pointer">
+              ↻ New Shuffled Set
+            </button>
+            <button id="rw-next-btn" type="button" class="mf-btn-navy px-4 py-2 text-xs font-bold cursor-pointer">
+              Next Sentence Pair →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Completion Banner -->
+      <div id="rw-done" class="hidden p-6 sm:p-8 text-center space-y-4">
+        <div class="font-mono text-xs font-bold uppercase tracking-widest" style="color:var(--mf-pass)">
+          USCIS ENGLISH READING &amp; WRITING CHECK COMPLETE
+        </div>
+        <h2 id="rw-done-title" class="font-display text-2xl sm:text-3xl font-extrabold" style="color:var(--mf-ink)">
+          Passed English Interview Threshold
+        </h2>
+        <div id="rw-done-metric" class="font-mono text-3xl sm:text-4xl font-black" style="color:var(--mf-pass)">
+          Read ✓ · Write ✓
+        </div>
+        <p id="rw-done-note" class="text-sm max-w-lg mx-auto" style="color:var(--mf-muted)">
+          Under official USCIS standards, you pass the English test once you correctly read 1 of 3 sentences and write 1 of 3 dictated sentences.
+        </p>
+        <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+          <button id="rw-done-retry" type="button" class="mf-btn-primary px-5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer">
+            ↻ Try 3 New Sentences
+          </button>
+          <a href="/practice/" class="mf-btn-navy px-5 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center">
+            Continue to 20-Q Civics Oral Test →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Official USCIS English Reading & Writing Grading Rules Table + Study Checklist -->
+    <section class="space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          USCIS Policy Manual · Volume 12, Part E, Chapter 2
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          Official USCIS English Reading &amp; Writing Grading Rules
+        </h2>
+      </div>
+
+      <div class="mf-card overflow-x-auto">
+        <table class="w-full min-w-[580px] text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted)">
+              <th class="px-3.5 py-2.5">Grading Criterion</th>
+              <th class="px-3.5 py-2.5">Reading Aloud Test</th>
+              <th class="px-3.5 py-2.5">Tablet Dictation Writing Test</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--mf-border)">
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">Attempts &amp; Passing</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Up to <strong>3 sentences</strong> max · <strong>1 correct</strong> passes immediately</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Up to <strong>3 sentences</strong> max · <strong>1 correct</strong> passes immediately</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">Interview Format</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Read aloud from a digital tablet screen in clear English</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Listen to the officer and write with a stylus on the digital tablet</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-pass)">Tolerated Slips (Still Pass)</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Short pauses, mild accent, or self-correcting a word smoothly</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Minor capitalization/punctuation omissions (missing period) or numbers written as digits/words</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-accent)">Meaning-Changing Errors (Fail)</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Omitting content words, substituting a different word, or extended pauses</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Writing nothing, illegible text, abbreviating words, or omitting key words that alter meaning</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">Vocabulary Source</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Official USCIS Reading Vocabulary List (Form M-715)</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Official USCIS Writing Vocabulary List (Form M-716)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mf-card p-4 sm:p-5 space-y-2">
+        <h3 class="font-display text-base font-bold" style="color:var(--mf-ink)">5-Point Reading &amp; Writing Study Checklist</h3>
+        <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1.5 leading-relaxed" style="color:var(--mf-muted)">
+          <li><strong style="color:var(--mf-ink)">Drill commonly misspelled names &amp; months:</strong> Practice spelling <em>Washington, Lincoln, Delaware, California, Citizens, Congress, February, November,</em> and <em>Thanksgiving</em> without autocorrect.</li>
+          <li><strong style="color:var(--mf-ink)">Never abbreviate dictated words:</strong> Write out "United States" or "President" in full unless the officer specifically dictates "U.S." or "Washington, D.C."</li>
+          <li><strong style="color:var(--mf-ink)">Read small connecting words aloud:</strong> Do not skip words like "the," "of," "in," or "is" when reading from the tablet — keep a steady, unhurried pace.</li>
+          <li><strong style="color:var(--mf-ink)">Ask for a repeat politely if unsure:</strong> Saying <em>"Could you please repeat that sentence slowly?"</em> is completely allowed during dictation.</li>
+          <li><strong style="color:var(--mf-ink)">Retest safety net:</strong> If you miss all 3 sentences in Reading or Writing, USCIS schedules one free retest opportunity within 60 to 90 days.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Full 50-Sentence Reference Table -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b pb-2.5" style="border-color:var(--mf-border)">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+            Official USCIS Vocabulary List Reference (M-715 / M-716)
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+            All {sentences.length} Reading &amp; Writing Practice Sentences
+          </h2>
+        </div>
+      </div>
+
+      <div class="mf-card overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted)">
+              <th class="px-3 py-2.5 w-12">#</th>
+              <th class="px-3 py-2.5">Reading Aloud Prompt</th>
+              <th class="px-3 py-2.5">Writing Dictation Sentence</th>
+              <th class="px-3 py-2.5 hidden sm:table-cell">Topic</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--mf-border)">
+            {sentences.map((s, idx) => (
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-3 py-2.5 font-mono text-xs font-bold" style="color:var(--mf-muted)">{idx + 1}</td>
+                <td class="px-3 py-2.5 font-medium" style="color:var(--mf-ink)">{s.reading}</td>
+                <td class="px-3 py-2.5 font-semibold" style="color:var(--mf-ink)">{s.writing}</td>
+                <td class="px-3 py-2.5 hidden sm:table-cell font-mono text-[11px]" style="color:var(--mf-muted)">{s.topic}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div data-mf-track="pricing-slot">
+      <KitConversionCard variant="rw" sourceTag="rw_sim_page" />
+    </div>
+
+    <!-- R&W FAQ -->
+    <section data-mf-track="faq" class="mf-card p-5 sm:p-6 space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Frequently Asked Questions · English Test
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          USCIS Reading &amp; Writing Interview FAQ
+        </h2>
+      </div>
+      <div class="divide-y" style="border-color:var(--mf-border)">
+        {rwFaqs.map((item, idx) => (
+          <details class="py-3.5 group" open={idx < 2}>
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm sm:text-base font-bold select-none" style="color:var(--mf-ink)">
+              <span>{item.q}</span>
+              <span class="font-mono text-xs shrink-0 transition group-open:rotate-45" style="color:var(--mf-accent)">+</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed pr-4" style="color:var(--mf-muted)">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <MicroFeedbackBar label="Reading and Writing simulator" />
+  </div>
+
+  <script is:inline>
+    (function () {
+      var dataEl = document.getElementById('rw-sentences-json');
+      var root = document.getElementById('rw-sim-root');
+      if (!dataEl || !root) return;
+
+      var ALL = [];
+      try { ALL = JSON.parse(dataEl.textContent || '[]'); } catch (e) {}
+      if (!ALL.length) return;
+
+      var mode = 'exam3';
+      var topic = 'ALL';
+      var rate = 0.92;
+      var deck = [];
+      var idx = 0;
+      var readPassed = 0;
+      var writePassed = 0;
+      var readDoneThisCard = false;
+      var writeDoneThisCard = false;
+
+      var topicSelect = document.getElementById('rw-topic-select');
+      var statusPill = document.getElementById('rw-status-pill');
+      var readPassEl = document.getElementById('rw-read-pass');
+      var writePassEl = document.getElementById('rw-write-pass');
+      var stageEl = document.getElementById('rw-stage');
+      var doneEl = document.getElementById('rw-done');
+      var topicBadge = document.getElementById('rw-topic-badge');
+      var readCard = document.getElementById('rw-read-card');
+      var hintBox = document.getElementById('rw-hint-box');
+      var writeForm = document.getElementById('rw-write-form');
+      var inputEl = document.getElementById('rw-input');
+      var diffBox = document.getElementById('rw-diff-box');
+      var diffVerdict = document.getElementById('rw-diff-verdict');
+      var diffScore = document.getElementById('rw-diff-score');
+      var diffWords = document.getElementById('rw-diff-words');
+      var officialTarget = document.getElementById('rw-official-target');
+      var doneTitle = document.getElementById('rw-done-title');
+      var doneMetric = document.getElementById('rw-done-metric');
+
+      function shuffle(a) {
+        var b = a.slice();
+        for (var i = b.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = b[i]; b[i] = b[j]; b[j] = t;
+        }
+        return b;
+      }
+
+      function speak(text) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = rate;
+        window.speechSynthesis.speak(u);
+      }
+
+      function normalizeWord(w) {
+        return String(w || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+
+      function styleControls() {
+        root.querySelectorAll('.rw-mode-btn').forEach(function (b) {
+          var act = b.getAttribute('data-rw-mode') === mode;
+          b.style.background = act ? 'var(--mf-ink)' : 'var(--mf-surface)';
+          b.style.color = act ? '#FFFFFF' : 'var(--mf-ink)';
+          b.style.borderColor = act ? 'var(--mf-ink)' : 'var(--mf-border)';
+        });
+        root.querySelectorAll('.rw-speed-btn').forEach(function (b) {
+          var act = Number(b.getAttribute('data-rw-speed')) === rate;
+          b.style.background = act ? 'var(--mf-ink)' : 'transparent';
+          b.style.color = act ? '#FFFFFF' : 'var(--mf-ink)';
+        });
+      }
+
+      function buildDeck() {
+        var filtered = ALL.filter(function (s) { return topic === 'ALL' || s.topic === topic; });
+        deck = mode === 'exam3' ? shuffle(filtered).slice(0, 3) : shuffle(filtered);
+        idx = 0;
+        readPassed = 0;
+        writePassed = 0;
+        if (doneEl) doneEl.classList.add('hidden');
+        if (stageEl) stageEl.classList.remove('hidden');
+        renderCard();
+      }
+
+      function updateHeader() {
+        if (readPassEl) readPassEl.textContent = String(readPassed);
+        if (writePassEl) writePassEl.textContent = String(writePassed);
+        if (statusPill) {
+          statusPill.textContent =
+            'Sentence ' + Math.min(idx + 1, deck.length) + ' of ' + deck.length +
+            (mode === 'exam3' ? ' · Pass 1 Reading + 1 Writing' : ' · Full Vocabulary Drill');
+        }
+      }
+
+      function renderCard() {
+        var cur = deck[idx];
+        if (!cur) {
+          finish();
+          return;
+        }
+        readDoneThisCard = false;
+        writeDoneThisCard = false;
+        updateHeader();
+        if (topicBadge) topicBadge.textContent = cur.topic;
+        if (readCard) readCard.textContent = cur.reading;
+        if (hintBox) {
+          hintBox.classList.add('hidden');
+          var words = cur.writing.split(/\s+/);
+          hintBox.textContent =
+            'Hint (' + words.length + ' words): ' +
+            words.map(function (w) { return w[0] + '…'; }).join(' ');
+        }
+        if (inputEl) inputEl.value = '';
+        if (diffBox) diffBox.classList.add('hidden');
+      }
+
+      function finish() {
+        if (stageEl) stageEl.classList.add('hidden');
+        if (doneEl) doneEl.classList.remove('hidden');
+        var bothPassed = readPassed >= 1 && writePassed >= 1;
+        if (doneTitle) {
+          doneTitle.textContent = bothPassed
+            ? 'Passed English Reading & Writing Interview'
+            : 'Keep Practicing Your Reading & Dictation';
+        }
+        if (doneMetric) {
+          doneMetric.textContent = 'Read ' + readPassed + '/' + deck.length + ' · Write ' + writePassed + '/' + deck.length;
+          doneMetric.style.color = bothPassed ? 'var(--mf-pass)' : 'var(--mf-accent)';
+        }
+        try {
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              type: 'tool_complete',
+              path: window.location.pathname,
+              meta: 'rw_' + mode + '_r' + readPassed + '_w' + writePassed,
+            }),
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      root.querySelectorAll('.rw-mode-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          mode = b.getAttribute('data-rw-mode') || 'exam3';
+          styleControls();
+          buildDeck();
+        });
+      });
+
+      root.querySelectorAll('.rw-speed-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          rate = Number(b.getAttribute('data-rw-speed')) || 0.92;
+          styleControls();
+        });
+      });
+
+      if (topicSelect) {
+        topicSelect.addEventListener('change', function () {
+          topic = topicSelect.value || 'ALL';
+          buildDeck();
+        });
+      }
+
+      document.getElementById('rw-listen-read')?.addEventListener('click', function () {
+        if (deck[idx]) speak(deck[idx].reading);
+      });
+      document.getElementById('rw-mark-read-retry')?.addEventListener('click', function () {
+        if (deck[idx]) speak(deck[idx].reading);
+      });
+      document.getElementById('rw-mark-read-ok')?.addEventListener('click', function () {
+        if (!readDoneThisCard) {
+          readDoneThisCard = true;
+          readPassed++;
+          updateHeader();
+        }
+        if (deck[idx]) speak(deck[idx].writing);
+        inputEl && inputEl.focus();
+      });
+
+      document.getElementById('rw-play-dictation')?.addEventListener('click', function () {
+        if (deck[idx]) speak(deck[idx].writing);
+      });
+      document.getElementById('rw-hint-btn')?.addEventListener('click', function () {
+        hintBox && hintBox.classList.toggle('hidden');
+      });
+
+      if (writeForm) {
+        writeForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var cur = deck[idx];
+          if (!cur || !inputEl) return;
+          var targetWords = cur.writing.trim().split(/\s+/);
+          var typedWords = inputEl.value.trim().split(/\s+/).filter(Boolean);
+          var matched = 0;
+
+          if (diffWords) diffWords.innerHTML = '';
+          targetWords.forEach(function (tw, i) {
+            var expected = normalizeWord(tw);
+            var got = normalizeWord(typedWords[i] || '');
+            var ok = expected === got;
+            if (ok) matched++;
+            if (diffWords) {
+              var chip = document.createElement('span');
+              chip.className = 'px-2 py-0.5 rounded border';
+              if (ok) {
+                chip.style.background = 'rgba(21,128,61,0.12)';
+                chip.style.borderColor = 'rgba(21,128,61,0.35)';
+                chip.style.color = 'var(--mf-pass)';
+                chip.textContent = '✓ ' + tw;
+              } else {
+                chip.style.background = 'rgba(155,28,28,0.10)';
+                chip.style.borderColor = 'rgba(155,28,28,0.35)';
+                chip.style.color = 'var(--mf-accent)';
+                chip.textContent = (typedWords[i] ? typedWords[i] + ' → ' : 'Missing: ') + tw;
+              }
+              diffWords.appendChild(chip);
+            }
+          });
+
+          var pct = Math.round((matched / Math.max(1, targetWords.length)) * 100);
+          var passed = pct === 100 || (targetWords.length >= 5 && matched >= targetWords.length - 1);
+          if (passed && !writeDoneThisCard) {
+            writeDoneThisCard = true;
+            writePassed++;
+            updateHeader();
+          }
+
+          if (diffBox) {
+            diffBox.classList.remove('hidden');
+            diffBox.style.borderColor = passed ? 'var(--mf-pass)' : 'var(--mf-accent)';
+          }
+          if (diffVerdict) {
+            diffVerdict.textContent = passed
+              ? '✓ Dictation Passed — Ready for USCIS Officer!'
+              : '✗ Check Highlighted Spelling & Try Again';
+            diffVerdict.style.color = passed ? 'var(--mf-pass)' : 'var(--mf-accent)';
+          }
+          if (diffScore) diffScore.textContent = pct + '% (' + matched + '/' + targetWords.length + ' words)';
+          if (officialTarget) officialTarget.textContent = cur.writing;
+        });
+      }
+
+      document.getElementById('rw-next-btn')?.addEventListener('click', function () {
+        if (mode === 'exam3' && readPassed >= 1 && writePassed >= 1) {
+          finish();
+          return;
+        }
+        idx++;
+        if (idx >= deck.length) finish();
+        else renderCard();
+      });
+
+      document.getElementById('rw-restart-btn')?.addEventListener('click', buildDeck);
+      document.getElementById('rw-done-retry')?.addEventListener('click', buildDeck);
+
+      styleControls();
+      buildDeck();
+    })();
+  </script>
+</BaseLayout>

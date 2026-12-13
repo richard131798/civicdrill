@@ -1,0 +1,1830 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { CIVICS_META, CIVICS_QUESTIONS, type CivicsQuestion } from '../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026, US_STATES_OFFICIALS, type StateOfficials } from '../data/officials-2026';
+import { RW_SENTENCES } from '../data/rw-sentences';
+import { USCIS_FIELD_OFFICES, USCIS_FIELD_OFFICES_LOCATOR_URL } from '../data/uscis-field-offices';
+
+const pageTitle = 'CivicDrill Printable Pack: 128 Bilingual Flashcards & State Sheet';
+const pageDesc =
+  'Preview & print all 128 bilingual EN+ES USCIS Form M-1778 flashcards, 16pt 65/20 senior sheets, 2026 state officials cheat sheets, and 50 R&W drills.';
+
+const defaultState: StateOfficials =
+  US_STATES_OFFICIALS.find((s) => s.code === 'CA') || US_STATES_OFFICIALS[0];
+const defaultOffice = USCIS_FIELD_OFFICES[defaultState.code] || {
+  offices: ['Check Form I-797C'],
+  noteEn: 'Verify your assigned USCIS Field Office on your Form I-797C appointment notice.',
+  noteEs: 'Verifique su oficina asignada de USCIS en su aviso de cita Formulario I-797C.',
+};
+
+function resolveAnswersServer(
+  q: CivicsQuestion,
+  st: StateOfficials
+): { en: string[]; es: string[]; dynamicTag?: string } {
+  if (!q.dynamicField) {
+    return { en: q.acceptedAnswers, es: q.acceptedAnswersEs };
+  }
+  switch (q.dynamicField) {
+    case 'us_senators':
+      if (!st.isState) {
+        return {
+          en: ['D.C. has no U.S. Senators (federal district).'],
+          es: ['Washington D. C. no tiene Senadores federales (distrito federal).'],
+          dynamicTag: `${st.code} · 2026`,
+        };
+      }
+      return {
+        en: st.senators,
+        es: st.senators,
+        dynamicTag: `${st.code} · 2026`,
+      };
+    case 'us_representative':
+      return {
+        en: ['Answers vary by ZIP code — look up at house.gov before your interview.'],
+        es: ['Varía según código postal — verifique su representante en house.gov antes de la cita.'],
+        dynamicTag: 'ZIP Lookup',
+      };
+    case 'speaker_of_house':
+      return {
+        en: FEDERAL_OFFICIALS_2026.speakerAnswers,
+        es: [FEDERAL_OFFICIALS_2026.speakerOfHouse, 'Johnson'],
+        dynamicTag: '119th Congress',
+      };
+    case 'president':
+      return {
+        en: FEDERAL_OFFICIALS_2026.presidentAnswers,
+        es: [FEDERAL_OFFICIALS_2026.president, 'Donald Trump', 'Trump'],
+        dynamicTag: '2026 Official',
+      };
+    case 'vice_president':
+      return {
+        en: FEDERAL_OFFICIALS_2026.vicePresidentAnswers,
+        es: [FEDERAL_OFFICIALS_2026.vicePresident, 'Vance'],
+        dynamicTag: '2026 Official',
+      };
+    case 'chief_justice':
+      return {
+        en: FEDERAL_OFFICIALS_2026.chiefJusticeAnswers,
+        es: [FEDERAL_OFFICIALS_2026.chiefJustice, 'John Roberts', 'Roberts'],
+        dynamicTag: '2026 Official',
+      };
+    case 'governor':
+      if (!st.isState) {
+        return {
+          en: ['D.C. does not have a Governor (federal district).'],
+          es: ['Washington D. C. no tiene Gobernador (distrito federal).'],
+          dynamicTag: `${st.code} · 2026`,
+        };
+      }
+      return {
+        en: [`${st.governor} (${st.governorParty})`],
+        es: [`${st.governor} (${st.governorParty})`],
+        dynamicTag: `${st.code} · 2026`,
+      };
+    case 'state_capital':
+      if (!st.isState) {
+        return {
+          en: ['D.C. is not a state and does not have a state capital.'],
+          es: ['Washington D. C. no es un estado y no tiene capital estatal.'],
+          dynamicTag: `${st.code} · 2026`,
+        };
+      }
+      return {
+        en: [st.capital],
+        es: [st.capital],
+        dynamicTag: `${st.code} · 2026`,
+      };
+    default:
+      return { en: q.acceptedAnswers, es: q.acceptedAnswersEs };
+  }
+}
+
+const freeFlashcards = CIVICS_QUESTIONS.slice(0, 4);
+const teaserFlashcards = CIVICS_QUESTIONS.slice(4, 8);
+const seniorAll = CIVICS_QUESTIONS.filter((q) => q.is6520);
+const freeSenior = seniorAll.slice(0, 4);
+const teaserSenior = seniorAll.slice(4, 8);
+const freeRw = RW_SENTENCES.slice(0, 6);
+const teaserRw = RW_SENTENCES.slice(6, 10);
+
+const printPayloadJson = JSON.stringify({
+  questions: CIVICS_QUESTIONS,
+  states: US_STATES_OFFICIALS,
+  federal: FEDERAL_OFFICIALS_2026,
+  offices: USCIS_FIELD_OFFICES,
+  rw: RW_SENTENCES,
+  meta: CIVICS_META,
+}).replace(/</g, '\\u003c');
+
+const faqItems = [
+  {
+    q: 'What is included in the CivicDrill Printable Study Pack?',
+    a: 'Your one-time unlock opens all 4 print-ready study deliverables directly in your browser: (1) all 128 bilingual EN+ES Form M-1778 cut-and-fold flashcards, (2) the 16pt large-print 65/20 Senior packet for all 20 starred (*) questions, (3) an unwatermarked 1-page 2026 State Officials & USCIS Field Office Fridge Cheat Sheet for any of the 50 states or D.C., and (4) the 50-sentence Reading & Writing lined dictation workbook.',
+  },
+  {
+    q: 'How do I unlock the full pack after purchasing?',
+    a: 'Right after checkout, you receive a receipt email with a one-click unlock link and an unlock code. Click the link or enter your purchase email or unlock code in the Unlock Hub bar at the top of this page. Your browser remembers your unlocked status automatically so you can reprint or switch states anytime.',
+  },
+  {
+    q: 'Do the flashcards and cheat sheet update for my specific state?',
+    a: 'Yes. Select any of the 50 U.S. states or Washington, D.C. in the top toolbar and CivicDrill automatically fills in your 2026 Governor (Q#61), both U.S. Senators (Q#23), State Capital (Q#62), 119th Congress federal officials (Q#30, Q#38, Q#39, Q#57), and local USCIS Field Offices across both the flashcards and 1-page Fridge Sheet.',
+  },
+  {
+    q: 'How should I print or save the sheets as a clean PDF?',
+    a: 'Choose your State, Language mode (EN+ES Bilingual, English Only, or Español Only), and active deliverable tab, then click "Print / Save Active Sheet as PDF." In your browser print dialog, select US Letter (8.5 × 11 in) and choose either your home printer or "Save as PDF." Navigation bars and controls are hidden automatically.',
+  },
+  {
+    q: 'Is the 65/20 Senior sheet readable for older parents or grandparents?',
+    a: 'Yes. The 65/20 Senior tab formats all 20 official USCIS starred (*) questions in high-contrast 16pt large print with wide spacing and optional side-by-side English + Spanish text, designed for comfortable kitchen-table study without tiny fonts.',
+  },
+  {
+    q: 'What if I am not satisfied with the Printable Study Pack?',
+    a: 'Every purchase is backed by our 14-day no-questions-asked refund guarantee. Email study@civicdrill.com with your receipt email within 14 days for a full refund.',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Printable Study Pack Studio', item: `${SITE.url}/print-pack/` },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+
+const nextSteps = [
+  {
+    href: '/practice/',
+    badge: 'Oral Exam',
+    title: '20-Question Voice Mock Exam',
+    desc: 'Simulate the real spoken USCIS officer interview with live 12/20 pass & 9-wrong stop rules.',
+  },
+  {
+    href: '/65-20-senior/',
+    badge: '65/20 Mode',
+    title: '65/20 Senior 20-Starred Trainer',
+    desc: 'Interactive audio drill covering only the 20 official starred (*) civics questions.',
+  },
+  {
+    href: '/states/',
+    badge: '50 States + DC',
+    title: '2026 State Officials Directory',
+    desc: 'Verify Governors, U.S. Senators, Capitals, and USCIS Field Offices for all 50 states.',
+  },
+  {
+    href: '/reading-writing/',
+    badge: 'R&W Drill',
+    title: 'Reading & Writing Simulator',
+    desc: 'Practice all 50 official USCIS M-715 / M-716 dictation sentences with voice playback.',
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  pageType="print-pack"
+  jsonLd={[breadcrumbSchema, faqSchema]}
+  nextSteps={nextSteps}
+>
+  <div class="mx-auto max-w-6xl px-3.5 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Hero / Breadcrumb (Hidden in Print) -->
+    <section class="no-print space-y-3" data-mf-track="hero">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs" style="color:var(--mf-muted)">
+        <a href="/" class="hover:underline">Home</a>
+        <span>/</span>
+        <span class="font-semibold" style="color:var(--mf-ink)">Printable Study Pack Studio</span>
+      </nav>
+
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="space-y-2 max-w-3xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              class="px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider border"
+              style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-accent);border-radius:4px"
+            >
+              USCIS Form {CIVICS_META.formNumber} · Visual Print Studio
+            </span>
+            <span class="font-mono text-[11px] font-semibold" style="color:var(--mf-muted)">
+              119th Congress Officials Verified {FEDERAL_OFFICIALS_2026.asOfDate}
+            </span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight" style="color:var(--mf-ink)">
+            2026 Bilingual Printable Study Pack &amp; Unlock Hub
+          </h1>
+          <p class="text-sm leading-relaxed" style="color:var(--mf-muted)">
+            Inspect real live samples before you buy, switch to your state for automatic 2026 Governor, Senators &amp; Capital answers, or enter your purchase email / unlock code below to print clean US Letter sheets with zero ads.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <span
+            id="cd-access-pill"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-bold border"
+            style="background:var(--mf-surface);border-color:var(--mf-border);color:var(--mf-ink);border-radius:var(--mf-radius)"
+          >
+            <span aria-hidden="true">👁</span> Free Sample Preview Mode
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ?paid=1 Return Banner (Hidden unless ?paid=1 is in URL) -->
+    <section
+      id="cd-paid-return-banner"
+      class="no-print hidden rounded-lg border-2 border-emerald-600 bg-emerald-50 p-4 text-emerald-950 shadow-xs"
+      role="status"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="space-y-1">
+          <p class="font-display text-base font-extrabold">
+            Thank you for your purchase — your Printable Study Pack is ready!
+          </p>
+          <p class="text-xs leading-relaxed text-emerald-900">
+            Check your inbox from <span class="font-mono font-semibold">{SITE.email}</span> for your instant unlock link, or enter your checkout email / unlock code right below to activate all 4 printable sheets immediately.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Unlock Gate & Checkout Strip (Hidden in Print) -->
+    <section
+      id="unlock-hub"
+      class="no-print mf-card p-4 sm:p-5 space-y-4"
+      data-mf-track="pricing-slot"
+      style="background:var(--mf-surface-alt)"
+    >
+      <!-- Locked View -->
+      <div id="cd-locked-strip" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-7 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--mf-ink)">
+              Already purchased? Unlock all 4 sheets
+            </span>
+            <span class="text-[11px]" style="color:var(--mf-muted)">
+              (Enter receipt email or unlock code)
+            </span>
+          </div>
+          <form id="cd-unlock-form" class="flex flex-col sm:flex-row gap-2" novalidate>
+            <input
+              type="text"
+              name="unlock_code"
+              id="cd-unlock-input"
+              autocomplete="email"
+              placeholder="Receipt email (e.g. you@email.com) or unlock code"
+              aria-label="Purchase email or unlock code"
+              class="min-w-0 flex-1 rounded-lg border px-3 py-2.5 text-sm bg-white"
+              style="border-color:var(--mf-border);color:var(--mf-ink)"
+            />
+            <button
+              type="submit"
+              id="cd-unlock-submit"
+              class="mf-btn-navy px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0"
+            >
+              Unlock Pack
+            </button>
+          </form>
+          <p id="cd-unlock-status" class="text-xs font-medium min-h-[1rem]" role="status" aria-live="polite" style="color:var(--mf-muted)"></p>
+        </div>
+
+        <div class="lg:col-span-5 lg:border-l lg:pl-5 flex flex-col gap-2" style="border-color:var(--mf-border)">
+          <a
+            data-mf-checkout-btn
+            data-source-tag="print_pack_hub"
+            href={SITE.primaryCtaHref}
+            target="_blank"
+            rel="noopener"
+            class="mf-btn-primary inline-flex items-center justify-center px-5 py-3 text-sm font-bold text-center whitespace-nowrap"
+          >
+            Get Full Printable Pack (<span data-mf-price-label>{SITE.priceDisplay}</span>) →
+          </a>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]" style="color:var(--mf-muted)">
+            <span>One-time payment · Instant unlock</span>
+            <span class="font-semibold" style="color:var(--mf-pass)">✓ 14-day refund guarantee</span>
+          </div>
+          <p id="cd-checkout-unconfigured" class="hidden text-[11px] font-semibold" style="color:var(--mf-accent)">
+            Checkout link is temporarily updating — please try again shortly or email {SITE.email}.
+          </p>
+        </div>
+      </div>
+
+      <!-- Unlocked Verified Bar -->
+      <div
+        id="cd-unlocked-bar"
+        class="hidden rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-emerald-950"
+      >
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1 rounded bg-emerald-700 px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+                ✓ Full Printable Pack Unlocked
+              </span>
+              <span class="font-mono text-xs font-semibold text-emerald-900">
+                All 128 Cards · 20 Senior 16pt · State Fridge Sheet · 50 R&amp;W Rows
+              </span>
+            </div>
+            <p class="text-xs text-emerald-900 leading-relaxed">
+              Switch state or language anytime below, then print directly to US Letter paper or choose <strong>Save as PDF</strong> in your print dialog.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="cd-print-primary-btn"
+            class="mf-btn-pass inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold whitespace-nowrap shrink-0"
+          >
+            <span aria-hidden="true">🖨</span> Print / Save Active Sheet as PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Studio Controls: State + Language + 4 Deliverable Tabs (Hidden in Print) -->
+    <section class="no-print mf-card p-3.5 sm:p-4 space-y-4" data-mf-track="tool-workbench">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <!-- State Selector -->
+        <div class="md:col-span-5 space-y-1 min-w-0">
+          <label for="cd-print-state" class="block font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-muted)">
+            Your State (Updates Q#23, Q#61, Q#62 &amp; Fridge Sheet)
+          </label>
+          <select
+            id="cd-print-state"
+            name="print_state"
+            class="w-full rounded-lg border px-3 py-2 text-sm font-semibold bg-white"
+            style="border-color:var(--mf-border);color:var(--mf-ink)"
+          >
+            {US_STATES_OFFICIALS.map((st) => (
+              <option value={st.code} selected={st.code === defaultState.code}>
+                {st.name} ({st.code})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <!-- Language Mode Selector -->
+        <div class="md:col-span-4 space-y-1 min-w-0">
+          <label for="cd-print-lang" class="block font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-muted)">
+            Sheet Language Mode
+          </label>
+          <select
+            id="cd-print-lang"
+            name="print_lang"
+            class="w-full rounded-lg border px-3 py-2 text-sm font-semibold bg-white"
+            style="border-color:var(--mf-border);color:var(--mf-ink)"
+          >
+            <option value="bilingual" selected>EN+ES Bilingual (English + Español)</option>
+            <option value="en">English Only</option>
+            <option value="es">Español Only</option>
+          </select>
+        </div>
+
+        <!-- Print / Jump Unlock Button -->
+        <div class="md:col-span-3 flex items-center md:justify-end">
+          <button
+            type="button"
+            id="cd-toolbar-print-btn"
+            class="w-full md:w-auto mf-btn-secondary inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold whitespace-nowrap"
+          >
+            <span id="cd-toolbar-print-icon" aria-hidden="true">🔒</span>
+            <span id="cd-toolbar-print-label">Unlock to Print Full PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Deliverable Tabs -->
+      <div
+        role="tablist"
+        aria-label="Printable Study Pack Deliverables"
+        class="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-1 border-t"
+        style="border-color:var(--mf-border)"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="tab-flashcards"
+          aria-selected="true"
+          aria-controls="panel-flashcards"
+          data-tab-btn="flashcards"
+          class="cd-tab-btn is-active-tab text-left rounded-lg border px-3 py-2.5 transition cursor-pointer"
+        >
+          <div class="font-display text-sm font-extrabold leading-tight">128 Flashcards (EN+ES)</div>
+          <div class="font-mono text-[10px] mt-0.5 opacity-80" data-tab-sub="flashcards">4 Free · 128 Cut &amp; Fold</div>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-senior6520"
+          aria-selected="false"
+          aria-controls="panel-senior6520"
+          data-tab-btn="senior6520"
+          class="cd-tab-btn text-left rounded-lg border px-3 py-2.5 transition cursor-pointer"
+        >
+          <div class="font-display text-sm font-extrabold leading-tight">65/20 Senior 16pt</div>
+          <div class="font-mono text-[10px] mt-0.5 opacity-80" data-tab-sub="senior6520">4 Free · 20 Starred (*)</div>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-state-sheet"
+          aria-selected="false"
+          aria-controls="panel-state-sheet"
+          data-tab-btn="state-sheet"
+          class="cd-tab-btn text-left rounded-lg border px-3 py-2.5 transition cursor-pointer"
+        >
+          <div class="font-display text-sm font-extrabold leading-tight">State Fridge Sheet</div>
+          <div class="font-mono text-[10px] mt-0.5 opacity-80" data-tab-sub="state-sheet">1-Page 2026 Officials</div>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          id="tab-rw-workbook"
+          aria-selected="false"
+          aria-controls="panel-rw-workbook"
+          data-tab-btn="rw-workbook"
+          class="cd-tab-btn text-left rounded-lg border px-3 py-2.5 transition cursor-pointer"
+        >
+          <div class="font-display text-sm font-extrabold leading-tight">50 R&amp;W Workbook</div>
+          <div class="font-mono text-[10px] mt-0.5 opacity-80" data-tab-sub="rw-workbook">6 Free · 50 Lined Drills</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PRINTABLE STAGE — 4 DELIVERABLE PANELS
+         ========================================================= -->
+    <div id="cd-print-stage" class="space-y-6">
+      <!-- PANEL 1: 128 FLASHCARDS (EN+ES) -->
+      <section
+        id="panel-flashcards"
+        role="tabpanel"
+        aria-labelledby="tab-flashcards"
+        class="cd-tab-panel is-active-panel space-y-4"
+      >
+        <div class="cd-sheet-header flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2" style="border-color:var(--mf-ink)">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold" style="color:var(--mf-ink)">
+              USCIS Form {CIVICS_META.formNumber} — 128 Cut-and-Fold Flashcards
+            </h2>
+            <p class="font-mono text-[11px]" style="color:var(--mf-muted)">
+              ✂ Cut along outer dashed lines · Fold center divider · State: <strong class="cd-state-label">{defaultState.name} ({defaultState.code})</strong> · Mode: <strong class="cd-lang-label">EN+ES Bilingual</strong>
+            </p>
+          </div>
+          <span class="no-print font-mono text-[11px] font-bold px-2.5 py-1 rounded border" id="cd-fc-badge" style="background:var(--mf-surface);border-color:var(--mf-border);color:var(--mf-ink)">
+            Showing 4 Free Sample Cards of 128
+          </span>
+        </div>
+
+        <!-- Free 4 Cards Grid -->
+        <div id="flashcards-free-grid" class="cd-flashcard-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+          {freeFlashcards.map((q) => {
+            const resolved = resolveAnswersServer(q, defaultState);
+            return (
+              <article class="cd-flashcard bg-white border-2 border-dashed border-slate-400 rounded-lg p-4 flex flex-col justify-between gap-3 break-inside-avoid">
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-200">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#14213D] text-white">
+                        Q#{String(q.number).padStart(3, '0')}
+                      </span>
+                      {q.is6520 && (
+                        <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#9B1C1C] text-white">
+                          ★ 65/20
+                        </span>
+                      )}
+                      {resolved.dynamicTag && (
+                        <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">
+                          {resolved.dynamicTag}
+                        </span>
+                      )}
+                    </div>
+                    <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                      Form M-1778 · ✂ Cut
+                    </span>
+                  </div>
+                  <div class="space-y-1.5">
+                    <p class="cd-en-block font-display text-[15px] font-bold leading-snug text-slate-900">
+                      {q.question}
+                    </p>
+                    <p class="cd-es-block text-xs font-medium leading-snug text-slate-600 italic">
+                      {q.questionEs}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 text-[9px] font-mono uppercase tracking-widest text-slate-400 select-none">
+                  <span class="flex-1 border-t border-dotted border-slate-400"></span>
+                  <span>Fold / Doblar</span>
+                  <span class="flex-1 border-t border-dotted border-slate-400"></span>
+                </div>
+
+                <div class="space-y-1.5 rounded bg-slate-50 p-2.5 border border-slate-200">
+                  <div class="cd-en-block">
+                    <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-[#14213D] mb-0.5">
+                      Accepted Answers (EN)
+                    </div>
+                    <ul class="list-disc pl-4 space-y-0.5 text-xs text-slate-900">
+                      {resolved.en.map((ans) => (
+                        <li>{ans}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="cd-es-block pt-1 border-t border-slate-200/80">
+                    <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-[#9B1C1C] mb-0.5">
+                      Respuestas Aceptadas (ES)
+                    </div>
+                    <ul class="list-disc pl-4 space-y-0.5 text-xs text-slate-700">
+                      {resolved.es.map((ans) => (
+                        <li>{ans}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <!-- Locked Preview Drawer for Cards #5-#128 -->
+        <div id="flashcards-locked-drawer" class="cd-locked-area relative rounded-xl border border-slate-300 bg-slate-100/70 p-4 overflow-hidden">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 blur-[3.5px] opacity-65 select-none pointer-events-none" aria-hidden="true">
+            {teaserFlashcards.map((q) => (
+              <div class="bg-white border-2 border-dashed border-slate-400 rounded-lg p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#14213D] text-white">
+                    Q#{String(q.number).padStart(3, '0')}
+                  </span>
+                  <span class="font-mono text-[10px] text-slate-500">Form M-1778</span>
+                </div>
+                <p class="font-display text-sm font-bold text-slate-900">{q.question}</p>
+                <p class="text-xs italic text-slate-600">{q.questionEs}</p>
+                <div class="rounded bg-slate-50 p-2 border border-slate-200 text-xs text-slate-700">
+                  {q.acceptedAnswers.slice(0, 2).join(' · ')}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div class="no-print absolute inset-0 flex items-center justify-center p-4 bg-gradient-to-b from-white/50 via-white/85 to-white/95">
+            <div class="mf-card max-w-lg w-full p-5 sm:p-6 text-center space-y-3 shadow-lg border-2" style="border-color:var(--mf-ink)">
+              <span class="inline-block font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#EDF0F6] text-[#9B1C1C]">
+                124 More Bilingual Flashcards (Q#5–Q#128)
+              </span>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold" style="color:var(--mf-ink)">
+                Unlock All 128 Cut-and-Fold Flashcards — Customized for Your State
+              </h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--mf-muted)">
+                Includes dynamic 2026 answers for your State Governor (Q#61), U.S. Senators (Q#23), State Capital (Q#62), and 119th Congress officials, plus the 65/20 16pt Senior packet, 1-page State Fridge Sheet, and 50 R&amp;W Workbook.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <a
+                  data-mf-checkout-btn
+                  data-source-tag="print_pack_fc_gate"
+                  href={SITE.primaryCtaHref}
+                  target="_blank"
+                  rel="noopener"
+                  class="mf-btn-primary inline-flex items-center px-5 py-2.5 text-xs sm:text-sm font-bold"
+                >
+                  Unlock Full Printable Pack (<span data-mf-price-label>{SITE.priceDisplay}</span>) →
+                </a>
+                <button
+                  type="button"
+                  data-focus-unlock
+                  class="mf-btn-secondary px-4 py-2.5 text-xs font-bold"
+                >
+                  Enter Unlock Code
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unlocked Remaining 124 Cards Container (Populated by JS when unlocked) -->
+        <div id="flashcards-full-grid" class="hidden cd-flashcard-grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- PANEL 2: 65/20 SENIOR 16PT LARGE PRINT -->
+      <section
+        id="panel-senior6520"
+        role="tabpanel"
+        aria-labelledby="tab-senior6520"
+        class="cd-tab-panel hidden space-y-4"
+      >
+        <div class="cd-sheet-header flex flex-wrap items-center justify-between gap-2 pb-2 border-b-2" style="border-color:var(--mf-ink)">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold" style="color:var(--mf-ink)">
+              USCIS 65/20 Senior Exemption — 16pt High-Contrast Large-Print Packet
+            </h2>
+            <p class="font-mono text-[11px]" style="color:var(--mf-muted)">
+              All 20 Official Starred (*) Questions · Ask up to 10 · Pass at 6 Correct · State: <strong class="cd-state-label">{defaultState.name} ({defaultState.code})</strong>
+            </p>
+          </div>
+          <span class="no-print font-mono text-[11px] font-bold px-2.5 py-1 rounded border" id="cd-s65-badge" style="background:var(--mf-surface);border-color:var(--mf-border);color:var(--mf-ink)">
+            Showing 4 Free Large-Print Cards of 20
+          </span>
+        </div>
+
+        <!-- Free 4 Senior 16pt Cards -->
+        <div id="senior-free-list" class="space-y-4">
+          {freeSenior.map((q, idx) => {
+            const resolved = resolveAnswersServer(q, defaultState);
+            return (
+              <article class="cd-senior-card bg-white border-2 border-[#14213D] rounded-lg p-5 sm:p-6 space-y-3 break-inside-avoid">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-300">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-sm font-bold px-2.5 py-1 rounded bg-[#9B1C1C] text-white">
+                      ★ 65/20 · #{idx + 1} of 20
+                    </span>
+                    <span class="font-mono text-sm font-bold px-2.5 py-1 rounded bg-[#14213D] text-white">
+                      Form M-1778 Q#{q.number}
+                    </span>
+                  </div>
+                  <span class="font-mono text-xs font-semibold text-slate-600">16pt Large Print</span>
+                </div>
+
+                <div class="space-y-2">
+                  <p class="cd-en-block cd-large-print-q font-display font-extrabold text-[#0F172A]">
+                    {q.question}
+                  </p>
+                  <p class="cd-es-block cd-large-print-es font-semibold text-slate-700">
+                    {q.questionEs}
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div class="cd-en-block rounded-lg bg-slate-50 border border-slate-300 p-3.5">
+                    <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#14213D] mb-1.5">
+                      Official Answers (EN)
+                    </div>
+                    <ul class="cd-large-print-a list-disc pl-5 space-y-1 text-[#0F172A] font-medium">
+                      {resolved.en.map((ans) => (
+                        <li>{ans}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div class="cd-es-block rounded-lg bg-slate-50 border border-slate-300 p-3.5">
+                    <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#9B1C1C] mb-1.5">
+                      Respuestas Oficiales (ES)
+                    </div>
+                    <ul class="cd-large-print-a list-disc pl-5 space-y-1 text-[#0F172A] font-medium">
+                      {resolved.es.map((ans) => (
+                        <li>{ans}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <!-- Locked Drawer for Senior Cards #5-#20 -->
+        <div id="senior-locked-drawer" class="cd-locked-area relative rounded-xl border border-slate-300 bg-slate-100/70 p-4 overflow-hidden">
+          <div class="space-y-4 blur-[3.5px] opacity-65 select-none pointer-events-none" aria-hidden="true">
+            {teaserSenior.map((q, idx) => (
+              <div class="bg-white border-2 border-[#14213D] rounded-lg p-5 space-y-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-sm font-bold px-2 py-0.5 rounded bg-[#9B1C1C] text-white">★ 65/20 · #{idx + 5}</span>
+                  <span class="font-mono text-sm font-bold text-[#14213D]">Q#{q.number}</span>
+                </div>
+                <p class="cd-large-print-q font-display font-bold text-[#0F172A]">{q.question}</p>
+                <p class="cd-large-print-es text-slate-700">{q.questionEs}</p>
+              </div>
+            ))}
+          </div>
+
+          <div class="no-print absolute inset-0 flex items-center justify-center p-4 bg-gradient-to-b from-white/50 via-white/85 to-white/95">
+            <div class="mf-card max-w-lg w-full p-5 sm:p-6 text-center space-y-3 shadow-lg border-2" style="border-color:var(--mf-ink)">
+              <span class="inline-block font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#EDF0F6] text-[#9B1C1C]">
+                16 More 16pt Large-Print Starred (*) Cards
+              </span>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold" style="color:var(--mf-ink)">
+                Print All 20 Senior 65/20 Questions in Crisp 16pt Large Print
+              </h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--mf-muted)">
+                Built for 65+ parents and grandparents studying at the kitchen table. Auto-fills your 2026 Governor (Q#61), President (Q#38), VP (Q#39), and Speaker (Q#30) in clean English + Spanish.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <a
+                  data-mf-checkout-btn
+                  data-source-tag="print_pack_s65_gate"
+                  href={SITE.primaryCtaHref}
+                  target="_blank"
+                  rel="noopener"
+                  class="mf-btn-primary inline-flex items-center px-5 py-2.5 text-xs sm:text-sm font-bold"
+                >
+                  Unlock Full Printable Pack (<span data-mf-price-label>{SITE.priceDisplay}</span>) →
+                </a>
+                <button
+                  type="button"
+                  data-focus-unlock
+                  class="mf-btn-secondary px-4 py-2.5 text-xs font-bold"
+                >
+                  Enter Unlock Code
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unlocked Remaining 16 Senior Cards -->
+        <div id="senior-full-list" class="hidden space-y-4"></div>
+      </section>
+
+      <!-- PANEL 3: 1-PAGE STATE FRIDGE SHEET -->
+      <section
+        id="panel-state-sheet"
+        role="tabpanel"
+        aria-labelledby="tab-state-sheet"
+        class="cd-tab-panel hidden space-y-4"
+      >
+        <div
+          id="cd-fridge-watermark-bar"
+          class="no-print flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950"
+        >
+          <span>
+            <strong>Preview Watermark Active:</strong> Unlock the Printable Study Pack to remove the watermark and print a museum-clean 1-page refrigerator sheet for any of the 50 states or D.C.
+          </span>
+          <a
+            data-mf-checkout-btn
+            data-source-tag="print_pack_fridge_bar"
+            href={SITE.primaryCtaHref}
+            target="_blank"
+            rel="noopener"
+            class="font-bold underline whitespace-nowrap"
+            style="color:var(--mf-accent)"
+          >
+            Unlock Clean Print (<span data-mf-price-label>{SITE.priceDisplay}</span>) →
+          </a>
+        </div>
+
+        <article
+          id="cd-fridge-sheet-doc"
+          class="relative mx-auto max-w-4xl bg-white border-2 border-[#14213D] rounded-lg p-5 sm:p-7 space-y-5 shadow-sm overflow-hidden"
+        >
+          <!-- Diagonal Watermark (Hidden when unlocked) -->
+          <div
+            id="cd-fridge-watermark-stamp"
+            aria-hidden="true"
+            class="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
+          >
+            <div class="-rotate-24 border-4 border-[#9B1C1C]/20 px-6 py-2 font-mono text-2xl sm:text-4xl font-extrabold uppercase tracking-widest text-[#9B1C1C]/15 text-center">
+              Sample Preview · CivicDrill
+            </div>
+          </div>
+
+          <!-- Masthead -->
+          <header class="relative z-10 flex flex-wrap items-start justify-between gap-3 pb-3 border-b-2 border-[#14213D]">
+            <div>
+              <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-[#9B1C1C]">
+                2026 USCIS Citizenship Refrigerator Cheat Sheet · 1-Page Print
+              </div>
+              <h2 id="cd-fs-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#14213D] mt-0.5">
+                {defaultState.name} ({defaultState.code}) — 2026 Officials
+              </h2>
+            </div>
+            <div class="text-left sm:text-right font-mono text-[11px] text-slate-600">
+              <div>USCIS Form {CIVICS_META.formNumber}</div>
+              <div>Verified {FEDERAL_OFFICIALS_2026.asOfDate} · {FEDERAL_OFFICIALS_2026.congressNumber}th Congress</div>
+            </div>
+          </header>
+
+          <!-- State Officials Row -->
+          <div class="relative z-10 space-y-2">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-[#14213D]">
+              1. Your State Officials (<span class="cd-state-label">{defaultState.name}</span>)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-lg border border-slate-300 bg-slate-50 p-3.5">
+                <div class="font-mono text-[10px] font-bold uppercase text-[#9B1C1C]">Q#61 · ★ 65/20 · Governor</div>
+                <div id="cd-fs-governor" class="font-display text-lg font-extrabold text-[#14213D] mt-1">
+                  {defaultState.governor}
+                </div>
+                <div id="cd-fs-governor-party" class="font-mono text-[11px] text-slate-600">
+                  {defaultState.governorParty ? `${defaultState.governorParty} Party` : 'Federal District'}
+                </div>
+              </div>
+
+              <div class="rounded-lg border border-slate-300 bg-slate-50 p-3.5">
+                <div class="font-mono text-[10px] font-bold uppercase text-[#14213D]">Q#23 · U.S. Senators (Name One)</div>
+                <div id="cd-fs-senators" class="font-display text-base font-extrabold text-[#14213D] mt-1 space-y-0.5">
+                  {defaultState.senators.map((sen) => (
+                    <div>{sen}</div>
+                  ))}
+                </div>
+              </div>
+
+              <div class="rounded-lg border border-slate-300 bg-slate-50 p-3.5">
+                <div class="font-mono text-[10px] font-bold uppercase text-[#14213D]">Q#62 · State Capital</div>
+                <div id="cd-fs-capital" class="font-display text-lg font-extrabold text-[#14213D] mt-1">
+                  {defaultState.capital}
+                </div>
+                <div id="cd-fs-capital-sub" class="font-mono text-[11px] text-slate-600">
+                  State Capital City
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2026 Federal Officials Row -->
+          <div class="relative z-10 space-y-2">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-[#14213D]">
+              2. 2026 Federal Officials (119th Congress — Required Nationwide)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="rounded-lg border border-slate-300 p-3 bg-white">
+                <div class="font-mono text-[10px] font-bold uppercase text-[#9B1C1C]">Q#38 · ★ 65/20 · President</div>
+                <div class="font-display text-base font-extrabold text-[#14213D] mt-1">{FEDERAL_OFFICIALS_2026.president}</div>
+                <div class="font-mono text-[10px] text-slate-600">Party: {FEDERAL_OFFICIALS_2026.presidentParty}</div>
+              </div>
+              <div class="rounded-lg border border-slate-300 p-3 bg-white">
+                <div class="font-mono text-[10px] font-bold uppercase text-[#9B1C1C]">Q#39 · ★ 65/20 · Vice President</div>
+                <div class="font-display text-base font-extrabold text-[#14213D] mt-1">{FEDERAL_OFFICIALS_2026.vicePresident}</div>
+                <div class="font-mono text-[10px] text-slate-600">Also accepted: Vance</div>
+              </div>
+              <div class="rounded-lg border border-slate-300 p-3 bg-white">
+                <div class="font-mono text-[10px] font-bold uppercase text-[#9B1C1C]">Q#30 · ★ 65/20 · Speaker</div>
+                <div class="font-display text-base font-extrabold text-[#14213D] mt-1">{FEDERAL_OFFICIALS_2026.speakerOfHouse}</div>
+                <div class="font-mono text-[10px] text-slate-600">U.S. House of Representatives</div>
+              </div>
+              <div class="rounded-lg border border-slate-300 p-3 bg-white">
+                <div class="font-mono text-[10px] font-bold uppercase text-[#14213D]">Q#57 · Chief Justice</div>
+                <div class="font-display text-base font-extrabold text-[#14213D] mt-1">{FEDERAL_OFFICIALS_2026.chiefJustice}</div>
+                <div class="font-mono text-[10px] text-slate-600">U.S. Supreme Court</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded px-3 py-2">
+              <strong>Q#29 (Your U.S. Representative):</strong> Depends on your 5-digit ZIP code. Write your local Representative here after verifying at <span class="font-mono font-semibold">house.gov</span>: <span class="inline-block border-b border-slate-500 w-44 align-bottom"></span>
+            </p>
+          </div>
+
+          <!-- Real USCIS Field Offices Serving Selected State -->
+          <div class="relative z-10 space-y-2">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-[#14213D]">
+              3. USCIS Naturalization Field Offices Serving <span class="cd-state-label">{defaultState.name}</span>
+            </h3>
+            <div class="rounded-lg border border-slate-300 p-3.5 bg-slate-50 space-y-2">
+              <div id="cd-fs-offices-list" class="flex flex-wrap gap-1.5">
+                {defaultOffice.offices.map((office) => (
+                  <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-white border border-slate-300 text-[#14213D]">
+                    {office}
+                  </span>
+                ))}
+              </div>
+              <p id="cd-fs-office-note-en" class="cd-en-block text-xs leading-relaxed text-slate-700">
+                {defaultOffice.noteEn}
+              </p>
+              <p id="cd-fs-office-note-es" class="cd-es-block text-xs leading-relaxed text-slate-600 italic">
+                {defaultOffice.noteEs}
+              </p>
+            </div>
+          </div>
+
+          <!-- Exam Scoring Rules & Interview Day Box -->
+          <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="rounded-lg border border-[#14213D] p-3.5 bg-[#F6F7FA] space-y-1.5">
+              <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#9B1C1C]">
+                2025/2026 Oral Civics Exam Rules
+              </div>
+              <ul class="text-xs space-y-1 text-[#14213D]">
+                <li>• <strong>Standard Test:</strong> Officer asks up to <strong>20</strong> of 128 questions. Pass at <strong>12 correct</strong> (stops early at 9 wrong).</li>
+                <li>• <strong>65/20 Senior Exemption:</strong> Age 65+ &amp; 20+ yrs LPR → study <strong>20 starred (*)</strong> questions; ask up to 10; pass at <strong>6 correct</strong>.</li>
+                <li>• <strong>Reading &amp; Writing:</strong> Read 1 of 3 sentences &amp; write 1 of 3 sentences correctly on the USCIS tablet.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-lg border border-slate-300 p-3.5 bg-white space-y-1.5">
+              <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#14213D]">
+                N-400 Interview Day 4-Item Binder Check
+              </div>
+              <ul class="text-xs space-y-1 text-slate-800">
+                <li>☐ Form I-797C Interview Appointment Notice</li>
+                <li>☐ Permanent Resident Card (Green Card) + State ID</li>
+                <li>☐ All current &amp; expired passports (5-year travel log)</li>
+                <li>☐ IRS Tax Transcripts (last 5 yrs / 3 yrs if marriage-based)</li>
+              </ul>
+            </div>
+          </div>
+
+          <footer class="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-300 font-mono text-[10px] text-slate-500">
+            <span>CivicDrill.com · Independent study sheet (not affiliated with USCIS/DHS)</span>
+            <span>Verify late changes: uscis.gov/citizenship/testupdates · Field Offices: {USCIS_FIELD_OFFICES_LOCATOR_URL.replace('https://', '')}</span>
+          </footer>
+        </article>
+      </section>
+
+      <!-- PANEL 4: 50 READING & WRITING DICTATION WORKBOOK -->
+      <section
+        id="panel-rw-workbook"
+        role="tabpanel"
+        aria-labelledby="tab-rw-workbook"
+        class="cd-tab-panel hidden space-y-4"
+      >
+        <div class="cd-sheet-header flex flex-wrap items-center justify-between gap-3 pb-2 border-b-2" style="border-color:var(--mf-ink)">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold" style="color:var(--mf-ink)">
+              50-Sentence USCIS Reading &amp; Writing Dictation Workbook
+            </h2>
+            <p class="font-mono text-[11px]" style="color:var(--mf-muted)">
+              Official Form M-715 / M-716 Vocabulary · Read prompt aloud, then write the dictated sentence cleanly on the lined rows
+            </p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer" style="color:var(--mf-ink)">
+              <input type="checkbox" id="cd-rw-blank-mode" name="hide_rw_answers" class="rounded border-slate-400" />
+              <span>Blank Quiz Mode (hide answer key)</span>
+            </label>
+            <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded border" id="cd-rw-badge" style="background:var(--mf-surface);border-color:var(--mf-border);color:var(--mf-ink)">
+              Showing 6 Free Drills of 50
+            </span>
+          </div>
+        </div>
+
+        <!-- Free 6 R&W Rows -->
+        <div id="rw-free-list" class="space-y-3.5">
+          {freeRw.map((row) => (
+            <article class="cd-rw-row bg-white border border-slate-300 rounded-lg p-4 space-y-2.5 break-inside-avoid">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#14213D] text-white">
+                    #{String(row.id).padStart(2, '0')}
+                  </span>
+                  <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EDF0F6] text-[#14213D]">
+                    {row.topic}
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1">
+                  {row.focusWords.map((w) => (
+                    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-700">
+                      {w}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                <div class="rounded bg-slate-50 border border-slate-200 px-3 py-2">
+                  <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500">1. Read Aloud Prompt</div>
+                  <div class="font-display font-bold text-[#14213D] mt-0.5">{row.reading}</div>
+                </div>
+                <div class="cd-rw-answer-box rounded bg-emerald-50/70 border border-emerald-200 px-3 py-2">
+                  <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-emerald-800">2. Dictation Writing Key</div>
+                  <div class="cd-rw-answer-text font-medium text-emerald-950 mt-0.5">{row.writing}</div>
+                </div>
+              </div>
+
+              <!-- Lined Penmanship Rows -->
+              <div class="pt-1 space-y-3" aria-label="Handwriting practice lines">
+                <div class="cd-writing-line"></div>
+                <div class="cd-writing-line"></div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <!-- Locked Drawer for R&W Rows #7-#50 -->
+        <div id="rw-locked-drawer" class="cd-locked-area relative rounded-xl border border-slate-300 bg-slate-100/70 p-4 overflow-hidden">
+          <div class="space-y-3 blur-[3.5px] opacity-65 select-none pointer-events-none" aria-hidden="true">
+            {teaserRw.map((row) => (
+              <div class="bg-white border border-slate-300 rounded-lg p-4 space-y-2">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#14213D] text-white">#{String(row.id).padStart(2, '0')}</span>
+                <p class="font-display text-sm font-bold text-[#14213D]">{row.reading}</p>
+                <div class="cd-writing-line"></div>
+              </div>
+            ))}
+          </div>
+
+          <div class="no-print absolute inset-0 flex items-center justify-center p-4 bg-gradient-to-b from-white/50 via-white/85 to-white/95">
+            <div class="mf-card max-w-lg w-full p-5 sm:p-6 text-center space-y-3 shadow-lg border-2" style="border-color:var(--mf-ink)">
+              <span class="inline-block font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#EDF0F6] text-[#9B1C1C]">
+                44 More Official R&amp;W Dictation Drills (#7–#50)
+              </span>
+              <h3 class="font-display text-lg sm:text-xl font-extrabold" style="color:var(--mf-ink)">
+                Unlock All 50 Lined Reading &amp; Writing Practice Sheets
+              </h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--mf-muted)">
+                Covers every high-frequency USCIS M-715/M-716 spelling word (Presidents, holidays, states, taxes, voting, Constitution) with optional Blank Quiz Mode for home dictation tests.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <a
+                  data-mf-checkout-btn
+                  data-source-tag="print_pack_rw_gate"
+                  href={SITE.primaryCtaHref}
+                  target="_blank"
+                  rel="noopener"
+                  class="mf-btn-primary inline-flex items-center px-5 py-2.5 text-xs sm:text-sm font-bold"
+                >
+                  Unlock Full Printable Pack (<span data-mf-price-label>{SITE.priceDisplay}</span>) →
+                </a>
+                <button
+                  type="button"
+                  data-focus-unlock
+                  class="mf-btn-secondary px-4 py-2.5 text-xs font-bold"
+                >
+                  Enter Unlock Code
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unlocked Remaining 44 R&W Rows -->
+        <div id="rw-full-list" class="hidden space-y-3.5"></div>
+      </section>
+    </div>
+
+    <!-- FAQ Section (Hidden in Print) -->
+    <section class="no-print pt-4 space-y-4" data-mf-track="faq">
+      <div class="space-y-1">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-accent)">
+          Printing &amp; Unlock Questions
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          Frequently Asked Questions
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {faqItems.map((item) => (
+          <div class="mf-card p-4 sm:p-5 space-y-1.5">
+            <h3 class="font-display text-base font-bold leading-snug" style="color:var(--mf-ink)">{item.q}</h3>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--mf-muted)">{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <!-- Compact Structured Dataset for Instant Client Rendering -->
+  <script is:inline id="cd-print-data" type="application/json" set:html={printPayloadJson} />
+</BaseLayout>
+
+<style>
+  .cd-tab-btn {
+    background: var(--mf-surface);
+    border-color: var(--mf-border);
+    color: var(--mf-ink);
+  }
+  .cd-tab-btn:hover {
+    border-color: var(--mf-ink);
+    background: var(--mf-surface-alt);
+  }
+  .cd-tab-btn.is-active-tab {
+    background: var(--mf-ink);
+    border-color: var(--mf-ink);
+    color: #ffffff;
+  }
+
+  /* 16pt High-Contrast Large Print Senior Scale */
+  .cd-large-print-q {
+    font-size: 1.35rem;
+    line-height: 1.38;
+  }
+  .cd-large-print-es {
+    font-size: 1.15rem;
+    line-height: 1.42;
+  }
+  .cd-large-print-a {
+    font-size: 1.15rem;
+    line-height: 1.48;
+  }
+
+  /* Tablet / Penmanship Lined Dictation Row */
+  .cd-writing-line {
+    height: 26px;
+    border-bottom: 1.5px solid #475569;
+    position: relative;
+  }
+  .cd-writing-line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  /* Language Visibility Modes */
+  #cd-print-stage[data-lang-mode='en'] .cd-es-block {
+    display: none !important;
+  }
+  #cd-print-stage[data-lang-mode='es'] .cd-en-block {
+    display: none !important;
+  }
+
+  /* Blank Quiz Mode for R&W Workbook */
+  #panel-rw-workbook.is-blank-quiz .cd-rw-answer-text {
+    visibility: hidden;
+  }
+  #panel-rw-workbook.is-blank-quiz .cd-rw-answer-box {
+    background: #ffffff;
+    border-style: dashed;
+    border-color: #cbd5e1;
+  }
+
+  /* Crisp US Letter Print Stylesheet */
+  @page {
+    size: letter portrait;
+    margin: 0.45in;
+  }
+
+  @media print {
+    .no-print,
+    .cd-locked-area,
+    .cd-tab-panel:not(.is-active-panel) {
+      display: none !important;
+    }
+
+    main > div {
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    .cd-flashcard-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.22in !important;
+    }
+
+    .cd-flashcard {
+      border: 1.5pt dashed #475569 !important;
+      padding: 0.16in !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      box-shadow: none !important;
+    }
+
+    .cd-senior-card {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      border-width: 1.5pt !important;
+      padding: 0.22in !important;
+    }
+
+    .cd-large-print-q {
+      font-size: 16pt !important;
+      line-height: 1.35 !important;
+    }
+    .cd-large-print-es,
+    .cd-large-print-a {
+      font-size: 14.5pt !important;
+      line-height: 1.4 !important;
+    }
+
+    #cd-fridge-sheet-doc {
+      max-width: 100% !important;
+      border-width: 1.5pt !important;
+      padding: 0.25in !important;
+      box-shadow: none !important;
+      break-inside: avoid !important;
+    }
+
+    .cd-rw-row {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      padding: 0.16in !important;
+      margin-bottom: 0.14in !important;
+    }
+
+    .cd-writing-line {
+      height: 0.34in !important;
+      border-bottom-color: #1e293b !important;
+    }
+  }
+</style>
+
+<script>
+  import {
+    consumeHashUnlockCode,
+    fetchLiveCheckoutConfig,
+    trackEvent,
+    verifyUnlockCode,
+  } from '../lib/checkout-client';
+
+  interface CivicsQuestion {
+    number: number;
+    category: string;
+    subcategory: string;
+    question: string;
+    acceptedAnswers: string[];
+    questionEs: string;
+    acceptedAnswersEs: string[];
+    is6520: boolean;
+    dynamicField:
+      | 'us_senators'
+      | 'us_representative'
+      | 'speaker_of_house'
+      | 'president'
+      | 'vice_president'
+      | 'chief_justice'
+      | 'governor'
+      | 'state_capital'
+      | null;
+  }
+
+  interface StateOfficials {
+    code: string;
+    slug: string;
+    name: string;
+    esName: string;
+    isState: boolean;
+    capital: string;
+    governor: string;
+    governorParty: string;
+    senators: string[];
+  }
+
+  interface RwSentence {
+    id: number;
+    reading: string;
+    writing: string;
+    topic: string;
+    focusWords: string[];
+  }
+
+  interface FieldOfficeInfo {
+    offices: string[];
+    noteEn: string;
+    noteEs: string;
+  }
+
+  interface PrintPayload {
+    questions: CivicsQuestion[];
+    states: StateOfficials[];
+    federal: {
+      asOfDate: string;
+      congressNumber: number;
+      president: string;
+      presidentAnswers: string[];
+      vicePresident: string;
+      vicePresidentAnswers: string[];
+      speakerOfHouse: string;
+      speakerAnswers: string[];
+      chiefJustice: string;
+      chiefJusticeAnswers: string[];
+      presidentParty: string;
+    };
+    offices: Record<string, FieldOfficeInfo>;
+    rw: RwSentence[];
+  }
+
+  function isUnlockedLocally(): boolean {
+    try {
+      return localStorage.getItem('mf_unlocked') === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function esc(str: unknown): string {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  const rawDataEl = document.getElementById('cd-print-data');
+  const payload: PrintPayload | null = rawDataEl
+    ? (JSON.parse(rawDataEl.textContent || '{}') as PrintPayload)
+    : null;
+
+  if (payload && Array.isArray(payload.questions) && payload.questions.length > 0) {
+    const stateMap = new Map<string, StateOfficials>(
+      payload.states.map((s) => [s.code.toUpperCase(), s])
+    );
+    const seniorQuestions = payload.questions.filter((q) => q.is6520);
+
+    const stateSelect = document.getElementById('cd-print-state') as HTMLSelectElement | null;
+    const langSelect = document.getElementById('cd-print-lang') as HTMLSelectElement | null;
+    const stageEl = document.getElementById('cd-print-stage') as HTMLElement | null;
+    const accessPill = document.getElementById('cd-access-pill');
+    const paidBanner = document.getElementById('cd-paid-return-banner');
+    const lockedStrip = document.getElementById('cd-locked-strip');
+    const unlockedBar = document.getElementById('cd-unlocked-bar');
+    const unlockForm = document.getElementById('cd-unlock-form') as HTMLFormElement | null;
+    const unlockInput = document.getElementById('cd-unlock-input') as HTMLInputElement | null;
+    const unlockSubmit = document.getElementById('cd-unlock-submit') as HTMLButtonElement | null;
+    const unlockStatus = document.getElementById('cd-unlock-status');
+    const unconfiguredEl = document.getElementById('cd-checkout-unconfigured');
+    const printPrimaryBtn = document.getElementById('cd-print-primary-btn');
+    const toolbarPrintBtn = document.getElementById('cd-toolbar-print-btn');
+    const toolbarPrintIcon = document.getElementById('cd-toolbar-print-icon');
+    const toolbarPrintLabel = document.getElementById('cd-toolbar-print-label');
+    const rwBlankCheckbox = document.getElementById('cd-rw-blank-mode') as HTMLInputElement | null;
+
+    const params = new URLSearchParams(location.search);
+    const tabParam = (params.get('tab') || '').toLowerCase();
+    const validTabs = ['flashcards', 'senior6520', 'state-sheet', 'rw-workbook'];
+    let activeTab = validTabs.includes(tabParam) ? tabParam : 'flashcards';
+
+    // Resolve initial state: ?state=XX > localStorage('cd_state') > CA
+    let storedState = '';
+    try {
+      storedState = (localStorage.getItem('cd_state') || '').toUpperCase();
+    } catch {}
+    const paramState = (params.get('state') || '').toUpperCase();
+    let currentStateCode = stateMap.has(paramState)
+      ? paramState
+      : stateMap.has(storedState)
+      ? storedState
+      : 'CA';
+
+    // Resolve initial language mode: ?lang=es|en|bilingual > bilingual
+    const paramLang = (params.get('lang') || '').toLowerCase();
+    let currentLangMode: 'bilingual' | 'en' | 'es' =
+      paramLang === 'en' ? 'en' : paramLang === 'es' ? 'es' : 'bilingual';
+
+    let isUnlocked = isUnlockedLocally();
+
+    if (params.get('paid') === '1' && paidBanner && !isUnlocked) {
+      paidBanner.classList.remove('hidden');
+      trackEvent('payment_return', 'print_pack');
+    }
+
+    function resolveAnswers(q: CivicsQuestion, st: StateOfficials): { en: string[]; es: string[]; dynamicTag?: string } {
+      if (!q.dynamicField) {
+        return { en: q.acceptedAnswers, es: q.acceptedAnswersEs };
+      }
+      switch (q.dynamicField) {
+        case 'us_senators':
+          if (!st.isState) {
+            return {
+              en: ['D.C. has no U.S. Senators (federal district).'],
+              es: ['Washington D. C. no tiene Senadores federales (distrito federal).'],
+              dynamicTag: `${st.code} · 2026`,
+            };
+          }
+          return { en: st.senators, es: st.senators, dynamicTag: `${st.code} · 2026` };
+        case 'us_representative':
+          return {
+            en: ['Answers vary by ZIP code — look up at house.gov before your interview.'],
+            es: ['Varía según código postal — verifique su representante en house.gov antes de la cita.'],
+            dynamicTag: 'ZIP Lookup',
+          };
+        case 'speaker_of_house':
+          return {
+            en: payload!.federal.speakerAnswers,
+            es: [payload!.federal.speakerOfHouse, 'Johnson'],
+            dynamicTag: '119th Congress',
+          };
+        case 'president':
+          return {
+            en: payload!.federal.presidentAnswers,
+            es: [payload!.federal.president, 'Donald Trump', 'Trump'],
+            dynamicTag: '2026 Official',
+          };
+        case 'vice_president':
+          return {
+            en: payload!.federal.vicePresidentAnswers,
+            es: [payload!.federal.vicePresident, 'Vance'],
+            dynamicTag: '2026 Official',
+          };
+        case 'chief_justice':
+          return {
+            en: payload!.federal.chiefJusticeAnswers,
+            es: [payload!.federal.chiefJustice, 'John Roberts', 'Roberts'],
+            dynamicTag: '2026 Official',
+          };
+        case 'governor':
+          if (!st.isState) {
+            return {
+              en: ['D.C. does not have a Governor (federal district).'],
+              es: ['Washington D. C. no tiene Gobernador (distrito federal).'],
+              dynamicTag: `${st.code} · 2026`,
+            };
+          }
+          return {
+            en: [`${st.governor} (${st.governorParty})`],
+            es: [`${st.governor} (${st.governorParty})`],
+            dynamicTag: `${st.code} · 2026`,
+          };
+        case 'state_capital':
+          if (!st.isState) {
+            return {
+              en: ['D.C. is not a state and does not have a state capital.'],
+              es: ['Washington D. C. no es un estado y no tiene capital estatal.'],
+              dynamicTag: `${st.code} · 2026`,
+            };
+          }
+          return { en: [st.capital], es: [st.capital], dynamicTag: `${st.code} · 2026` };
+        default:
+          return { en: q.acceptedAnswers, es: q.acceptedAnswersEs };
+      }
+    }
+
+    function renderFlashcardHtml(q: CivicsQuestion, st: StateOfficials): string {
+      const r = resolveAnswers(q, st);
+      const qNum = String(q.number).padStart(3, '0');
+      const enItems = r.en.map((a) => `<li>${esc(a)}</li>`).join('');
+      const esItems = r.es.map((a) => `<li>${esc(a)}</li>`).join('');
+      return `
+        <article class="cd-flashcard bg-white border-2 border-dashed border-slate-400 rounded-lg p-4 flex flex-col justify-between gap-3 break-inside-avoid">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-slate-200">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#14213D] text-white">Q#${qNum}</span>
+                ${q.is6520 ? '<span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#9B1C1C] text-white">★ 65/20</span>' : ''}
+                ${r.dynamicTag ? `<span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">${esc(r.dynamicTag)}</span>` : ''}
+              </div>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-slate-500">Form M-1778 · ✂ Cut</span>
+            </div>
+            <div class="space-y-1.5">
+              <p class="cd-en-block font-display text-[15px] font-bold leading-snug text-slate-900">${esc(q.question)}</p>
+              <p class="cd-es-block text-xs font-medium leading-snug text-slate-600 italic">${esc(q.questionEs)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-[9px] font-mono uppercase tracking-widest text-slate-400 select-none">
+            <span class="flex-1 border-t border-dotted border-slate-400"></span>
+            <span>Fold / Doblar</span>
+            <span class="flex-1 border-t border-dotted border-slate-400"></span>
+          </div>
+          <div class="space-y-1.5 rounded bg-slate-50 p-2.5 border border-slate-200">
+            <div class="cd-en-block">
+              <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-[#14213D] mb-0.5">Accepted Answers (EN)</div>
+              <ul class="list-disc pl-4 space-y-0.5 text-xs text-slate-900">${enItems}</ul>
+            </div>
+            <div class="cd-es-block pt-1 border-t border-slate-200/80">
+              <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-[#9B1C1C] mb-0.5">Respuestas Aceptadas (ES)</div>
+              <ul class="list-disc pl-4 space-y-0.5 text-xs text-slate-700">${esItems}</ul>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderSeniorCardHtml(q: CivicsQuestion, idx: number, st: StateOfficials): string {
+      const r = resolveAnswers(q, st);
+      const enItems = r.en.map((a) => `<li>${esc(a)}</li>`).join('');
+      const esItems = r.es.map((a) => `<li>${esc(a)}</li>`).join('');
+      return `
+        <article class="cd-senior-card bg-white border-2 border-[#14213D] rounded-lg p-5 sm:p-6 space-y-3 break-inside-avoid">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-300">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-sm font-bold px-2.5 py-1 rounded bg-[#9B1C1C] text-white">★ 65/20 · #${idx + 1} of 20</span>
+              <span class="font-mono text-sm font-bold px-2.5 py-1 rounded bg-[#14213D] text-white">Form M-1778 Q#${q.number}</span>
+              ${r.dynamicTag ? `<span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">${esc(r.dynamicTag)}</span>` : ''}
+            </div>
+            <span class="font-mono text-xs font-semibold text-slate-600">16pt Large Print</span>
+          </div>
+          <div class="space-y-2">
+            <p class="cd-en-block cd-large-print-q font-display font-extrabold text-[#0F172A]">${esc(q.question)}</p>
+            <p class="cd-es-block cd-large-print-es font-semibold text-slate-700">${esc(q.questionEs)}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="cd-en-block rounded-lg bg-slate-50 border border-slate-300 p-3.5">
+              <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#14213D] mb-1.5">Official Answers (EN)</div>
+              <ul class="cd-large-print-a list-disc pl-5 space-y-1 text-[#0F172A] font-medium">${enItems}</ul>
+            </div>
+            <div class="cd-es-block rounded-lg bg-slate-50 border border-slate-300 p-3.5">
+              <div class="font-mono text-xs font-bold uppercase tracking-wider text-[#9B1C1C] mb-1.5">Respuestas Oficiales (ES)</div>
+              <ul class="cd-large-print-a list-disc pl-5 space-y-1 text-[#0F172A] font-medium">${esItems}</ul>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderRwRowHtml(row: RwSentence): string {
+      const chips = row.focusWords
+        .map(
+          (w) =>
+            `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-700">${esc(w)}</span>`
+        )
+        .join('');
+      return `
+        <article class="cd-rw-row bg-white border border-slate-300 rounded-lg p-4 space-y-2.5 break-inside-avoid">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#14213D] text-white">#${String(row.id).padStart(2, '0')}</span>
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EDF0F6] text-[#14213D]">${esc(row.topic)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">${chips}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+            <div class="rounded bg-slate-50 border border-slate-200 px-3 py-2">
+              <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-slate-500">1. Read Aloud Prompt</div>
+              <div class="font-display font-bold text-[#14213D] mt-0.5">${esc(row.reading)}</div>
+            </div>
+            <div class="cd-rw-answer-box rounded bg-emerald-50/70 border border-emerald-200 px-3 py-2">
+              <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-emerald-800">2. Dictation Writing Key</div>
+              <div class="cd-rw-answer-text font-medium text-emerald-950 mt-0.5">${esc(row.writing)}</div>
+            </div>
+          </div>
+          <div class="pt-1 space-y-3" aria-label="Handwriting practice lines">
+            <div class="cd-writing-line"></div>
+            <div class="cd-writing-line"></div>
+          </div>
+        </article>`;
+    }
+
+    function updateStateBoundViews() {
+      const st = stateMap.get(currentStateCode) || payload!.states[0];
+      const office = payload!.offices[st.code] || {
+        offices: ['Check Form I-797C'],
+        noteEn: 'Verify your assigned USCIS Field Office on your Form I-797C notice.',
+        noteEs: 'Verifique su oficina asignada de USCIS en su aviso Formulario I-797C.',
+      };
+
+      document.querySelectorAll('.cd-state-label').forEach((el) => {
+        el.textContent = `${st.name} (${st.code})`;
+      });
+
+      const fsTitle = document.getElementById('cd-fs-title');
+      if (fsTitle) fsTitle.textContent = `${st.name} (${st.code}) — 2026 Officials`;
+
+      const fsGov = document.getElementById('cd-fs-governor');
+      const fsGovParty = document.getElementById('cd-fs-governor-party');
+      if (fsGov) fsGov.textContent = st.isState ? st.governor : 'No Governor (Federal District)';
+      if (fsGovParty) {
+        fsGovParty.textContent = st.isState
+          ? `${st.governorParty} Party`
+          : 'D.C. residents answer: D.C. has no Governor';
+      }
+
+      const fsSen = document.getElementById('cd-fs-senators');
+      if (fsSen) {
+        fsSen.innerHTML = st.isState
+          ? st.senators.map((s) => `<div>${esc(s)}</div>`).join('')
+          : '<div class="text-sm font-semibold">D.C. has no U.S. Senators</div>';
+      }
+
+      const fsCap = document.getElementById('cd-fs-capital');
+      const fsCapSub = document.getElementById('cd-fs-capital-sub');
+      if (fsCap) fsCap.textContent = st.isState ? st.capital : 'Not a State';
+      if (fsCapSub) {
+        fsCapSub.textContent = st.isState
+          ? 'State Capital City'
+          : 'D.C. is not a state & has no state capital';
+      }
+
+      const fsOffices = document.getElementById('cd-fs-offices-list');
+      if (fsOffices) {
+        fsOffices.innerHTML = office.offices
+          .map(
+            (o) =>
+              `<span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-white border border-slate-300 text-[#14213D]">${esc(o)}</span>`
+          )
+          .join('');
+      }
+      const fsNoteEn = document.getElementById('cd-fs-office-note-en');
+      const fsNoteEs = document.getElementById('cd-fs-office-note-es');
+      if (fsNoteEn) fsNoteEn.textContent = office.noteEn;
+      if (fsNoteEs) fsNoteEs.textContent = office.noteEs;
+
+      // Re-render unlocked dynamic flashcard & senior grids whenever state changes while unlocked
+      if (isUnlocked) {
+        renderUnlockedSheets(st);
+      }
+    }
+
+    let rwRenderedUnlocked = false;
+    function renderUnlockedSheets(st: StateOfficials) {
+      const fcFull = document.getElementById('flashcards-full-grid');
+      if (fcFull) {
+        fcFull.innerHTML = payload!.questions
+          .slice(4)
+          .map((q) => renderFlashcardHtml(q, st))
+          .join('');
+        fcFull.classList.remove('hidden');
+        fcFull.classList.add('grid');
+      }
+
+      const s65Full = document.getElementById('senior-full-list');
+      if (s65Full) {
+        s65Full.innerHTML = seniorQuestions
+          .slice(4)
+          .map((q, i) => renderSeniorCardHtml(q, i + 4, st))
+          .join('');
+        s65Full.classList.remove('hidden');
+      }
+
+      const rwFull = document.getElementById('rw-full-list');
+      if (rwFull && !rwRenderedUnlocked) {
+        rwFull.innerHTML = payload!.rw.slice(6).map((row) => renderRwRowHtml(row)).join('');
+        rwFull.classList.remove('hidden');
+        rwRenderedUnlocked = true;
+      }
+    }
+
+    function applyLangMode() {
+      if (stageEl) stageEl.dataset.langMode = currentLangMode;
+      const label =
+        currentLangMode === 'en'
+          ? 'English Only'
+          : currentLangMode === 'es'
+          ? 'Español Only'
+          : 'EN+ES Bilingual';
+      document.querySelectorAll('.cd-lang-label').forEach((el) => {
+        el.textContent = label;
+      });
+    }
+
+    function setActiveTab(tabId: string) {
+      if (!validTabs.includes(tabId)) return;
+      activeTab = tabId;
+      document.querySelectorAll<HTMLButtonElement>('[data-tab-btn]').forEach((btn) => {
+        const match = btn.getAttribute('data-tab-btn') === tabId;
+        btn.classList.toggle('is-active-tab', match);
+        btn.setAttribute('aria-selected', match ? 'true' : 'false');
+      });
+      document.querySelectorAll<HTMLElement>('.cd-tab-panel').forEach((panel) => {
+        const match = panel.id === `panel-${tabId}`;
+        panel.classList.toggle('hidden', !match);
+        panel.classList.toggle('is-active-panel', match);
+      });
+    }
+
+    function applyUnlockState() {
+      const st = stateMap.get(currentStateCode) || payload!.states[0];
+      if (isUnlocked) {
+        lockedStrip?.classList.add('hidden');
+        paidBanner?.classList.add('hidden');
+        unlockedBar?.classList.remove('hidden');
+        if (accessPill) {
+          accessPill.innerHTML = '<span aria-hidden="true">✓</span> Full Printable Pack Unlocked';
+          accessPill.style.background = '#ECFDF5';
+          accessPill.style.borderColor = '#15803D';
+          accessPill.style.color = '#14532D';
+        }
+        if (toolbarPrintIcon) toolbarPrintIcon.textContent = '🖨';
+        if (toolbarPrintLabel) toolbarPrintLabel.textContent = 'Print / Save PDF';
+        toolbarPrintBtn?.classList.remove('mf-btn-secondary');
+        toolbarPrintBtn?.classList.add('mf-btn-pass');
+
+        // Hide all locked drawers & fridge watermark
+        document.getElementById('flashcards-locked-drawer')?.classList.add('hidden');
+        document.getElementById('senior-locked-drawer')?.classList.add('hidden');
+        document.getElementById('rw-locked-drawer')?.classList.add('hidden');
+        document.getElementById('cd-fridge-watermark-bar')?.classList.add('hidden');
+        document.getElementById('cd-fridge-watermark-stamp')?.classList.add('hidden');
+
+        // Update section badges
+        const fcBadge = document.getElementById('cd-fc-badge');
+        if (fcBadge) fcBadge.textContent = '✓ All 128 Cards Ready to Print';
+        const s65Badge = document.getElementById('cd-s65-badge');
+        if (s65Badge) s65Badge.textContent = '✓ All 20 Large-Print Cards Ready';
+        const rwBadge = document.getElementById('cd-rw-badge');
+        if (rwBadge) rwBadge.textContent = '✓ All 50 R&W Drills Ready';
+
+        renderUnlockedSheets(st);
+      }
+    }
+
+    function triggerPrint() {
+      if (!isUnlocked) {
+        unlockInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        unlockInput?.focus();
+        if (unlockStatus) {
+          unlockStatus.textContent = 'Unlock your Printable Pack first to print all pages cleanly.';
+          unlockStatus.style.color = '#9B1C1C';
+        }
+        return;
+      }
+      trackEvent('print_download', `${activeTab}:${currentStateCode}`);
+      window.print();
+    }
+
+    // Wire initial controls
+    if (stateSelect) {
+      stateSelect.value = currentStateCode;
+      stateSelect.addEventListener('change', () => {
+        const next = stateSelect.value.toUpperCase();
+        if (stateMap.has(next)) {
+          currentStateCode = next;
+          try {
+            localStorage.setItem('cd_state', next);
+          } catch {}
+          updateStateBoundViews();
+        }
+      });
+    }
+
+    if (langSelect) {
+      langSelect.value = currentLangMode;
+      langSelect.addEventListener('change', () => {
+        const val = langSelect.value;
+        currentLangMode = val === 'en' ? 'en' : val === 'es' ? 'es' : 'bilingual';
+        applyLangMode();
+      });
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-tab-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tabId = btn.getAttribute('data-tab-btn') || 'flashcards';
+        setActiveTab(tabId);
+      });
+    });
+
+    rwBlankCheckbox?.addEventListener('change', () => {
+      const panel = document.getElementById('panel-rw-workbook');
+      panel?.classList.toggle('is-blank-quiz', Boolean(rwBlankCheckbox.checked));
+    });
+
+    printPrimaryBtn?.addEventListener('click', triggerPrint);
+    toolbarPrintBtn?.addEventListener('click', triggerPrint);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-focus-unlock]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        unlockInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        unlockInput?.focus();
+      });
+    });
+
+    // Wire Unlock Form
+    unlockForm?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const val = (unlockInput?.value || '').trim();
+      if (!val) {
+        if (unlockStatus) {
+          unlockStatus.textContent = 'Please enter your purchase email or unlock code.';
+          unlockStatus.style.color = '#9B1C1C';
+        }
+        unlockInput?.focus();
+        return;
+      }
+      if (unlockSubmit) {
+        unlockSubmit.disabled = true;
+        unlockSubmit.textContent = 'Verifying…';
+      }
+      if (unlockStatus) {
+        unlockStatus.textContent = 'Checking your order…';
+        unlockStatus.style.color = '#475569';
+      }
+      const res = await verifyUnlockCode(val);
+      if (unlockSubmit) {
+        unlockSubmit.disabled = false;
+        unlockSubmit.textContent = 'Unlock Pack';
+      }
+      if (res.ok && res.unlocked) {
+        isUnlocked = true;
+        trackEvent('unlock_success', 'print_pack_manual');
+        applyUnlockState();
+      } else if (unlockStatus) {
+        unlockStatus.textContent = res.error || 'Code or email not found — check your receipt email.';
+        unlockStatus.style.color = '#9B1C1C';
+      }
+    });
+
+    // Hydrate live checkout URLs & prices via /api/config
+    fetchLiveCheckoutConfig().then((cfg) => {
+      document.querySelectorAll<HTMLAnchorElement>('[data-mf-checkout-btn]').forEach((a) => {
+        if (cfg.checkoutUrl) {
+          a.href = cfg.checkoutUrl;
+          unconfiguredEl?.classList.add('hidden');
+        }
+        a.addEventListener('click', (e) => {
+          const href = (a.getAttribute('href') || '').trim();
+          if (!href || !/^https:\/\//.test(href)) {
+            e.preventDefault();
+            unconfiguredEl?.classList.remove('hidden');
+            return;
+          }
+          trackEvent('checkout_click', a.getAttribute('data-source-tag') || 'print_pack_hub');
+        });
+      });
+      if (cfg.checkoutUrl && Number.isFinite(cfg.priceUsd) && cfg.priceUsd > 0) {
+        const formatted = `$${Number(cfg.priceUsd).toFixed(2)}`;
+        document.querySelectorAll('[data-mf-price-label]').forEach((el) => {
+          el.textContent = formatted;
+        });
+      }
+    });
+
+    // Apply initial tab, language, state & unlocked UI
+    setActiveTab(activeTab);
+    applyLangMode();
+    updateStateBoundViews();
+    applyUnlockState();
+
+    // Auto-detect #unlock=CODE (immediately strips hash via history.replaceState)
+    const hashCode = consumeHashUnlockCode();
+    if (hashCode && !isUnlocked) {
+      if (unlockStatus) {
+        unlockStatus.textContent = 'Verifying your unlock link…';
+        unlockStatus.style.color = '#475569';
+      }
+      verifyUnlockCode(hashCode).then((res) => {
+        if (res.ok && res.unlocked) {
+          isUnlocked = true;
+          trackEvent('unlock_success', 'print_pack_hash');
+          applyUnlockState();
+        } else if (unlockStatus) {
+          unlockStatus.textContent =
+            res.error || 'Unlock link could not be verified — try entering your receipt email below.';
+          unlockStatus.style.color = '#9B1C1C';
+        }
+      });
+    }
+  }
+</script>

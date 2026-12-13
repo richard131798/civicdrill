@@ -1,0 +1,221 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CivicTrainer from '../components/CivicTrainer.astro';
+import KitConversionCard from '../components/KitConversionCard.astro';
+import EmbedWidgetSnippets from '../components/EmbedWidgetSnippets.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+
+const hreflangs = [
+  { lang: 'en', href: `${SITE.url}/practice/` },
+  { lang: 'es', href: `${SITE.url}/es/` },
+  { lang: 'x-default', href: `${SITE.url}/practice/` },
+];
+
+const practiceFaqs = [
+  {
+    q: 'How does the 12/20 passing rule and 9-miss stopping rule work on the 2026 USCIS civics test?',
+    a: 'For N-400 applications filed on or after October 20, 2025, the USCIS officer asks up to 20 oral questions from the 128-question Form M-1778 bank. The test stops immediately once you answer 12 questions correctly (Pass) OR as soon as you miss 9 questions (Fail, since reaching 12/20 is no longer possible).',
+  },
+  {
+    q: 'Is the real USCIS naturalization civics test multiple choice or oral?',
+    a: 'The real USCIS civics test is strictly an oral interview — the officer reads each question aloud and you speak your answer without seeing choices. Use Oral Mode above to practice real interview conditions, and use 4-Choice mode only as an early warm-up.',
+  },
+  {
+    q: 'What happens if I fail the civics portion on my first interview attempt?',
+    a: 'USCIS gives every N-400 applicant a second chance at no extra filing fee. You will be rescheduled for a re-examination 60 to 90 days later and only need to retake the specific part (civics or English) that you did not pass.',
+  },
+  {
+    q: 'How do URL presets like ?state=TX&lang=es work on this simulator?',
+    a: 'You can bookmark or share a direct study link with your state and preferred language pre-selected (for example, /practice/?state=TX&lang=es). Your chosen state also saves automatically in your browser.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: '20-Question Oral Practice Test', item: `${SITE.url}/practice/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: practiceFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+const nextSteps = [
+  {
+    href: '/65-20-senior/',
+    label: 'Senior Exemption',
+    title: '65/20 Special Consideration (20*)',
+    desc: 'Study only the 20 starred questions if you are age 65+ with 20+ years as an LPR.',
+  },
+  {
+    href: '/reading-writing/',
+    label: 'English Interview',
+    title: 'Reading & Writing Dictation Drill',
+    desc: 'Practice reading aloud and writing 50 official USCIS vocabulary sentences.',
+  },
+  {
+    href: '/questions/',
+    label: 'Complete Bank',
+    title: 'Browse All 128 Official Questions',
+    desc: 'Searchable EN + ES reference list with 2026 state officials and print view.',
+  },
+];
+---
+
+<BaseLayout
+  title="USCIS 20-Question Oral Practice Simulator (2026 128-Question Test)"
+  description="Full-focus USCIS naturalization oral civics practice test with voice read-aloud, Oct 2025 12/20 stopping rule, 4-choice quiz mode, and 50-state dynamic official answers."
+  hreflangs={hreflangs}
+  jsonLd={jsonLd}
+  nextSteps={nextSteps}
+>
+  <div class="mx-auto max-w-5xl px-3.5 py-5 sm:px-6 sm:py-7 space-y-6">
+    <!-- Compact Focus Header (Hidden in ?embed=1 mode) -->
+    <div class="mf-embed-hide flex flex-wrap items-end justify-between gap-3 border-b pb-3.5" style="border-color:var(--mf-border)">
+      <div class="space-y-1">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Full-Focus Interview Simulator · Form M-1778 (09/25)
+        </span>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold" style="color:var(--mf-ink)">
+          USCIS 20-Question Oral Practice Test
+        </h1>
+        <p class="text-xs sm:text-sm max-w-2xl" style="color:var(--mf-muted)">
+          Listen to each question, answer aloud, and grade yourself against the official Oct 2025 USCIS stopping rule (pass at 12/20, stop at 9 missed). Supports URL presets like <code class="px-1 py-0.5 rounded" style="background:var(--mf-surface-alt)">?state=TX&amp;lang=es</code>.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="/questions/" class="mf-btn-secondary px-3 py-1.5 font-semibold">All 128 Bank</a>
+        <a href="/states/" class="mf-btn-secondary px-3 py-1.5 font-semibold">50 States</a>
+      </div>
+    </div>
+
+    <!-- Live Trainer (Always visible, including inside ?embed=1 iframe) -->
+    <CivicTrainer initialMode="exam20" initialLang="en" initialState="CA" />
+
+    <!-- Keyboard Shortcut Reference Bar -->
+    <div class="mf-embed-hide mf-card px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs" style="background:var(--mf-surface-alt)">
+      <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--mf-ink)">
+        Desktop Shortcuts
+      </span>
+      <div class="flex flex-wrap items-center gap-3 font-mono text-[11px]" style="color:var(--mf-muted)">
+        <span><strong style="color:var(--mf-ink)">[Space]</strong> Reveal Answer</span>
+        <span><strong style="color:var(--mf-ink)">[L]</strong> Listen Audio</span>
+        <span><strong style="color:var(--mf-ink)">[Y] / [1]</strong> I Knew It</span>
+        <span><strong style="color:var(--mf-ink)">[N] / [2]</strong> Needs Practice</span>
+      </div>
+    </div>
+
+    <!-- Official 12/20 Passing & 9-Miss Stopping Rule Table + Interview Tips -->
+    <section class="mf-embed-hide space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Official USCIS Stopping Rules · Effective Oct 20, 2025
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          12/20 Passing Score &amp; 9-Miss Stopping Rule Explained
+        </h2>
+      </div>
+
+      <div class="mf-card overflow-x-auto">
+        <table class="w-full min-w-[580px] text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted)">
+              <th class="px-3.5 py-2.5">Civics Test Track</th>
+              <th class="px-3.5 py-2.5">Question Bank</th>
+              <th class="px-3.5 py-2.5">Max Asked</th>
+              <th class="px-3.5 py-2.5">Pass &amp; Stop Early</th>
+              <th class="px-3.5 py-2.5">Fail &amp; Stop Early</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--mf-border)">
+            <tr style="background:rgba(155,28,28,0.04)">
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-accent)">2025/2026 Standard (N-400 Oct 20, 2025+)</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold" style="color:var(--mf-ink)">128 (Form M-1778)</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-ink)">20 oral</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold" style="color:var(--mf-pass)">12 correct (60%)</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold" style="color:var(--mf-accent)">9 missed</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">65/20 Senior Special Consideration</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-ink)">20 starred (*)</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-ink)">10 oral</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold" style="color:var(--mf-pass)">6 correct (60%)</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-accent)">5 missed</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-muted)">Legacy 2008 Test (Filed Before Oct 20, 2025)</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-muted)">100 (M-1122)</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-muted)">10 oral</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-muted)">6 correct (60%)</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-muted)">5 missed</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mf-card p-4 sm:p-5 space-y-2">
+        <h3 class="font-display text-base font-bold" style="color:var(--mf-ink)">Real USCIS Oral Interview Tips</h3>
+        <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1.5 leading-relaxed" style="color:var(--mf-muted)">
+          <li><strong style="color:var(--mf-ink)">Speak answers out loud:</strong> Don't just recognize answers silently — toggle audio read-aloud and say your response aloud before clicking Reveal.</li>
+          <li><strong style="color:var(--mf-ink)">Give short, direct answers:</strong> Pick the easiest official answer on multi-option questions (for example, "the Constitution" or "July 4") rather than reciting five options and risking a slip.</li>
+          <li><strong style="color:var(--mf-ink)">Re-drill Weak Cards daily:</strong> Mark any hesitation as "Needs Practice" so CivicDrill automatically builds a targeted Weak Cards queue in your browser.</li>
+          <li><strong style="color:var(--mf-ink)">Verify 2026 officials 48 hours before interview:</strong> Confirm your Governor, two U.S. Senators, and your ZIP-code U.S. Representative in case of a recent resignation or special election.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Printable Bilingual Pack CTA -->
+    <div class="mf-embed-hide" data-mf-track="pricing-slot">
+      <KitConversionCard sourceTag="practice_page" />
+    </div>
+
+    <!-- Practice Simulator FAQ -->
+    <section data-mf-track="faq" class="mf-embed-hide mf-card p-5 sm:p-6 space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Frequently Asked Questions · Oral Simulator
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          USCIS 20-Question Civics Practice Test FAQ
+        </h2>
+      </div>
+      <div class="divide-y" style="border-color:var(--mf-border)">
+        {practiceFaqs.map((item, idx) => (
+          <details class="py-3.5 group" open={idx < 2}>
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm sm:text-base font-bold select-none" style="color:var(--mf-ink)">
+              <span>{item.q}</span>
+              <span class="font-mono text-xs shrink-0 transition group-open:rotate-45" style="color:var(--mf-accent)">+</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed pr-4" style="color:var(--mf-muted)">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Free Embed Code -->
+    <div class="mf-embed-hide">
+      <EmbedWidgetSnippets
+        embedPath="/practice/"
+        height={620}
+        label="Embed this live USCIS oral practice simulator (free ?embed=1 widget)"
+      />
+    </div>
+
+    <div class="mf-embed-hide">
+      <MicroFeedbackBar label="oral practice simulator" />
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,695 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import KitConversionCard from '../../../components/KitConversionCard.astro';
+import { SITE } from '../../../config/site';
+import {
+  FEDERAL_OFFICIALS_2026,
+  US_STATES_OFFICIALS,
+  TOP_BILINGUAL_STATES,
+  type StateOfficials,
+} from '../../../data/officials-2026';
+import { CIVICS_META, CIVICS_QUESTIONS } from '../../../data/civics-2025';
+import { USCIS_FIELD_OFFICES, USCIS_FIELD_OFFICES_LOCATOR_URL } from '../../../data/uscis-field-offices';
+
+export function getStaticPaths() {
+  return US_STATES_OFFICIALS.filter((s) => TOP_BILINGUAL_STATES.includes(s.code)).map((state) => ({
+    params: { slug: state.slug },
+    props: { state },
+  }));
+}
+
+interface Props {
+  state: StateOfficials;
+}
+
+const { state } = Astro.props;
+const canonical = `${SITE.url}/es/states/${state.slug}/`;
+const hreflangs = [
+  { lang: 'en', href: `${SITE.url}/states/${state.slug}/` },
+  { lang: 'es', href: `${SITE.url}/es/states/${state.slug}/` },
+  { lang: 'x-default', href: `${SITE.url}/states/${state.slug}/` },
+];
+const fieldOfficeInfo = USCIS_FIELD_OFFICES[state.code] || {
+  offices: ['Asignada según su código postal'],
+  noteEn: 'Verify your exact USCIS Field Office on Form I-797C.',
+  noteEs: 'Verifique la oficina local exacta de USCIS asignada en su aviso Formulario I-797C.',
+};
+const senatorA = state.senators[0] || '';
+const senatorB = state.senators[1] || '';
+const partyEs =
+  state.governorParty === 'Democratic'
+    ? 'Demócrata'
+    : state.governorParty === 'Republican'
+      ? 'Republicano'
+      : '';
+
+const idx = TOP_BILINGUAL_STATES.indexOf(state.code);
+
+function buildSpanishIntro(s: StateOfficials, pos: number): string {
+  if (!s.isState) {
+    return `Si vive en ${s.esName} y presenta el Formulario N-400 para la ciudadanía estadounidense en 2026, existen reglas especiales de USCIS en el examen de 128 preguntas (Formulario ${CIVICS_META.formNumber}). Como el Distrito de Columbia no es uno de los 50 estados, debe responder que D.C. no tiene senadores federales (P#23), no tiene gobernador estatal (P#61) y no es un estado ni tiene capital estatal (P#62).`;
+  }
+  const senPair = `${s.senators[0]} y ${s.senators[1]}`;
+  const mod = pos % 4;
+  if (mod === 0) {
+    return `¿Se prepara para su entrevista de naturalización N-400 en ${s.esName}? Con datos verificados al ${FEDERAL_OFFICIALS_2026.asOfDate}, el examen oral de USCIS de 128 preguntas incluye tres respuestas estatales esenciales: el gobernador ${s.governor} (${partyEs}, P#61★), la capital ${s.capital} (P#62) y los senadores federales ${senPair} (P#23, basta con mencionar uno).`;
+  }
+  if (mod === 1) {
+    return `Para los residentes permanentes en ${s.esName} que solicitan la ciudadanía en 2026 bajo el formato de 128 preguntas (vigente desde el 20 de octubre de 2025), es indispensable dominar las autoridades actuales de su estado. Memorice a ${s.governor} como gobernador (${partyEs}), ${s.capital} como capital estatal y a cualquiera de sus dos senadores en el Congreso ${FEDERAL_OFFICIALS_2026.congressNumber}: ${senPair}.`;
+  }
+  if (mod === 2) {
+    return `En las oficinas de USCIS que atienden a residentes de ${s.esName}, el oficial puede hacerle hasta 20 preguntas orales y usted aprueba al contestar 12 correctamente. Para las preguntas locales de 2026, las respuestas oficiales de ${s.esName} son: Gobernador ${s.governor} (${partyEs}), Capital ${s.capital} y Senadores federales ${senPair}.`;
+  }
+  return `Todo solicitante de ciudadanía en ${s.esName} —incluidos los adultos mayores de 65 años con 20 años de residencia (exención 65/20, que incluye la pregunta P#61)— necesita respuestas actualizadas al día de la entrevista. En 2026, el gobernador de ${s.esName} es ${s.governor} (${partyEs}), la capital es ${s.capital} y sus senadores de EE. UU. son ${senPair}.`;
+}
+
+const introEs = buildSpanishIntro(state, idx);
+const title = state.isState
+  ? `Ciudadanía 2026 en ${state.esName}: Gobernador y Senadores`
+  : `Ciudadanía 2026 en ${state.esName}: Reglas USCIS`;
+const description = state.isState
+  ? `Respuestas oficiales 2026 para el examen de ciudadanía USCIS en ${state.esName}: Gobernador ${state.governor}, Capital ${state.capital} y Senadores ${senatorA} y ${senatorB}.`
+  : `Guía oficial 2026 para el examen de ciudadanía USCIS en ${state.esName}: reglas de D.C. para Senadores (P#23), Gobernador (P#61) y Capital (P#62), más autoridades federales.`;
+
+const dynamicQuestions = CIVICS_QUESTIONS.filter((q) => q.dynamicField !== null);
+
+function resolveEsAnswer(field: string | null): { answer: string; note: string } {
+  switch (field) {
+    case 'us_senators':
+      return state.isState
+        ? {
+            answer: `${senatorA} o ${senatorB}`,
+            note: 'Solo necesita mencionar a uno de los dos senadores actuales.',
+          }
+        : {
+            answer: 'D.C. no tiene senadores de EE. UU. (D.C. has no U.S. senators)',
+            note: 'Regla oficial de USCIS para residentes del Distrito de Columbia.',
+          };
+    case 'us_representative':
+      return state.isState
+        ? {
+            answer: 'Depende de su código postal (ZIP) y distrito congresional',
+            note: 'Confirme el nombre exacto en House.gov antes de su entrevista.',
+          }
+        : {
+            answer: 'Nombre a su Delegado sin voto (o indique que D.C. no tiene Representante con voto)',
+            note: 'Verifique en House.gov antes de la cita.',
+          };
+    case 'speaker_of_house':
+      return {
+        answer: FEDERAL_OFFICIALS_2026.speakerOfHouse,
+        note: 'Pregunta marcada con estrella para la exención 65/20★.',
+      };
+    case 'president':
+      return {
+        answer: FEDERAL_OFFICIALS_2026.president,
+        note: `También aceptado: ${FEDERAL_OFFICIALS_2026.presidentAnswers.join(', ')}.`,
+      };
+    case 'vice_president':
+      return {
+        answer: FEDERAL_OFFICIALS_2026.vicePresident,
+        note: `También aceptado: ${FEDERAL_OFFICIALS_2026.vicePresidentAnswers.join(', ')}.`,
+      };
+    case 'chief_justice':
+      return {
+        answer: FEDERAL_OFFICIALS_2026.chiefJustice,
+        note: `También aceptado: ${FEDERAL_OFFICIALS_2026.chiefJusticeAnswers.join(', ')}.`,
+      };
+    case 'governor':
+      return state.isState
+        ? {
+            answer: `${state.governor}${partyEs ? ` (${partyEs})` : ''}`,
+            note: 'Pregunta 65/20★: aparece tanto en el examen estándar como en el examen para mayores.',
+          }
+        : {
+            answer: 'D.C. no tiene gobernador (D.C. does not have a governor)',
+            note: 'D.C. tiene alcalde (Mayor), no gobernador estatal.',
+          };
+    case 'state_capital':
+      return state.isState
+        ? {
+            answer: state.capital,
+            note: `Capital oficial de ${state.esName}.`,
+          }
+        : {
+            answer: 'D.C. no es un estado y no tiene capital estatal',
+            note: 'No confundir con P#119 (capital de Estados Unidos: Washington, D.C.).',
+          };
+    default:
+      return { answer: 'Verificar en uscis.gov', note: '' };
+  }
+}
+
+const otherEsStates = US_STATES_OFFICIALS.filter(
+  (s) => TOP_BILINGUAL_STATES.includes(s.code) && s.code !== state.code
+).slice(0, 8);
+
+const cheatSheetEs = state.isState
+  ? [
+      `Respuestas Oficiales USCIS 2026 — ${state.esName} (${FEDERAL_OFFICIALS_2026.asOfDate})`,
+      `P#23 Senadores de EE. UU. (diga 1): ${senatorA} / ${senatorB}`,
+      `P#29 Representante federal: Consultar por ZIP en house.gov`,
+      `P#61 Gobernador (65/20*): ${state.governor} (${partyEs})`,
+      `P#62 Capital del estado: ${state.capital}`,
+      `P#38 Presidente (65/20*): ${FEDERAL_OFFICIALS_2026.president}`,
+      `P#39 Vicepresidente (65/20*): ${FEDERAL_OFFICIALS_2026.vicePresident}`,
+      `P#30 Presidente de la Cámara (65/20*): ${FEDERAL_OFFICIALS_2026.speakerOfHouse}`,
+      `P#57 Juez Presidente: ${FEDERAL_OFFICIALS_2026.chiefJustice}`,
+      `Practicar en línea: ${SITE.url}/practice/?state=${state.code}&lang=es`,
+    ].join('\n')
+  : [
+      `Respuestas Oficiales USCIS 2026 — ${state.esName} (${FEDERAL_OFFICIALS_2026.asOfDate})`,
+      `P#23 Senadores de EE. UU.: D.C. no tiene senadores`,
+      `P#61 Gobernador (65/20*): D.C. no tiene gobernador`,
+      `P#62 Capital del estado: D.C. no es un estado y no tiene capital`,
+      `P#38 Presidente (65/20*): ${FEDERAL_OFFICIALS_2026.president}`,
+      `P#39 Vicepresidente (65/20*): ${FEDERAL_OFFICIALS_2026.vicePresident}`,
+      `P#30 Presidente de la Cámara (65/20*): ${FEDERAL_OFFICIALS_2026.speakerOfHouse}`,
+      `P#57 Juez Presidente: ${FEDERAL_OFFICIALS_2026.chiefJustice}`,
+      `Practicar en línea: ${SITE.url}/practice/?state=DC&lang=es`,
+    ].join('\n');
+
+const whatsappShareTextEs = state.isState
+  ? `Respuestas oficiales 2026 del examen de ciudadanía USCIS para ${state.esName}: Gobernador ${state.governor}, Capital ${state.capital}, Senadores ${senatorA} / ${senatorB}. Guía completa y práctica gratis aquí: ${canonical}`
+  : `Respuestas oficiales 2026 del examen de ciudadanía USCIS para ${state.esName}: Reglas especiales de D.C. para Senadores, Gobernador y Capital + práctica gratis: ${canonical}`;
+const whatsappShareUrlEs = `https://wa.me/?text=${encodeURIComponent(whatsappShareTextEs)}`;
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Español', item: `${SITE.url}/es/` },
+    { '@type': 'ListItem', position: 3, name: state.esName, item: canonical },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  inLanguage: 'es',
+  headline: title,
+  description,
+  dateModified: FEDERAL_OFFICIALS_2026.asOfDate,
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  mainEntityOfPage: canonical,
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: state.isState
+    ? [
+        {
+          '@type': 'Question',
+          name: `¿Quién es el gobernador de ${state.esName} en 2026 para el examen de ciudadanía?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `Al ${FEDERAL_OFFICIALS_2026.asOfDate}, el gobernador de ${state.esName} es ${state.governor} (${partyEs}). Esta es la pregunta #61 y también forma parte de las 20 preguntas con estrella de la exención 65/20.`,
+          },
+        },
+        {
+          '@type': 'Question',
+          name: `¿Quiénes son los senadores federales de ${state.esName} en 2026 (Pregunta #23)?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `Los dos senadores federales de ${state.esName} son ${senatorA} y ${senatorB}. En la entrevista oral de USCIS solo debe mencionar el nombre de uno de ellos.`,
+          },
+        },
+        {
+          '@type': 'Question',
+          name: `¿Puedo tomar el examen de ciudadanía en español en ${state.esName}?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Solo si cumple una exención de idioma por edad y tiempo de residencia: regla 50/20 (50 años o más y 20 años como residente permanente), regla 55/15 (55 años o más y 15 años como residente) o regla 65/20 (65+ años y 20+ años, estudiando solo 20 preguntas con estrella). En esos casos puede llevar un intérprete en español.',
+          },
+        },
+      ]
+    : [
+        {
+          '@type': 'Question',
+          name: '¿Qué responden los residentes de Washington D. C. sobre senadores y gobernador?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Deben indicar que D.C. no tiene senadores de EE. UU. (P#23), que D.C. no tiene gobernador estatal (P#61) y que D.C. no es un estado ni tiene capital estatal (P#62).',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: '¿Cuántas preguntas correctas se necesitan para aprobar el examen 2025/2026?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'En el examen estándar de 128 preguntas, el oficial formula hasta 20 preguntas orales y usted aprueba con 12 respuestas correctas (el examen se detiene si falla 9). En la exención 65/20 se formulan hasta 10 preguntas y aprueba con 6 correctas.',
+          },
+        },
+      ],
+};
+---
+
+<BaseLayout
+  lang="es"
+  title={title}
+  description={description}
+  canonical={canonical}
+  hreflangs={hreflangs}
+  jsonLd={[breadcrumbLd, articleLd, faqLd]}
+>
+  <div lang="es" class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <!-- Breadcrumb + English Switch -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <nav aria-label="Ruta de navegación" style="color:var(--mf-muted,#444444)">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          <li><a href="/" class="hover:underline">Inicio</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/es/" class="hover:underline">Español</a></li>
+          <li aria-hidden="true">/</li>
+          <li class="font-semibold" style="color:#14213D">{state.esName}</li>
+        </ol>
+      </nav>
+      <a
+        href={`/states/${state.slug}/`}
+        class="inline-flex items-center gap-1.5 border px-3 py-1 font-semibold hover:opacity-85"
+        style="border-color:#14213D;color:#14213D;background:var(--mf-surface,#FFFFFF)"
+      >
+        View English Guide ({state.name}) →
+      </a>
+    </div>
+
+    <!-- Hero -->
+    <section data-mf-track="hero" class="space-y-5">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
+        <span class="px-2.5 py-0.5 font-bold text-white" style="background:#9B1C1C">
+          Guía Bilingüe ES / EN · {state.code}
+        </span>
+        <span class="px-2.5 py-0.5 border font-semibold" style="border-color:#14213D;color:#14213D">
+          Actualizado {FEDERAL_OFFICIALS_2026.asOfDate}
+        </span>
+        <span class="px-2.5 py-0.5 border" style="border-color:var(--mf-border,#222222);color:var(--mf-muted,#444444)">
+          Formulario USCIS {CIVICS_META.formNumber}
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color:#14213D">
+        {title}
+      </h1>
+
+      <p class="text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        {introEs}
+      </p>
+
+      <!-- Official Answers Card -->
+      <div
+        data-mf-track="tool-workbench"
+        class="border-2 p-5 sm:p-7 space-y-6 shadow-sm"
+        style="background:var(--mf-surface,#FFFFFF);border-color:#14213D;border-radius:var(--mf-radius,4px)"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color:rgba(20,33,61,0.18)">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              Tarjeta Oficial 2026 · {state.esName}
+            </p>
+            <h2 class="text-xl sm:text-2xl font-bold" style="color:#14213D">
+              Autoridades Locales y Federales ({FEDERAL_OFFICIALS_2026.asOfDate})
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="es-copy-sheet-btn"
+              type="button"
+              data-sheet={cheatSheetEs}
+              class="border px-3.5 py-2 text-xs font-mono font-bold uppercase tracking-wider cursor-pointer hover:opacity-85"
+              style="background:var(--mf-surface-alt,#F2EFE9);border-color:#14213D;color:#14213D"
+            >
+              Copiar Resumen ({state.code})
+            </button>
+            <a
+              href={whatsappShareUrlEs}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 border px-3.5 py-2 text-xs font-mono font-bold uppercase tracking-wider hover:opacity-85"
+              style="background:#14532D;border-color:#14532D;color:#FFFFFF"
+            >
+              Compartir por WhatsApp ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="border p-4 space-y-1.5" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.22)">
+            <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              P#23 · Senadores de EE. UU. ({state.esName})
+            </div>
+            <div class="text-lg font-bold" style="color:#14213D">
+              {state.isState ? `${senatorA} o ${senatorB}` : 'D.C. no tiene senadores federales'}
+            </div>
+            <p class="text-xs" style="color:var(--mf-muted,#444444)">
+              {state.isState
+                ? 'En el examen solo necesita mencionar correctamente a uno de los dos senadores.'
+                : 'Respuesta oficial aceptada por USCIS para residentes de Washington D. C.'}
+            </p>
+          </div>
+
+          <div class="border p-4 space-y-1.5" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.22)">
+            <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              P#61 · Gobernador ★ Pregunta 65/20
+            </div>
+            <div class="text-lg font-bold" style="color:#14213D">
+              {state.isState ? `${state.governor} (${partyEs})` : 'D.C. no tiene gobernador estatal'}
+            </div>
+            <p class="text-xs" style="color:var(--mf-muted,#444444)">
+              {state.isState
+                ? 'Incluida en el examen general (128 preguntas) y en la exención 65/20 (20 preguntas).'
+                : 'D.C. tiene alcalde (Mayor), no gobernador estatal.'}
+            </p>
+          </div>
+
+          <div class="border p-4 space-y-1.5" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.22)">
+            <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              P#62 · Capital del Estado
+            </div>
+            <div class="text-lg font-bold" style="color:#14213D">
+              {state.isState ? state.capital : 'D.C. no es un estado y no tiene capital estatal'}
+            </div>
+            <p class="text-xs" style="color:var(--mf-muted,#444444)">
+              {state.isState
+                ? `Recuerde responder "${state.capital}" incluso si vive en una ciudad más grande.`
+                : 'No la confunda con la capital de EE. UU. (P#119: Washington, D.C.).'}
+            </p>
+          </div>
+
+          <div class="border p-4 space-y-1.5" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.22)">
+            <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              P#29 · Representante de EE. UU. (Código Postal)
+            </div>
+            <div class="text-sm font-bold" style="color:#14213D">
+              {state.isState ? `Depende de su distrito en ${state.esName}` : 'Delegado sin voto en la Cámara'}
+            </div>
+            <p class="text-xs" style="color:var(--mf-muted,#444444)">
+              Consulte su distrito con su ZIP en{' '}
+              <a
+                href="https://www.house.gov/representatives/find-your-representative"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-bold underline"
+                style="color:#9B1C1C"
+              >
+                House.gov (Directorio Oficial) ↗
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="border p-3" style="border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase" style="color:var(--mf-muted,#444444)">P#38 ★ Presidente</div>
+            <div class="font-bold text-sm" style="color:#14213D">{FEDERAL_OFFICIALS_2026.president}</div>
+          </div>
+          <div class="border p-3" style="border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase" style="color:var(--mf-muted,#444444)">P#39 ★ Vicepresidente</div>
+            <div class="font-bold text-sm" style="color:#14213D">{FEDERAL_OFFICIALS_2026.vicePresident}</div>
+          </div>
+          <div class="border p-3" style="border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase" style="color:var(--mf-muted,#444444)">P#30 ★ Cámara de Rep.</div>
+            <div class="font-bold text-sm" style="color:#14213D">{FEDERAL_OFFICIALS_2026.speakerOfHouse}</div>
+          </div>
+          <div class="border p-3" style="border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase" style="color:var(--mf-muted,#444444)">P#57 Juez Presidente</div>
+            <div class="font-bold text-sm" style="color:#14213D">{FEDERAL_OFFICIALS_2026.chiefJustice}</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a
+            href={`/practice/?state=${state.code}&lang=es`}
+            data-save-state={state.code}
+            class="mf-btn-primary inline-flex items-center justify-center px-6 py-3 text-sm sm:text-base font-bold"
+          >
+            Practicar las 128 Preguntas para {state.esName} →
+          </a>
+          <a
+            href="/es/"
+            class="inline-flex items-center justify-center border px-4 py-3 text-sm font-semibold hover:opacity-85"
+            style="border-color:#14213D;color:#14213D"
+          >
+            Ir al Centro en Español
+          </a>
+          <a
+            href={`/65-20-senior/?state=${state.code}`}
+            data-save-state={state.code}
+            class="inline-flex items-center justify-center border px-4 py-3 text-sm font-semibold hover:opacity-85"
+            style="border-color:var(--mf-border,#222222);color:var(--mf-ink,#14213D)"
+          >
+            Modo Mayores 65/20
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 Dynamic Questions Table in Spanish -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        Las 8 Preguntas Variables de 2026 para {state.esName}
+      </h2>
+      <p class="text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Salvo que califique para una exención de idioma (50/20, 55/15 o 65/20), la entrevista de USCIS se realiza en inglés.
+        Estudie primero el significado en español y luego practique pronunciar los nombres oficiales en inglés.
+      </p>
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#14213D">
+              <th class="px-3.5 py-3">N.º</th>
+              <th class="px-3.5 py-3">Pregunta (Español / Inglés)</th>
+              <th class="px-3.5 py-3">Respuesta Oficial 2026</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dynamicQuestions.map((q) => {
+              const res = resolveEsAnswer(q.dynamicField);
+              return (
+                <tr class="border-b last:border-b-0" style="border-color:rgba(34,34,34,0.16)">
+                  <td class="px-3.5 py-3 font-mono font-bold whitespace-nowrap" style="color:#9B1C1C">
+                    #{q.number}{q.is6520 ? '★' : ''}
+                  </td>
+                  <td class="px-3.5 py-3">
+                    <div class="font-semibold" style="color:#14213D">{q.questionEs}</div>
+                    <div class="text-xs italic mt-0.5" style="color:var(--mf-muted,#444444)">{q.question}</div>
+                  </td>
+                  <td class="px-3.5 py-3">
+                    <div class="font-bold" style="color:#14213D">{res.answer}</div>
+                    {res.note && <div class="text-xs mt-0.5" style="color:var(--mf-muted,#444444)">{res.note}</div>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Spanish State-Personalized Paid Upgrade Card -->
+    <div data-mf-track="pricing-slot">
+      <KitConversionCard
+        lang="es"
+        variant="state"
+        stateName={state.esName}
+        sourceTag={`es_state_${state.slug}`}
+      />
+    </div>
+
+    <!-- Oficinas Locales de USCIS en Español -->
+    <section
+      class="border-2 p-5 sm:p-6 space-y-4"
+      style="background:var(--mf-surface,#FFFFFF);border-color:#14213D;border-radius:var(--mf-radius,4px)"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-mono text-xs uppercase tracking-wider font-bold" style="color:#9B1C1C">
+            Sedes de Entrevista N-400 · {state.code}
+          </p>
+          <h2 class="text-xl sm:text-2xl font-bold" style="color:#14213D">
+            Oficinas Locales de USCIS en {state.esName}
+          </h2>
+        </div>
+        <a
+          href={USCIS_FIELD_OFFICES_LOCATOR_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 border px-3 py-1.5 text-xs font-mono font-bold hover:opacity-85"
+          style="background:var(--mf-surface-alt,#F2EFE9);border-color:#14213D;color:#14213D"
+        >
+          Buscador Oficial de Oficinas USCIS ↗
+        </a>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        {fieldOfficeInfo.offices.map((office) => (
+          <span
+            class="inline-flex items-center border px-3 py-1.5 text-xs sm:text-sm font-semibold"
+            style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.28);color:#14213D"
+          >
+            {office}
+          </span>
+        ))}
+      </div>
+
+      <p class="text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+        {fieldOfficeInfo.noteEs}
+      </p>
+    </section>
+
+    <!-- Language Exemption Summary -->
+    <section class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+      <h2 class="text-xl font-bold" style="color:#14213D">
+        Reglas de Exención de Idioma en Español (50/20, 55/15 y 65/20)
+      </h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+        <li><strong>Regla 50/20:</strong> Tener 50 años o más y al menos 20 años como residente permanente legal al enviar el N-400. Puede tomar el examen cívico de 128 preguntas en español con intérprete.</li>
+        <li><strong>Regla 55/15:</strong> Tener 55 años o más y al menos 15 años como residente permanente. También presenta las 128 preguntas cívicas en español con intérprete.</li>
+        <li><strong>Regla 65/20:</strong> Tener 65 años o más y al menos 20 años como residente permanente. Estudia solamente las <strong>20 preguntas con estrella (★)</strong>, el oficial hace hasta 10 y aprueba con 6 correctas.</li>
+      </ul>
+    </section>
+
+    <!-- FAQs -->
+    <section data-mf-track="faq" class="space-y-3">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        Preguntas Frecuentes — Ciudadanía en {state.esName}
+      </h2>
+      {faqLd.mainEntity.map((item) => (
+        <details class="border p-4" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+          <summary class="font-bold text-sm sm:text-base cursor-pointer" style="color:#14213D">
+            {item.name}
+          </summary>
+          <p class="mt-2.5 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+            {item.acceptedAnswer.text}
+          </p>
+        </details>
+      ))}
+    </section>
+
+    <!-- Other Spanish State Guides -->
+    <section class="border-t pt-6 space-y-3" style="border-color:rgba(34,34,34,0.2)">
+      <h2 class="text-base font-bold" style="color:#14213D">Otras Guías Estatales en Español</h2>
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        {otherEsStates.map((st) => (
+          <a
+            href={`/es/states/${st.slug}/`}
+            class="border px-3 py-1.5 hover:opacity-80"
+            style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222);color:#14213D"
+          >
+            {st.esName} ({st.code})
+          </a>
+        ))}
+        <a
+          href="/es/"
+          class="border px-3 py-1.5 hover:opacity-80"
+          style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#9B1C1C"
+        >
+          Ver los 20 Estados en Español →
+        </a>
+        <a
+          href={`/states/${state.slug}/`}
+          class="border px-3 py-1.5 hover:opacity-80"
+          style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#14213D"
+        >
+          Versión en Inglés ({state.name})
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- Spanish Copy-Intent Floating Toast -->
+  <div
+    id="es-copy-toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-4 right-4 z-50 hidden max-w-sm border-2 p-4 shadow-xl"
+    style="background:#14213D;color:#FAF8F4;border-color:#B48A3E;border-radius:var(--mf-radius,4px)"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div class="space-y-1.5">
+        <div class="font-mono text-[11px] uppercase tracking-wider text-amber-200 font-bold">
+          Notas de {state.esName} Copiadas
+        </div>
+        <p class="text-xs leading-relaxed text-slate-100">
+          ¿Listo para practicar en voz alta? Abra el simulador bilingüe con las respuestas de {state.esName} ya configuradas.
+        </p>
+        <div class="pt-1">
+          <a
+            href={`/practice/?state=${state.code}&lang=es`}
+            data-save-state={state.code}
+            class="inline-block px-3 py-1.5 text-xs font-bold text-white"
+            style="background:#9B1C1C"
+          >
+            Practicar 128 Preguntas Ahora →
+          </a>
+        </div>
+      </div>
+      <button
+        id="es-copy-toast-close"
+        type="button"
+        aria-label="Cerrar aviso"
+        class="text-xs font-bold text-slate-300 hover:text-white cursor-pointer px-1"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var toast = document.getElementById('es-copy-toast');
+      var closeBtn = document.getElementById('es-copy-toast-close');
+      var copyBtn = document.getElementById('es-copy-sheet-btn');
+      var timer = null;
+
+      function showToast() {
+        if (!toast) return;
+        toast.classList.remove('hidden');
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+          toast.classList.add('hidden');
+        }, 9000);
+      }
+
+      if (closeBtn && toast) {
+        closeBtn.addEventListener('click', function () {
+          toast.classList.add('hidden');
+        });
+      }
+
+      document.addEventListener('copy', function () {
+        showToast();
+      });
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var text = copyBtn.getAttribute('data-sheet') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var orig = copyBtn.textContent;
+              copyBtn.textContent = '¡Copiado!';
+              showToast();
+              setTimeout(function () {
+                copyBtn.textContent = orig;
+              }, 2200);
+            }).catch(function () {
+              showToast();
+            });
+          } else {
+            showToast();
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-save-state]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var code = el.getAttribute('data-save-state');
+          if (code) {
+            try { localStorage.setItem('cd_state', code); } catch (e) {}
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

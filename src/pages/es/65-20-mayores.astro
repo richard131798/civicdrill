@@ -1,0 +1,461 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CivicTrainer from '../../components/CivicTrainer.astro';
+import KitConversionCard from '../../components/KitConversionCard.astro';
+import MicroFeedbackBar from '../../components/MicroFeedbackBar.astro';
+import { SITE } from '../../config/site';
+import { CIVICS_QUESTIONS, CIVICS_META } from '../../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026, US_STATES_OFFICIALS } from '../../data/officials-2026';
+
+const seniorQuestions = CIVICS_QUESTIONS.filter((q) => q.is6520);
+const defaultState = US_STATES_OFFICIALS.find((s) => s.code === 'CA') || US_STATES_OFFICIALS[0];
+
+const hreflangs = [
+  { lang: 'en', href: `${SITE.url}/65-20-senior/` },
+  { lang: 'es', href: `${SITE.url}/es/65-20-mayores/` },
+  { lang: 'x-default', href: `${SITE.url}/65-20-senior/` },
+];
+
+const faqsEs6520 = [
+  {
+    q: '¿Quién califica para la consideración especial 65/20 del examen de ciudadanía en 2026?',
+    a: 'Califican los solicitantes que tienen 65 años o más Y al menos 20 años como residentes permanentes legales (con Green Card) en la fecha en que presentan el Formulario N-400. Están exentos del examen de inglés, pueden tomar la entrevista cívica en español con un intérprete y solo estudian las 20 preguntas con asterisco (*).',
+  },
+  {
+    q: '¿Cuántas preguntas debo contestar bien para aprobar el examen 65/20?',
+    a: 'Bajo las reglas oficiales del Formulario USCIS M-1778 (09/25), el oficial elige hasta 10 preguntas únicamente de las 20 preguntas marcadas con asterisco (*). Usted aprueba en cuanto responde 6 correctamente y la prueba se detiene si comete 5 errores.',
+  },
+  {
+    q: '¿Cuál es la diferencia entre las reglas 65/20, 50/20 y 55/15?',
+    a: 'Las tres reglas le permiten presentar el examen cívico en español con un intérprete y lo eximen del examen de lectura y escritura en inglés. Sin embargo, únicamente la regla 65/20 reduce el banco de estudio de 128 preguntas a solo 20 preguntas marcadas (*) con requisito de 6/10.',
+  },
+  {
+    q: '¿Tengo que llevar mi propio intérprete a la entrevista 65/20 de USCIS?',
+    a: 'Sí. USCIS exige que lleve a un intérprete calificado mayor de 18 años que hable inglés y español con fluidez y traduzca de manera fiel sin responder por usted. Revise su cita para llevar el Formulario G-1256 si su oficina local lo solicita.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Español (128 Preguntas)', item: `${SITE.url}/es/` },
+      { '@type': 'ListItem', position: 3, name: '65/20 Adultos Mayores', item: `${SITE.url}/es/65-20-mayores/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: 'es',
+    mainEntity: faqsEs6520.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+const whatsappShareText = encodeURIComponent(
+  `Mira las 20 preguntas oficiales del examen de ciudadanía 65/20 en español (2026) con audio gratis para practicar en casa: ${SITE.url}/es/65-20-mayores/`
+);
+const whatsappShareUrl = `https://wa.me/?text=${whatsappShareText}`;
+
+const nextSteps = [
+  {
+    href: '/es/',
+    label: 'Banco Completo ES',
+    title: 'Simulador de las 128 Preguntas en Español',
+    desc: 'Si calificas bajo 50/20 o 55/15, practica el banco completo de 128 preguntas (12/20).',
+  },
+  {
+    href: '/65-20-senior/',
+    label: 'English Version',
+    title: '65/20 Senior Civics Guide in English',
+    desc: 'View the matching English 65/20 trainer and exemption chart.',
+  },
+  {
+    href: '/states/',
+    label: 'Funcionarios 2026',
+    title: 'Verificar Gobernador y Senadores por Estado',
+    desc: 'Consulta las respuestas oficiales actualizadas para los 50 estados y Washington D. C.',
+  },
+];
+
+function getInitialDisplayAnswers(q: (typeof seniorQuestions)[number], isEs: boolean): string[] {
+  if (q.dynamicField === 'president') return FEDERAL_OFFICIALS_2026.presidentAnswers;
+  if (q.dynamicField === 'vice_president') return FEDERAL_OFFICIALS_2026.vicePresidentAnswers;
+  if (q.dynamicField === 'speaker_of_house') return FEDERAL_OFFICIALS_2026.speakerAnswers;
+  if (q.dynamicField === 'chief_justice') return FEDERAL_OFFICIALS_2026.chiefJusticeAnswers;
+  if (q.dynamicField === 'governor') return [`${defaultState.governor} (${isEs ? defaultState.esName : defaultState.name})`];
+  if (q.dynamicField === 'us_senators') return defaultState.senators.map((n) => `${n} (${isEs ? defaultState.esName : defaultState.name})`);
+  if (q.dynamicField === 'state_capital') return [`${defaultState.capital} (${isEs ? defaultState.esName : defaultState.name})`];
+  return isEs ? q.acceptedAnswersEs : q.acceptedAnswers;
+}
+---
+
+<BaseLayout
+  lang="es"
+  title="Examen de Ciudadanía 65/20 (2026): 20 Preguntas en Español"
+  description="Practica gratis las 20 preguntas oficiales con asterisco (*) del examen de ciudadanía USCIS 65/20 en español con audio, simulador 6/10 y tabla bilingüe ES/EN actualizada 2026."
+  hreflangs={hreflangs}
+  jsonLd={jsonLd}
+  nextSteps={nextSteps}
+>
+  <div class="mx-auto max-w-5xl px-3.5 py-4 sm:px-6 sm:py-7 space-y-7 sm:space-y-8">
+    <!-- Hero -->
+    <section data-mf-track="hero" class="space-y-2.5 sm:space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex flex-wrap items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-bold">
+          <span class="px-2 py-0.5 text-white" style="background:var(--mf-accent);border-radius:4px">
+            ★ REGLA 65/20 · ADULTOS MAYORES
+          </span>
+          <span class="px-2 py-0.5 border bg-white" style="border-color:var(--mf-border);color:var(--mf-ink);border-radius:4px">
+            20 PREGUNTAS (*) · APRUEBA 6 DE 10
+          </span>
+        </div>
+        <a href="/65-20-senior/" class="font-mono text-xs font-bold underline underline-offset-4" style="color:var(--mf-ink)">
+          English 65/20 →
+        </a>
+      </div>
+
+      <h1 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight" style="color:var(--mf-ink)">
+        Examen de Ciudadanía 65/20 en Español (2026): Las 20 Preguntas Oficiales
+      </h1>
+      <p class="text-xs sm:text-base max-w-3xl leading-relaxed" style="color:var(--mf-muted)">
+        Si tienes <strong>65 años o más</strong> y al menos <strong>20 años con residencia permanente (Green Card)</strong> al enviar el Formulario N-400, USCIS te otorga consideración especial: haces la entrevista <strong>completamente en español con intérprete</strong>, solo estudias las <strong>{seniorQuestions.length} preguntas con asterisco (*)</strong> del Formulario {CIVICS_META.formNumber} y apruebas contestando <strong>6 de 10</strong>.
+      </p>
+    </section>
+
+    <!-- Live Trainer Pre-Set to 65/20 Senior Mode in Spanish -->
+    <CivicTrainer initialMode="senior6520" initialLang="es" initialState="CA" />
+
+    <!-- WhatsApp Family Share Strip -->
+    <section
+      class="no-print mf-card px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      style="background:rgba(21,128,61,0.06);border-color:rgba(21,128,61,0.28)"
+    >
+      <div class="space-y-0.5">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-pass)">
+          Ayuda a tus Padres o Abuelos a Estudiar
+        </div>
+        <p class="text-xs sm:text-sm font-semibold" style="color:var(--mf-ink)">
+          Envía esta guía de 20 preguntas 65/20 con lectura en voz alta directamente a su WhatsApp.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a
+          href={whatsappShareUrl}
+          target="_blank"
+          rel="noopener"
+          class="mf-btn-pass px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+        >
+          Compartir por WhatsApp →
+        </a>
+        <button
+          type="button"
+          id="es6520-copy-link"
+          class="mf-btn-secondary px-3 py-2 text-xs font-bold cursor-pointer whitespace-nowrap"
+        >
+          Copiar enlace
+        </button>
+      </div>
+    </section>
+
+    <!-- Spanish Exemption Comparison Table (65/20 vs 50/20 vs 55/15) -->
+    <section class="space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Comparación Oficial USCIS · Exenciones por Edad y Residencia
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          Regla 65/20 vs. 50/20 vs. 55/15 en Español
+        </h2>
+      </div>
+
+      <div class="mf-card overflow-x-auto">
+        <table class="w-full min-w-[600px] text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted)">
+              <th class="px-3.5 py-2.5">Regla USCIS</th>
+              <th class="px-3.5 py-2.5">Edad y Green Card</th>
+              <th class="px-3.5 py-2.5">Examen de Inglés</th>
+              <th class="px-3.5 py-2.5">Idioma Cívico</th>
+              <th class="px-3.5 py-2.5">Banco a Estudiar</th>
+              <th class="px-3.5 py-2.5">Aprobación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--mf-border)">
+            <tr style="background:rgba(155,28,28,0.04)">
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-accent)">★ Regla 65/20</td>
+              <td class="px-3.5 py-2.5 font-medium" style="color:var(--mf-ink)">65+ años y 20+ años LPR</td>
+              <td class="px-3.5 py-2.5 font-semibold" style="color:var(--mf-pass)">Exento</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Español + intérprete</td>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">Solo 20 preguntas (*)</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold" style="color:var(--mf-ink)">6 de 10 (detiene en 5 fallos)</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">Regla 50/20</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">50+ años y 20+ años LPR</td>
+              <td class="px-3.5 py-2.5 font-semibold" style="color:var(--mf-pass)">Exento</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Español + intérprete</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">128 preguntas completas</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-ink)">12 de 20 (detiene en 9 fallos)</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">Regla 55/15</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">55+ años y 15+ años LPR</td>
+              <td class="px-3.5 py-2.5 font-semibold" style="color:var(--mf-pass)">Exento</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Español + intérprete</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">128 preguntas completas</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-ink)">12 de 20 (detiene en 9 fallos)</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-muted)">Examen Estándar</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">N-400 desde 20 oct 2025</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Obligatorio (1 de 3)</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Solo inglés</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">128 preguntas completas</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-muted)">12 de 20 (detiene en 9 fallos)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mf-card p-4 sm:p-5 space-y-2">
+        <h3 class="font-display text-base font-bold" style="color:var(--mf-ink)">Puntos Clave Antes de tu Entrevista 65/20</h3>
+        <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1.5 leading-relaxed" style="color:var(--mf-muted)">
+          <li><strong style="color:var(--mf-ink)">Cuenta la fecha de envío del N-400:</strong> Debes tener cumplidos los 65 años y los 20 años desde la fecha "Resident Since" de tu Green Card al radicar tu solicitud.</li>
+          <li><strong style="color:var(--mf-ink)">Lleva un intérprete de confianza:</strong> El intérprete debe ser mayor de 18 años, dominar inglés y español, y limitarse a traducir exactamente lo que dice el oficial y tu respuesta.</li>
+          <li><strong style="color:var(--mf-ink)">Confirma los 4 funcionarios vigentes 2026:</strong> En el banco 65/20 aparecen el Presidente (P#38*), Vicepresidente (P#39*), Presidente de la Cámara (P#30*) y el Gobernador de tu estado (P#61*).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Complete 20 Starred Questions Bilingual Table (ES + EN Side-by-Side) -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-3" style="border-color:var(--mf-border)">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+            Banco Oficial 2025/2026 · Formulario {CIVICS_META.formNumber}
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+            Tabla Completa: Las {seniorQuestions.length} Preguntas 65/20 (Español + English)
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold">
+            <span class="font-mono text-[10px] uppercase" style="color:var(--mf-muted)">Estado:</span>
+            <select
+              id="es6520-state"
+              name="es_senior_state"
+              class="cursor-pointer border bg-white px-2.5 py-1.5 text-xs font-semibold"
+              style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+            >
+              {US_STATES_OFFICIALS.map((st) => (
+                <option value={st.code} selected={st.code === 'CA'}>{st.code} — {st.esName}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            id="es6520-print"
+            class="mf-btn-secondary px-3 py-1.5 text-xs font-bold cursor-pointer"
+          >
+            🖨 Imprimir 20*
+          </button>
+        </div>
+      </div>
+
+      <div class="mf-card overflow-x-auto">
+        <table id="es6520-table" class="w-full min-w-[660px] text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted)">
+              <th class="px-3 py-2.5 w-20"># / Oficial</th>
+              <th class="px-3.5 py-2.5">Pregunta y Respuestas en Español</th>
+              <th class="px-3.5 py-2.5">English Reference (USCIS M-1778)</th>
+              <th class="px-3 py-2.5 w-28 no-print">Audio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--mf-border)">
+            {seniorQuestions.map((q, i) => {
+              const esAns = getInitialDisplayAnswers(q, true);
+              const enAns = getInitialDisplayAnswers(q, false);
+              return (
+                <tr
+                  class="align-top hover:bg-slate-50/70"
+                  data-dynamic={q.dynamicField || ''}
+                  data-qnum={q.number}
+                >
+                  <td class="px-3 py-3 font-mono text-xs font-bold whitespace-nowrap" style="color:var(--mf-ink)">
+                    <div>#{i + 1}</div>
+                    <div class="text-[10px] mt-0.5" style="color:var(--mf-accent)">P#{q.number}*</div>
+                  </td>
+                  <td class="px-3.5 py-3 space-y-1.5">
+                    <div class="font-display font-bold text-sm sm:text-base leading-snug" style="color:var(--mf-ink)">
+                      {q.questionEs}
+                    </div>
+                    <ul class="es6520-ans-es list-disc pl-4 space-y-0.5 text-xs sm:text-sm font-medium" style="color:var(--mf-ink)">
+                      {esAns.map((a) => <li>{a}</li>)}
+                    </ul>
+                  </td>
+                  <td class="px-3.5 py-3 space-y-1.5 border-l" style="border-color:var(--mf-border)">
+                    <div class="font-display font-semibold text-xs sm:text-sm leading-snug" style="color:var(--mf-muted)">
+                      {q.question}
+                    </div>
+                    <ul class="es6520-ans-en list-disc pl-4 space-y-0.5 text-xs" style="color:var(--mf-muted)">
+                      {enAns.map((a) => <li>{a}</li>)}
+                    </ul>
+                  </td>
+                  <td class="px-3 py-3 no-print">
+                    <div class="flex flex-col gap-1.5">
+                      <button
+                        type="button"
+                        data-speak-text={q.questionEs}
+                        data-speak-lang="es-US"
+                        class="mf-btn-secondary px-2 py-1 text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                      >
+                        🔊 ES
+                      </button>
+                      <button
+                        type="button"
+                        data-speak-text={q.question}
+                        data-speak-lang="en-US"
+                        class="mf-btn-secondary px-2 py-1 text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                      >
+                        🔊 EN
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Spanish 65/20 Printable Pack Conversion Card -->
+    <div data-mf-track="pricing-slot">
+      <KitConversionCard lang="es" variant="senior6520" sourceTag="es_6520_page" />
+    </div>
+
+    <!-- Spanish 65/20 FAQ -->
+    <section data-mf-track="faq" class="mf-card p-5 sm:p-6 space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Preguntas Frecuentes · Consideración Especial 65/20
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          Dudas Comunes Sobre el Examen 65/20 en Español
+        </h2>
+      </div>
+      <div class="divide-y" style="border-color:var(--mf-border)">
+        {faqsEs6520.map((item, idx) => (
+          <details class="py-3.5 group" open={idx < 2}>
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm sm:text-base font-bold select-none" style="color:var(--mf-ink)">
+              <span>{item.q}</span>
+              <span class="font-mono text-xs shrink-0 transition group-open:rotate-45" style="color:var(--mf-accent)">+</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed pr-4" style="color:var(--mf-muted)">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <MicroFeedbackBar label="guía 65/20 en español" />
+  </div>
+
+  <script
+    type="application/json"
+    id="es6520-states-data"
+    set:html={JSON.stringify(US_STATES_OFFICIALS).replace(/</g, '\\u003c')}
+  />
+  <script is:inline>
+    (function () {
+      var statesEl = document.getElementById('es6520-states-data');
+      var sel = document.getElementById('es6520-state');
+      var printBtn = document.getElementById('es6520-print');
+      var copyBtn = document.getElementById('es6520-copy-link');
+      var states = [];
+      try { states = JSON.parse((statesEl && statesEl.textContent) || '[]'); } catch (e) {}
+      var byCode = {};
+      states.forEach(function (s) { byCode[s.code] = s; });
+
+      function updateStateRows(code) {
+        var st = byCode[code] || byCode.CA;
+        if (!st) return;
+        document.querySelectorAll('#es6520-table tr[data-dynamic]').forEach(function (row) {
+          var df = row.getAttribute('data-dynamic');
+          if (!df) return;
+          var esUl = row.querySelector('.es6520-ans-es');
+          var enUl = row.querySelector('.es6520-ans-en');
+          var esList = null;
+          var enList = null;
+          if (df === 'us_senators') {
+            esList = st.isState && st.senators.length ? st.senators.map(function (n) { return n + ' (' + (st.esName || st.name) + ')'; }) : ['Washington D. C. no tiene senadores federales.'];
+            enList = st.isState && st.senators.length ? st.senators.map(function (n) { return n + ' (' + st.name + ')'; }) : ['District of Columbia has no U.S. senators.'];
+          } else if (df === 'governor') {
+            esList = st.isState ? [st.governor + ' (' + (st.esName || st.name) + ')'] : ['Washington D. C. no tiene gobernador.'];
+            enList = st.isState ? [st.governor + ' (' + st.name + ')'] : ['District of Columbia does not have a governor.'];
+          } else if (df === 'state_capital') {
+            esList = st.isState && st.capital ? [st.capital + ' (' + (st.esName || st.name) + ')'] : ['Washington D. C. no es un estado y no tiene capital.'];
+            enList = st.isState && st.capital ? [st.capital + ' (' + st.name + ')'] : ['District of Columbia is not a state and does not have a capital.'];
+          }
+          if (esList && esUl) {
+            esUl.innerHTML = '';
+            esList.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; esUl.appendChild(li); });
+          }
+          if (enList && enUl) {
+            enUl.innerHTML = '';
+            enList.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; enUl.appendChild(li); });
+          }
+        });
+      }
+
+      if (sel) {
+        try {
+          var urlSt = (new URLSearchParams(window.location.search).get('state') || '').toUpperCase().trim();
+          var savedSt = (localStorage.getItem('cd_state') || '').toUpperCase().trim();
+          var pick = (urlSt && byCode[urlSt]) ? urlSt : (savedSt && byCode[savedSt] ? savedSt : (sel.value || 'CA'));
+          sel.value = pick;
+        } catch (e) {}
+        sel.addEventListener('change', function () {
+          try { localStorage.setItem('cd_state', sel.value); } catch (e) {}
+          updateStateRows(sel.value);
+        });
+        updateStateRows(sel.value || 'CA');
+      }
+
+      if (printBtn) {
+        printBtn.addEventListener('click', function () { window.print(); });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var url = window.location.origin + '/es/65-20-mayores/';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              copyBtn.textContent = '✓ Enlace copiado';
+              setTimeout(function () { copyBtn.textContent = 'Copiar enlace'; }, 2000);
+            }).catch(function () {});
+          }
+        });
+      }
+
+      document.querySelectorAll('#es6520-table [data-speak-text]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(btn.getAttribute('data-speak-text') || '');
+          u.lang = btn.getAttribute('data-speak-lang') || 'es-US';
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

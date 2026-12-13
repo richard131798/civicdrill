@@ -1,0 +1,287 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CivicTrainer from '../../components/CivicTrainer.astro';
+import KitConversionCard from '../../components/KitConversionCard.astro';
+import MicroFeedbackBar from '../../components/MicroFeedbackBar.astro';
+import { SITE } from '../../config/site';
+import { CIVICS_META } from '../../data/civics-2025';
+import { US_STATES_OFFICIALS, TOP_BILINGUAL_STATES, FEDERAL_OFFICIALS_2026 } from '../../data/officials-2026';
+
+const bilingualStates = TOP_BILINGUAL_STATES
+  .map((code) => US_STATES_OFFICIALS.find((s) => s.code === code))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+const hreflangs = [
+  { lang: 'en', href: `${SITE.url}/` },
+  { lang: 'es', href: `${SITE.url}/es/` },
+  { lang: 'x-default', href: `${SITE.url}/` },
+];
+
+const faqsEs = [
+  {
+    q: '¿Quién debe presentar el nuevo examen de 128 preguntas (vigente desde el 20 de octubre de 2025)?',
+    a: 'Las personas que presentan el Formulario N-400 (Solicitud de Naturalización) a partir del 20 de octubre de 2025 presentan el examen cívico de 128 preguntas (Formulario M-1778). El oficial hace hasta 20 preguntas orales y usted aprueba al contestar 12 correctamente (la prueba se detiene al noveno error).',
+  },
+  {
+    q: '¿Quién puede presentar el examen de ciudadanía completamente en español?',
+    a: 'Si cumple la regla 50/20 (50 años o más y 20+ años con residencia permanente), la regla 55/15 (55 años o más y 15+ años de residencia) o la regla 65/20 (65 años o más y 20+ años de residencia), está exento del examen de inglés y puede hacer el examen cívico en español con un intérprete.',
+  },
+  {
+    q: '¿Cuál es la diferencia especial de la regla 65/20 para adultos mayores?',
+    a: 'Además de hacer el examen en español, los solicitantes que califican bajo la regla 65/20 solo deben estudiar las 20 preguntas marcadas con asterisco (*) en el banco oficial y aprueban contestando correctamente 6 de 10 preguntas.',
+  },
+  {
+    q: '¿Están actualizados los funcionarios federales y estatales de 2026?',
+    a: `Sí. CivicDrill actualiza automáticamente al Presidente (${FEDERAL_OFFICIALS_2026.president}), Vicepresidente (${FEDERAL_OFFICIALS_2026.vicePresident}), Presidente de la Cámara (${FEDERAL_OFFICIALS_2026.speakerOfHouse}), Presidente de la Corte Suprema (${FEDERAL_OFFICIALS_2026.chiefJustice}) y a los gobernadores, senadores y capitales de los 50 estados y Washington D. C.`,
+  },
+];
+
+const faqEsJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Español (128 Preguntas)', item: `${SITE.url}/es/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: 'es',
+    mainEntity: faqsEs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+
+const whatsappShareText = encodeURIComponent(
+  `Practica gratis las 128 preguntas del examen de ciudadanía americana 2026 en español con audio y funcionarios por estado: ${SITE.url}/es/`
+);
+const whatsappShareUrl = `https://wa.me/?text=${whatsappShareText}`;
+
+const nextSteps = [
+  {
+    href: '/es/65-20-mayores/',
+    label: 'Adultos Mayores 65/20',
+    title: 'Las 20 Preguntas 65/20 en Español con Audio',
+    desc: 'Tabla bilingüe completa (ES/EN) y simulador exclusivo de 6/10 para mayores de 65 años.',
+  },
+  {
+    href: '/questions/',
+    label: 'Banco Completo',
+    title: 'Ver las 128 Preguntas Oficiales (EN + ES)',
+    desc: 'Busca, escucha y filtra las 128 preguntas lado a lado en inglés y español.',
+  },
+  {
+    href: '/reading-writing/',
+    label: 'Inglés R&W',
+    title: 'Simulador de Lectura y Escritura en Inglés',
+    desc: 'Practica las 50 oraciones oficiales de vocabulario de USCIS con dictado.',
+  },
+];
+---
+
+<BaseLayout
+  lang="es"
+  title="Examen de Ciudadanía 2026 — 128 Preguntas USCIS en Español"
+  description="Practica gratis las 128 preguntas oficiales del examen de ciudadanía estadounidense 2025/2026 (Formulario M-1778) en español con audio, regla 12/20, modo 65/20 y funcionarios por estado."
+  hreflangs={hreflangs}
+  jsonLd={faqEsJsonLd}
+  nextSteps={nextSteps}
+>
+  <div class="mx-auto max-w-5xl px-3.5 py-3.5 sm:px-6 sm:py-7 space-y-6 sm:space-y-8">
+    <!-- Compact Spanish Header (Tight Mobile Spacing) -->
+    <section data-mf-track="hero" class="space-y-2 sm:space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex flex-wrap items-center gap-1.5 font-mono text-[10px] sm:text-[11px] font-bold">
+          <span class="px-2 py-0.5 text-white" style="background:var(--mf-ink);border-radius:4px">
+            USCIS {CIVICS_META.formNumber}
+          </span>
+          <span class="px-2 py-0.5 border bg-white" style="border-color:var(--mf-border);color:var(--mf-accent);border-radius:4px">
+            VIGENTE DESDE 20 OCT 2025
+          </span>
+        </div>
+        <a href="/" class="font-mono text-xs font-bold underline underline-offset-4" style="color:var(--mf-ink)">
+          Switch to English →
+        </a>
+      </div>
+
+      <div class="space-y-1 sm:space-y-1.5">
+        <h1 class="font-display text-xl sm:text-4xl font-extrabold leading-tight" style="color:var(--mf-ink)">
+          Examen de Ciudadanía Americana 2026: 128 Preguntas en Español
+        </h1>
+        <p class="text-xs sm:text-base max-w-3xl leading-relaxed" style="color:var(--mf-muted)">
+          Simulador oral gratuito actualizado al examen oficial de 128 preguntas de USCIS. Incluye lectura en voz alta en español e inglés, regla real de <strong>12 aciertos de 20</strong> (detención con 9 errores), banco especial <strong>65/20</strong> y funcionarios estatales de 2026.
+        </p>
+      </div>
+
+      <!-- Prominent 65/20 Spanish Shortcut Banner -->
+      <div
+        class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-2.5 border text-xs"
+        style="background:rgba(155,28,28,0.06);border-color:rgba(155,28,28,0.28);border-radius:var(--mf-radius)"
+      >
+        <span style="color:var(--mf-ink)">
+          <strong style="color:var(--mf-accent)">★ ¿Tienes 65+ años y 20+ años con Green Card?</strong> Solo necesitas estudiar 20 preguntas.
+        </span>
+        <a
+          href="/es/65-20-mayores/"
+          class="font-bold underline underline-offset-2 whitespace-nowrap"
+          style="color:var(--mf-accent)"
+        >
+          Ir a la Guía 65/20 en Español →
+        </a>
+      </div>
+    </section>
+
+    <!-- Live Trainer Pre-Set to Spanish -->
+    <CivicTrainer initialMode="exam20" initialLang="es" initialState="CA" />
+
+    <!-- WhatsApp Family Study Share Strip -->
+    <section
+      class="no-print mf-card px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      style="background:rgba(21,128,61,0.06);border-color:rgba(21,128,61,0.28)"
+    >
+      <div class="space-y-0.5">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-pass)">
+          Comparte con tu Familia · Gratis sin Registro
+        </div>
+        <p class="text-xs sm:text-sm font-semibold" style="color:var(--mf-ink)">
+          ¿Estudiando para tus padres, abuelos o pareja? Envía este simulador con audio directamente por WhatsApp.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a
+          href={whatsappShareUrl}
+          target="_blank"
+          rel="noopener"
+          class="mf-btn-pass px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+        >
+          Enviar por WhatsApp →
+        </a>
+        <a
+          href="/es/65-20-mayores/"
+          class="mf-btn-secondary px-3 py-2 text-xs font-bold whitespace-nowrap"
+        >
+          Solo 20 Preg. (65/20)
+        </a>
+      </div>
+    </section>
+
+    <!-- Spanish Oral Exemption Rules (50/20, 55/15, 65/20) -->
+    <section class="mf-card p-5 sm:p-6 space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Reglas Oficiales de Exención de Idioma USCIS
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          ¿Quién Puede Presentar el Examen Cívico en Español?
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs sm:text-sm">
+        <div class="p-4 border space-y-1.5" style="background:var(--mf-surface-alt);border-color:var(--mf-accent);border-radius:var(--mf-radius)">
+          <div class="font-mono text-[10px] font-bold uppercase" style="color:var(--mf-accent)">★ Regla 65/20 (Banco Reducido)</div>
+          <h3 class="font-display text-base font-bold" style="color:var(--mf-ink)">65+ años y 20+ años con Green Card</h3>
+          <p class="text-xs leading-relaxed" style="color:var(--mf-muted)">
+            Exento del inglés. Presenta el examen cívico en español con intérprete y <strong>solo estudia las 20 preguntas con asterisco (*)</strong>. Aprueba con <strong>6 de 10</strong>.
+          </p>
+          <a href="/es/65-20-mayores/" class="inline-block pt-1 text-xs font-bold underline" style="color:var(--mf-accent)">
+            Practicar las 20 preguntas 65/20 en español →
+          </a>
+        </div>
+
+        <div class="p-4 border bg-white space-y-1.5" style="border-color:var(--mf-border);border-radius:var(--mf-radius)">
+          <div class="font-mono text-[10px] font-bold uppercase" style="color:var(--mf-ink)">Regla 50/20</div>
+          <h3 class="font-display text-base font-bold" style="color:var(--mf-ink)">50+ años y 20+ años con Green Card</h3>
+          <p class="text-xs leading-relaxed" style="color:var(--mf-muted)">
+            Exento de lectura y escritura en inglés. Puede tomar el examen cívico en español con intérprete, estudiando el banco completo de <strong>128 preguntas</strong> (aprobar con 12/20).
+          </p>
+        </div>
+
+        <div class="p-4 border bg-white space-y-1.5" style="border-color:var(--mf-border);border-radius:var(--mf-radius)">
+          <div class="font-mono text-[10px] font-bold uppercase" style="color:var(--mf-ink)">Regla 55/15</div>
+          <h3 class="font-display text-base font-bold" style="color:var(--mf-ink)">55+ años y 15+ años con Green Card</h3>
+          <p class="text-xs leading-relaxed" style="color:var(--mf-muted)">
+            Exento del examen de inglés. Presenta el examen cívico en español con intérprete usando las <strong>128 preguntas oficiales</strong> del Formulario M-1778 (aprobar con 12/20).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bilingual State Pages Grid -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b pb-2.5" style="border-color:var(--mf-border)">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+            Funcionarios 2026 por Estado · Preguntas #23, #61 y #62
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+            Guías Estatales de Ciudadanía en Español
+          </h2>
+        </div>
+        <a href="/states/" class="text-xs font-bold underline" style="color:var(--mf-ink)">
+          Ver los 50 estados + D. C. →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+        {bilingualStates.map((st) => (
+          <a
+            href={`/es/states/${st.slug}/`}
+            class="mf-card-interactive p-3 flex flex-col justify-between gap-1 group"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-display text-sm sm:text-base font-bold group-hover:underline" style="color:var(--mf-ink)">
+                {st.esName}
+              </span>
+              <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded" style="background:var(--mf-surface-alt);color:var(--mf-accent)">
+                {st.code}
+              </span>
+            </div>
+            <div class="text-[11px] truncate" style="color:var(--mf-muted)">
+              {st.isState ? `${st.governor} · ${st.capital}` : 'Reglas Federales D. C.'}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <div data-mf-track="pricing-slot">
+      <KitConversionCard lang="es" sourceTag="es_home_page" />
+    </div>
+
+    <!-- Spanish FAQ -->
+    <section data-mf-track="faq" class="mf-card p-5 sm:p-6 space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Preguntas Frecuentes · Examen 2025/2026
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          Dudas Clave Sobre la Entrevista de Ciudadanía
+        </h2>
+      </div>
+
+      <div class="divide-y" style="border-color:var(--mf-border)">
+        {faqsEs.map((item, idx) => (
+          <details class="py-3.5 group" open={idx < 2}>
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm sm:text-base font-bold select-none" style="color:var(--mf-ink)">
+              <span>{item.q}</span>
+              <span class="font-mono text-xs shrink-0 transition group-open:rotate-45" style="color:var(--mf-accent)">+</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed pr-4" style="color:var(--mf-muted)">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <MicroFeedbackBar label="simulador de ciudadanía en español" />
+  </div>
+</BaseLayout>

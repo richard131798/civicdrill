@@ -1,0 +1,733 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitConversionCard from '../components/KitConversionCard.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { CIVICS_QUESTIONS, CIVICS_META } from '../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026, US_STATES_OFFICIALS } from '../data/officials-2026';
+
+const defaultState = US_STATES_OFFICIALS.find((s) => s.code === 'CA') || US_STATES_OFFICIALS[0];
+
+const govCount = CIVICS_QUESTIONS.filter((q) => q.category === 'AMERICAN GOVERNMENT').length;
+const histCount = CIVICS_QUESTIONS.filter((q) => q.category === 'AMERICAN HISTORY').length;
+const symCount = CIVICS_QUESTIONS.filter((q) => q.category === 'SYMBOLS AND HOLIDAYS').length;
+const govSenior = CIVICS_QUESTIONS.filter((q) => q.category === 'AMERICAN GOVERNMENT' && q.is6520).length;
+const histSenior = CIVICS_QUESTIONS.filter((q) => q.category === 'AMERICAN HISTORY' && q.is6520).length;
+const symSenior = CIVICS_QUESTIONS.filter((q) => q.category === 'SYMBOLS AND HOLIDAYS' && q.is6520).length;
+const seniorCount = CIVICS_QUESTIONS.filter((q) => q.is6520).length;
+const dynamicCount = CIVICS_QUESTIONS.filter((q) => Boolean(q.dynamicField)).length;
+
+// 28 verified Form M-1778 (2025/2026 128-Q bank) additions not present in the 2008 100-Q bank
+const NEW_2025_IDS = new Set<number>([
+  1, 10, 14, 26, 27, 28, 37, 45, 49, 54, 55, 56, 60, 68, 71, 72,
+  80, 84, 88, 89, 93, 97, 101, 103, 116, 118, 124, 127,
+]);
+const new2025Count = CIVICS_QUESTIONS.filter((q) => NEW_2025_IDS.has(q.number)).length;
+
+const questionsFaqs = [
+  {
+    q: 'Are all 128 questions on this page from the official 2025/2026 USCIS Form M-1778?',
+    a: `Yes. Every question and accepted answer matches USCIS Form ${CIVICS_META.formNumber}, which took effect on October 20, 2025 for Form N-400 naturalization applications. Dynamic federal and state official answers are refreshed for the 119th Congress and 2026 state rosters.`,
+  },
+  {
+    q: 'Do I have to memorize every bullet point listed under a question?',
+    a: 'No. Pay close attention to the exact prompt wording: if a question asks you to "Name one," any single accepted answer earns full credit. If it asks you to "Name two" or "Name three," you must give that exact number of accepted responses.',
+  },
+  {
+    q: 'Which questions change depending on my state or current U.S. officials?',
+    a: 'Eight questions in the 128-question bank depend on current federal or state officials: Q#23 (U.S. Senators), Q#29 (U.S. Representative), Q#30* (Speaker of the House), Q#38* (President), Q#39* (Vice President), Q#57 (Chief Justice), Q#61* (Governor), and Q#62 (State Capital). Select your state above to populate live 2026 answers automatically.',
+  },
+  {
+    q: 'How can I filter only the 20 starred (*) 65/20 senior questions?',
+    a: 'Click the "★ 65/20 Senior (20)" filter button above the question bank, or visit our dedicated 65/20 Senior page for a focused 6-of-10 practice simulator.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'All 128 Official Questions', item: `${SITE.url}/questions/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: questionsFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+function resolveInitial(q: (typeof CIVICS_QUESTIONS)[number], isEs: boolean): string[] {
+  switch (q.dynamicField) {
+    case 'us_senators':
+      return defaultState.senators.map((s) => `${s} (${isEs ? defaultState.esName : defaultState.name})`);
+    case 'us_representative':
+      return [
+        isEs
+          ? 'Varía según su distrito congresional (verifique en house.gov).'
+          : 'Varies by your congressional district (check by ZIP code at house.gov).',
+      ];
+    case 'speaker_of_house':
+      return FEDERAL_OFFICIALS_2026.speakerAnswers;
+    case 'president':
+      return FEDERAL_OFFICIALS_2026.presidentAnswers;
+    case 'vice_president':
+      return FEDERAL_OFFICIALS_2026.vicePresidentAnswers;
+    case 'chief_justice':
+      return FEDERAL_OFFICIALS_2026.chiefJusticeAnswers;
+    case 'governor':
+      return [`${defaultState.governor} (${defaultState.governorParty} · ${isEs ? defaultState.esName : defaultState.name})`];
+    case 'state_capital':
+      return [`${defaultState.capital} (${isEs ? defaultState.esName : defaultState.name})`];
+    default:
+      return isEs ? q.acceptedAnswersEs : q.acceptedAnswers;
+  }
+}
+
+const hreflangs = [
+  { lang: 'en', href: `${SITE.url}/questions/` },
+  { lang: 'es', href: `${SITE.url}/es/` },
+  { lang: 'x-default', href: `${SITE.url}/questions/` },
+];
+
+const nextSteps = [
+  {
+    href: '/practice/',
+    label: 'Oral Exam',
+    title: 'Take the 20-Question Oral Practice Test',
+    desc: 'Simulate the real USCIS interview with voice read-aloud and 12/20 stopping rules.',
+  },
+  {
+    href: '/65-20-senior/',
+    label: '65/20 Senior',
+    title: 'Only the 20 Starred (*) Senior Questions',
+    desc: 'Focused bilingual drill for applicants age 65+ with 20+ years as LPR.',
+  },
+  {
+    href: '/reading-writing/',
+    label: 'R&W Drill',
+    title: 'English Reading & Writing Simulator',
+    desc: 'Practice 50 official USCIS reading aloud & dictation writing sentences.',
+  },
+];
+---
+
+<BaseLayout
+  title="All 128 Official USCIS Civics Questions & Answers (2026 EN/ES)"
+  description="Search and study all 128 official 2025/2026 USCIS Form M-1778 civics questions side-by-side in English and Spanish with live 50-state officials, audio read-aloud, and print mode."
+  hreflangs={hreflangs}
+  jsonLd={jsonLd}
+  nextSteps={nextSteps}
+>
+  <div class="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 sm:py-7 space-y-6">
+    <!-- Header -->
+    <section data-mf-track="hero" class="space-y-2 border-b pb-4" style="border-color:var(--mf-border)">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-[11px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Official Form {CIVICS_META.formNumber} · Effective {CIVICS_META.effectiveDate}
+        </span>
+        <a href="/practice/" class="mf-btn-primary px-3.5 py-1.5 text-xs font-bold no-print">
+          Start 20-Q Oral Test →
+        </a>
+      </div>
+      <h1 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight" style="color:var(--mf-ink)">
+        All 128 Official USCIS Civics Questions &amp; Answers (2026)
+      </h1>
+      <p class="text-sm max-w-3xl leading-relaxed" style="color:var(--mf-muted)">
+        Complete bilingual English &amp; Spanish directory of the 2025/2026 naturalization civics test. Select your state below to automatically fill live 2026 Governors, U.S. Senators, and Capitals into Q#23, Q#61, and Q#62.
+      </p>
+    </section>
+
+    <!-- Official Form M-1778 Category Breakdown Table & Key Study Rules -->
+    <section class="no-print space-y-3">
+      <div class="mf-card overflow-x-auto">
+        <table class="w-full min-w-[560px] text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted)">
+              <th class="px-3.5 py-2.5">Form M-1778 Section</th>
+              <th class="px-3.5 py-2.5">Total Questions</th>
+              <th class="px-3.5 py-2.5">65/20 Starred (*)</th>
+              <th class="px-3.5 py-2.5">Live Officials</th>
+              <th class="px-3.5 py-2.5">Core Topics Covered</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--mf-border)">
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">American Government</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold" style="color:var(--mf-ink)">{govCount} (Q#1–72)</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-accent)">{govSenior}*</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-pass)">{dynamicCount}</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Principles, 3 Branches, Rights &amp; Responsibilities</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">American History</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold" style="color:var(--mf-ink)">{histCount} (Q#73–118)</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-accent)">{histSenior}*</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-muted)">0</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Colonial Period, 1800s, Civil War, Modern U.S. History</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">Symbols and Holidays</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold" style="color:var(--mf-ink)">{symCount} (Q#119–128)</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-accent)">{symSenior}*</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-muted)">0</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">Flag, Anthem, Motto, Statue of Liberty, Federal Holidays</td>
+            </tr>
+            <tr style="background:var(--mf-surface-alt)">
+              <td class="px-3.5 py-2.5 font-extrabold" style="color:var(--mf-ink)">Official 2025/2026 Total</td>
+              <td class="px-3.5 py-2.5 font-mono font-extrabold" style="color:var(--mf-ink)">{CIVICS_QUESTIONS.length}</td>
+              <td class="px-3.5 py-2.5 font-mono font-extrabold" style="color:var(--mf-accent)">{seniorCount}*</td>
+              <td class="px-3.5 py-2.5 font-mono font-extrabold" style="color:var(--mf-pass)">{dynamicCount}</td>
+              <td class="px-3.5 py-2.5 font-semibold" style="color:var(--mf-ink)">Oral pass: 12/20 Standard · 6/10 Senior 65/20</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="mf-card p-4 list-disc pl-8 text-xs sm:text-sm space-y-1 leading-relaxed" style="color:var(--mf-muted)">
+        <li><strong style="color:var(--mf-ink)">Exact count matters:</strong> When a question asks to "Name one," give one crisp, memorized answer; when it asks for "two" or "three," stop as soon as you hit that count.</li>
+        <li><strong style="color:var(--mf-ink)">Dynamic officials auto-sync:</strong> Selecting your state saves your preference across CivicDrill and fills live 2026 answers for Q#23, Q#61*, and Q#62.</li>
+        <li><strong style="color:var(--mf-ink)">Verify congressional district:</strong> Look up your personal U.S. Representative (Q#29) by ZIP+4 code at <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener" class="underline font-semibold" style="color:var(--mf-ink)">house.gov</a>.</li>
+      </ul>
+    </section>
+
+    <!-- Sticky Filter & Control Bar -->
+    <section
+      class="no-print mf-card p-3.5 sm:p-4 space-y-3"
+      aria-label="Filter 128 civics questions"
+      data-mf-track="tool-workbench"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+        <!-- Search -->
+        <div class="lg:col-span-5">
+          <label class="sr-only" for="q-search">Search questions or answers</label>
+          <input
+            id="q-search"
+            name="question_search"
+            type="search"
+            placeholder="Search by number, keyword, or Spanish (e.g. 61, Constitution, derechos)..."
+            class="w-full border bg-white px-3 py-2 text-xs sm:text-sm"
+            style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+          />
+        </div>
+
+        <!-- State Selector -->
+        <div class="lg:col-span-4">
+          <label class="sr-only" for="q-state">Select your U.S. state</label>
+          <select
+            id="q-state"
+            name="directory_state"
+            class="w-full cursor-pointer border bg-white px-2.5 py-2 text-xs sm:text-sm font-semibold"
+            style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+          >
+            {US_STATES_OFFICIALS.map((st) => (
+              <option value={st.code} selected={st.code === 'CA'}>
+                State: {st.code} — {st.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <!-- Language Display Mode -->
+        <div class="lg:col-span-3">
+          <label class="sr-only" for="q-lang-view">Language display</label>
+          <select
+            id="q-lang-view"
+            name="directory_lang"
+            class="w-full cursor-pointer border bg-white px-2.5 py-2 text-xs sm:text-sm font-semibold"
+            style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+          >
+            <option value="both" selected>EN + ES Bilingual</option>
+            <option value="en">English Only</option>
+            <option value="es">Español Only</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Print & Visual Flashcards PDF Studio Action Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--mf-border)">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="q-print-btn"
+            type="button"
+            class="mf-btn-secondary px-3 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap"
+          >
+            🖨 Print Bank
+          </button>
+          <a
+            href="/print-pack/"
+            class="mf-btn-navy px-3 py-1.5 text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap"
+          >
+            Visual Flashcards &amp; PDF Studio →
+          </a>
+        </div>
+        <div class="flex items-center gap-2 font-mono text-[11px]" style="color:var(--mf-muted)">
+          <span id="q-match-count">Showing {CIVICS_QUESTIONS.length} / {CIVICS_QUESTIONS.length}</span>
+          <button id="q-stop-audio" type="button" class="hidden cursor-pointer font-bold underline" style="color:var(--mf-accent)">
+            ■ Stop Audio
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--mf-border)">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by category">
+          <button type="button" data-q-filter="ALL" class="q-filter-btn cursor-pointer px-2.5 py-1 text-xs font-bold border rounded-md">
+            All ({CIVICS_QUESTIONS.length})
+          </button>
+          <button type="button" data-q-filter="AMERICAN GOVERNMENT" class="q-filter-btn cursor-pointer px-2.5 py-1 text-xs font-bold border rounded-md">
+            Government ({govCount})
+          </button>
+          <button type="button" data-q-filter="AMERICAN HISTORY" class="q-filter-btn cursor-pointer px-2.5 py-1 text-xs font-bold border rounded-md">
+            History ({histCount})
+          </button>
+          <button type="button" data-q-filter="SYMBOLS AND HOLIDAYS" class="q-filter-btn cursor-pointer px-2.5 py-1 text-xs font-bold border rounded-md">
+            Symbols &amp; Holidays ({symCount})
+          </button>
+          <button type="button" data-q-filter="SENIOR" class="q-filter-btn cursor-pointer px-2.5 py-1 text-xs font-bold border rounded-md">
+            ★ 65/20 Senior ({seniorCount})
+          </button>
+          <button type="button" data-q-filter="new2025" data-filter="new2025" class="q-filter-btn cursor-pointer px-2.5 py-1 text-xs font-bold border rounded-md">
+            {new2025Count} New in 2025/2026
+          </button>
+          <button type="button" data-q-filter="DYNAMIC" class="q-filter-btn cursor-pointer px-2.5 py-1 text-xs font-bold border rounded-md">
+            2026 Officials ({dynamicCount})
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 128 Questions Directory -->
+    <section id="q-directory-list" class="space-y-3" aria-label="128 official civics questions">
+      {CIVICS_QUESTIONS.map((q) => {
+        const enAns = resolveInitial(q, false);
+        const esAns = resolveInitial(q, true);
+        const isNew2025 = NEW_2025_IDS.has(q.number);
+        const searchBlob = [
+          q.number,
+          `q${q.number}`,
+          `#q-${q.number}`,
+          isNew2025 ? 'new 2025 2026' : '',
+          q.category,
+          q.subcategory,
+          q.question,
+          q.questionEs,
+          ...enAns,
+          ...esAns,
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return (
+          <article
+            id={`q-${q.number}`}
+            class="q-row mf-card p-4 sm:p-5 space-y-3 scroll-mt-20"
+            data-cat={q.category}
+            data-senior={q.is6520 ? '1' : '0'}
+            data-new2025={isNew2025 ? '1' : '0'}
+            data-dynamic={q.dynamicField || ''}
+            data-search={searchBlob}
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 text-white" style="background:var(--mf-ink);border-radius:4px">
+                  #{String(q.number).padStart(3, '0')}
+                </span>
+                <span class="font-mono text-[10px] uppercase tracking-wide px-2 py-0.5 border" style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted);border-radius:4px">
+                  {q.subcategory}
+                </span>
+                {isNew2025 && (
+                  <span class="font-mono text-[10px] font-bold px-2 py-0.5 border" style="background:rgba(20,33,61,0.08);border-color:rgba(20,33,61,0.35);color:var(--mf-ink);border-radius:4px">
+                    NEW 2025
+                  </span>
+                )}
+                {q.is6520 && (
+                  <span class="font-mono text-[10px] font-bold px-2 py-0.5 border" style="background:rgba(155,28,28,0.08);border-color:rgba(155,28,28,0.35);color:var(--mf-accent);border-radius:4px">
+                    ★ 65/20*
+                  </span>
+                )}
+                {q.dynamicField && (
+                  <span class="q-dyn-badge font-mono text-[10px] font-bold px-2 py-0.5 border" style="background:rgba(21,128,61,0.09);border-color:rgba(21,128,61,0.35);color:var(--mf-pass);border-radius:4px">
+                    2026 LIVE · CA
+                  </span>
+                )}
+              </div>
+
+              <div class="flex items-center gap-1.5 no-print">
+                <a
+                  href={`#q-${q.number}`}
+                  data-q-copy-anchor={`q-${q.number}`}
+                  title={`Copy direct link to Question #${q.number}`}
+                  class="font-mono text-[11px] font-semibold px-2 py-1 border rounded cursor-pointer transition hover:opacity-80"
+                  style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted)"
+                >
+                  #q-{q.number}
+                </a>
+                <button
+                  type="button"
+                  data-q-speak={q.question}
+                  data-q-lang="en-US"
+                  class="mf-btn-secondary px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+                >
+                  🔊 EN
+                </button>
+                <button
+                  type="button"
+                  data-q-speak={q.questionEs}
+                  data-q-lang="es-US"
+                  class="mf-btn-secondary px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+                >
+                  🔊 ES
+                </button>
+              </div>
+            </div>
+
+            <div class="q-cols grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- EN Side -->
+              <div class="q-col-en space-y-1.5">
+                <h2 class="font-display text-base sm:text-lg font-bold leading-snug" style="color:var(--mf-ink)">
+                  {q.question}
+                </h2>
+                <ul class="q-ans-en list-disc pl-5 text-xs sm:text-sm space-y-1 font-medium" style="color:var(--mf-ink)">
+                  {enAns.map((a) => <li>{a}</li>)}
+                </ul>
+                {q.dynamicField === 'us_representative' && (
+                  <p class="text-xs pt-1 no-print" style="color:var(--mf-muted)">
+                    <a
+                      href="https://www.house.gov/representatives/find-your-representative"
+                      target="_blank"
+                      rel="noopener"
+                      class="font-bold underline"
+                      style="color:var(--mf-accent)"
+                    >
+                      Find your U.S. Representative by ZIP code on House.gov →
+                    </a>
+                  </p>
+                )}
+              </div>
+
+              <!-- ES Side -->
+              <div class="q-col-es space-y-1.5 md:border-l md:pl-4" style="border-color:var(--mf-border)">
+                <div class="font-display text-base sm:text-lg font-bold leading-snug" style="color:var(--mf-ink)">
+                  {q.questionEs}
+                </div>
+                <ul class="q-ans-es list-disc pl-5 text-xs sm:text-sm space-y-1 font-medium" style="color:var(--mf-muted)">
+                  {esAns.map((a) => <li>{a}</li>)}
+                </ul>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+
+    <div id="q-empty-state" class="hidden mf-card p-8 text-center space-y-2">
+      <div class="font-display text-lg font-bold" style="color:var(--mf-ink)">No matching questions found</div>
+      <p class="text-xs" style="color:var(--mf-muted)">Try clearing your search term or switching back to "All (128)".</p>
+    </div>
+
+    <div data-mf-track="pricing-slot">
+      <KitConversionCard sourceTag="questions_128_page" />
+    </div>
+
+    <!-- 128-Question Bank FAQ -->
+    <section data-mf-track="faq" class="no-print mf-card p-5 sm:p-6 space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Frequently Asked Questions · Form M-1778 (09/25)
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          How to Study the 128 Official USCIS Civics Questions
+        </h2>
+      </div>
+      <div class="divide-y" style="border-color:var(--mf-border)">
+        {questionsFaqs.map((item, idx) => (
+          <details class="py-3.5 group" open={idx < 2}>
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm sm:text-base font-bold select-none" style="color:var(--mf-ink)">
+              <span>{item.q}</span>
+              <span class="font-mono text-xs shrink-0 transition group-open:rotate-45" style="color:var(--mf-accent)">+</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed pr-4" style="color:var(--mf-muted)">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <MicroFeedbackBar label="128-question directory" />
+  </div>
+
+  <script
+    type="application/json"
+    id="q-states-json"
+    set:html={JSON.stringify(US_STATES_OFFICIALS).replace(/</g, '\\u003c')}
+  />
+  <script is:inline>
+    (function () {
+      var statesEl = document.getElementById('q-states-json');
+      var states = [];
+      try { states = JSON.parse((statesEl && statesEl.textContent) || '[]'); } catch (e) {}
+      var byCode = {};
+      states.forEach(function (s) { byCode[s.code] = s; });
+
+      var searchInput = document.getElementById('q-search');
+      var stateSelect = document.getElementById('q-state');
+      var langSelect = document.getElementById('q-lang-view');
+      var printBtn = document.getElementById('q-print-btn');
+      var matchCountEl = document.getElementById('q-match-count');
+      var emptyEl = document.getElementById('q-empty-state');
+      var stopBtn = document.getElementById('q-stop-audio');
+
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#q-directory-list .q-row'));
+      var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.q-filter-btn'));
+      var activeFilter = 'ALL';
+
+      var urlParams = new URLSearchParams(window.location.search);
+      var urlFilter = (urlParams.get('filter') || '').trim();
+      if (urlFilter === 'new2025' || urlFilter === 'SENIOR' || urlFilter === 'DYNAMIC') {
+        activeFilter = urlFilter;
+      }
+      var urlSt = (urlParams.get('state') || '').toUpperCase().trim();
+      var savedSt = '';
+      try { savedSt = (localStorage.getItem('cd_state') || '').toUpperCase().trim(); } catch (e) {}
+      if (urlSt && byCode[urlSt] && stateSelect) {
+        stateSelect.value = urlSt;
+      } else if (savedSt && byCode[savedSt] && stateSelect) {
+        stateSelect.value = savedSt;
+      }
+      var urlLang = (urlParams.get('lang') || '').toLowerCase().trim();
+      if (langSelect && (urlLang === 'es' || urlLang === 'en' || urlLang === 'both')) {
+        langSelect.value = urlLang;
+      }
+
+      function styleFilters() {
+        filterBtns.forEach(function (b) {
+          var isAct = b.getAttribute('data-q-filter') === activeFilter;
+          b.style.background = isAct ? 'var(--mf-ink)' : 'var(--mf-surface)';
+          b.style.color = isAct ? '#FFFFFF' : 'var(--mf-ink)';
+          b.style.borderColor = isAct ? 'var(--mf-ink)' : 'var(--mf-border)';
+        });
+      }
+
+      function applyFilters() {
+        var term = ((searchInput && searchInput.value) || '').toLowerCase().trim();
+        var shown = 0;
+        rows.forEach(function (row) {
+          var cat = row.getAttribute('data-cat') || '';
+          var isSen = row.getAttribute('data-senior') === '1';
+          var isNew2025 = row.getAttribute('data-new2025') === '1';
+          var isDyn = Boolean(row.getAttribute('data-dynamic'));
+          var blob = row.getAttribute('data-search') || '';
+
+          var passCat =
+            activeFilter === 'ALL' ||
+            (activeFilter === 'SENIOR'
+              ? isSen
+              : activeFilter === 'new2025'
+                ? isNew2025
+                : activeFilter === 'DYNAMIC'
+                  ? isDyn
+                  : cat === activeFilter);
+          var passTerm = !term || blob.indexOf(term) !== -1;
+
+          if (passCat && passTerm) {
+            row.classList.remove('hidden');
+            shown++;
+          } else {
+            row.classList.add('hidden');
+          }
+        });
+
+        if (matchCountEl) matchCountEl.textContent = 'Showing ' + shown + ' / ' + rows.length;
+        if (emptyEl) {
+          if (shown === 0) emptyEl.classList.remove('hidden');
+          else emptyEl.classList.add('hidden');
+        }
+      }
+
+      function applyLangView() {
+        var mode = (langSelect && langSelect.value) || 'both';
+        rows.forEach(function (row) {
+          var cols = row.querySelector('.q-cols');
+          var enCol = row.querySelector('.q-col-en');
+          var esCol = row.querySelector('.q-col-es');
+          if (!cols || !enCol || !esCol) return;
+          if (mode === 'en') {
+            enCol.classList.remove('hidden');
+            esCol.classList.add('hidden');
+            cols.classList.remove('md:grid-cols-2');
+          } else if (mode === 'es') {
+            enCol.classList.add('hidden');
+            esCol.classList.remove('hidden');
+            esCol.classList.remove('md:border-l', 'md:pl-4');
+            cols.classList.remove('md:grid-cols-2');
+          } else {
+            enCol.classList.remove('hidden');
+            esCol.classList.remove('hidden');
+            esCol.classList.add('md:border-l', 'md:pl-4');
+            cols.classList.add('md:grid-cols-2');
+          }
+        });
+      }
+
+      function updateDynamicState(code) {
+        var st = byCode[code] || byCode.CA;
+        if (!st) return;
+        rows.forEach(function (row) {
+          var df = row.getAttribute('data-dynamic');
+          if (!df) return;
+          var badge = row.querySelector('.q-dyn-badge');
+          if (badge) badge.textContent = '2026 LIVE · ' + st.code;
+
+          var enUl = row.querySelector('.q-ans-en');
+          var esUl = row.querySelector('.q-ans-es');
+          var enItems = null;
+          var esItems = null;
+
+          if (df === 'us_senators') {
+            enItems = st.isState && st.senators.length
+              ? st.senators.map(function (n) { return n + ' (' + st.name + ')'; })
+              : ['District of Columbia has no U.S. senators.'];
+            esItems = st.isState && st.senators.length
+              ? st.senators.map(function (n) { return n + ' (' + (st.esName || st.name) + ')'; })
+              : ['Washington D. C. no tiene senadores federales.'];
+          } else if (df === 'governor') {
+            enItems = st.isState
+              ? [st.governor + (st.governorParty ? ' (' + st.governorParty + ' · ' + st.name + ')' : ' (' + st.name + ')')]
+              : ['District of Columbia does not have a governor.'];
+            esItems = st.isState
+              ? [st.governor + (st.governorParty ? ' (' + st.governorParty + ' · ' + (st.esName || st.name) + ')' : ' (' + (st.esName || st.name) + ')')]
+              : ['Washington D. C. no tiene gobernador.'];
+          } else if (df === 'state_capital') {
+            enItems = st.isState && st.capital
+              ? [st.capital + ' (' + st.name + ')']
+              : ['District of Columbia is not a state and does not have a capital.'];
+            esItems = st.isState && st.capital
+              ? [st.capital + ' (' + (st.esName || st.name) + ')']
+              : ['Washington D. C. no es un estado y no tiene capital.'];
+          }
+
+          if (enItems && enUl) {
+            enUl.innerHTML = '';
+            enItems.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; enUl.appendChild(li); });
+          }
+          if (esItems && esUl) {
+            esUl.innerHTML = '';
+            esItems.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; esUl.appendChild(li); });
+          }
+        });
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-q-filter') || 'ALL';
+          styleFilters();
+          applyFilters();
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+      if (stateSelect) {
+        stateSelect.addEventListener('change', function () {
+          try { localStorage.setItem('cd_state', stateSelect.value); } catch (e) {}
+          updateDynamicState(stateSelect.value);
+        });
+      }
+      if (langSelect) langSelect.addEventListener('change', applyLangView);
+      if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+
+      if (stopBtn) {
+        stopBtn.addEventListener('click', function () {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          stopBtn.classList.add('hidden');
+        });
+      }
+
+      document.querySelectorAll('#q-directory-list [data-q-copy-anchor]').forEach(function (link) {
+        link.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          var anchorId = link.getAttribute('data-q-copy-anchor') || '';
+          if (!anchorId) return;
+          var hash = '#' + anchorId;
+          try {
+            history.replaceState(null, '', window.location.pathname + window.location.search + hash);
+          } catch (e) {
+            window.location.hash = hash;
+          }
+          var deepUrl = window.location.origin + window.location.pathname + hash;
+          var origLabel = '#' + anchorId;
+          var showCopied = function () {
+            link.textContent = '✓ Copied';
+            link.style.color = 'var(--mf-pass)';
+            link.style.borderColor = 'rgba(21,128,61,0.45)';
+            setTimeout(function () {
+              link.textContent = origLabel;
+              link.style.color = 'var(--mf-muted)';
+              link.style.borderColor = 'var(--mf-border)';
+            }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(deepUrl).then(showCopied).catch(showCopied);
+          } else {
+            try {
+              var ta = document.createElement('textarea');
+              ta.value = deepUrl;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+            } catch (e) {}
+            showCopied();
+          }
+        });
+      });
+
+      document.querySelectorAll('#q-directory-list [data-q-speak]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(btn.getAttribute('data-q-speak') || '');
+          u.lang = btn.getAttribute('data-q-lang') || 'en-US';
+          u.rate = 0.94;
+          if (stopBtn) stopBtn.classList.remove('hidden');
+          u.onend = function () { if (stopBtn) stopBtn.classList.add('hidden'); };
+          u.onerror = function () { if (stopBtn) stopBtn.classList.add('hidden'); };
+          window.speechSynthesis.speak(u);
+        });
+      });
+
+      styleFilters();
+      applyFilters();
+      if (stateSelect) updateDynamicState(stateSelect.value);
+
+      if (/^#q-\d+$/.test(window.location.hash || '')) {
+        var targetRow = document.getElementById(window.location.hash.slice(1));
+        if (targetRow) {
+          if (targetRow.classList.contains('hidden')) {
+            activeFilter = 'ALL';
+            if (searchInput) searchInput.value = '';
+            styleFilters();
+            applyFilters();
+          }
+          setTimeout(function () {
+            targetRow.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+        }
+      }
+    })();
+  </script>
+  <style>
+    .q-row:target {
+      border-color: var(--mf-accent) !important;
+      box-shadow: 0 0 0 2px rgba(155, 28, 28, 0.16);
+    }
+  </style>
+</BaseLayout>

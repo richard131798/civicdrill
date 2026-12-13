@@ -1,0 +1,460 @@
+---
+import { SITE } from '../config/site';
+
+interface Props {
+  lang?: 'en' | 'es';
+  stateName?: string;
+  variant?: 'default' | 'senior6520' | 'state' | 'rw';
+  contextLabel?: string;
+  headline?: string;
+  summary?: string;
+  anchorText?: string;
+  sampleTitle?: string;
+  sampleBody?: string;
+  sourceTag?: string;
+  teamPriceDisplay?: string;
+  teamCheckoutUrl?: string;
+  teamSummary?: string;
+}
+
+const {
+  lang = 'en',
+  stateName = '',
+  variant = 'default',
+  contextLabel,
+  headline,
+  summary,
+  anchorText,
+  sampleTitle,
+  sampleBody,
+  sourceTag = 'seo_card',
+  teamPriceDisplay = '',
+  teamCheckoutUrl = '',
+  teamSummary = '',
+} = Astro.props;
+
+const isEs = lang === 'es';
+const priceLabel = SITE.priceDisplay;
+const cleanState = stateName.trim();
+
+interface CopyBundle {
+  contextLabel: string;
+  headline: string;
+  summary: string;
+  anchorText: string;
+  bullets: string[];
+  sampleTitle: string;
+  sampleBody: string;
+  ctaPrefix: string;
+  modalCtaPrefix: string;
+  previewBtn: string;
+  modalKicker: string;
+  modalClose: string;
+  guarantee: string;
+}
+
+function resolveCopy(): CopyBundle {
+  if (isEs) {
+    const baseBullets = [
+      '128 tarjetas recortables bilingües (EN + ES, Formulario M-1778) listas para doblar e imprimir',
+      'Paquete 65/20 de 20 preguntas con asterisco (*) en letra grande de 16pt para padres mayores',
+      'Hoja de 1 página con funcionarios 2026 de los 50 estados (Gobernador, Senadores y Capital)',
+      'Cuaderno de dictado de 50 oraciones de Lectura y Escritura + lista de carpeta N-400',
+      'Desbloqueo inmediato en el sitio (impresión limpia sin anuncios) + garantía de 14 días',
+    ];
+
+    const baseSampleBody = [
+      '1. 128 Tarjetas Recortables Bilingües (EN + ES) — PDF tamaño carta, 8 tarjetas doble cara por hoja (Formulario USCIS M-1778 09/25)',
+      '2. Paquete 65/20 Letra Grande (16pt) — Las 20 preguntas marcadas (*) con respuestas en español e inglés, ideal para imprimir para padres o abuelos',
+      '3. Hoja de Referencia 2026 de los 50 Estados — Gobernador, 2 Senadores Federales y Capital estatal listos para pegar en el refrigerador',
+      '4. Cuaderno de Dictado (50 Oraciones M-715/M-716) — Hojas rayadas para practicar lectura y escritura en tableta + checklist de documentos N-400',
+      `5. Código de desbloqueo instantáneo enviado desde ${SITE.email} (impresión limpia + cero anuncios) y garantía de reembolso de 14 días`,
+    ].join('\n');
+
+    if (variant === 'senior6520') {
+      return {
+        contextLabel: 'Paquete 65/20 Letra Grande · Pago Único',
+        headline: 'Paquete 65/20 en Letra Grande (16pt) + 128 Tarjetas Bilingües (EN + ES)',
+        summary:
+          'Diseñado para adultos mayores de 65 años y familiares que les ayudan a practicar en casa: las 20 preguntas oficiales con asterisco (*) en letra grande de 16pt, guía estatal 2026 y el paquete completo de 128 tarjetas recortables.',
+        anchorText: `Pago único ${priceLabel} · Descarga inmediata`,
+        bullets: [
+          'Paquete 65/20 en letra grande de 16pt con las 20 preguntas (*) lado a lado (ES + EN)',
+          'Guion de práctica oral en casa para que hijos o nietos hagan simulacros de 10 preguntas',
+          'Hoja de 1 página con Gobernador y funcionarios federales 2026 actualizados',
+          'Incluye también las 128 tarjetas recortables bilingües + cuaderno de dictado',
+          'Desbloqueo inmediato sin suscripciones y garantía de reembolso de 14 días',
+        ],
+        sampleTitle: 'Contenido del Paquete Imprimible 65/20 + 128 Preguntas (EN + ES)',
+        sampleBody: baseSampleBody,
+        ctaPrefix: 'Obtener Paquete Completo',
+        modalCtaPrefix: 'Obtener Paquete Completo',
+        previewBtn: 'Ver contenido de muestra',
+        modalKicker: `Incluido en el paquete de ${priceLabel}`,
+        modalClose: 'Cerrar',
+        guarantee: 'Garantía de reembolso de 14 días sin preguntas',
+      };
+    }
+
+    if (variant === 'state') {
+      const stLabel = cleanState || 'tu Estado';
+      return {
+        contextLabel: `Guía 2026 de ${stLabel} · Pago Único`,
+        headline: `Guía 2026 de ${stLabel} (1 Página) + 128 Tarjetas Bilingües (EN + ES)`,
+        summary: `Imprime en una sola hoja al Gobernador, Senadores y Capital de ${stLabel} para repasar cada día, junto con las 128 tarjetas recortables bilingües (Formulario M-1778), paquete 65/20 en letra grande y cuaderno de 50 oraciones.`,
+        anchorText: `Pago único ${priceLabel} · Descarga inmediata`,
+        bullets: baseBullets,
+        sampleTitle: `Vista previa — Guía 2026 de ${stLabel} + Paquete de 128 Tarjetas`,
+        sampleBody: baseSampleBody,
+        ctaPrefix: 'Obtener Paquete Completo',
+        modalCtaPrefix: 'Obtener Paquete Completo',
+        previewBtn: 'Ver contenido de muestra',
+        modalKicker: `Incluido en el paquete de ${priceLabel}`,
+        modalClose: 'Cerrar',
+        guarantee: 'Garantía de reembolso de 14 días sin preguntas',
+      };
+    }
+
+    if (variant === 'rw') {
+      return {
+        contextLabel: 'Cuaderno de Dictado + 128 Tarjetas',
+        headline: 'Cuaderno de Dictado de 50 Oraciones + 128 Tarjetas Bilingües (EN + ES)',
+        summary:
+          'Practica la ortografía de las 50 oraciones oficiales de lectura y escritura en hojas rayadas imprimibles, además del banco completo de 128 tarjetas bilingües y guía estatal 2026.',
+        anchorText: `Pago único ${priceLabel} · Descarga inmediata`,
+        bullets: baseBullets,
+        sampleTitle: 'Contenido del Cuaderno de Dictado + Paquete Bilingüe 2026',
+        sampleBody: baseSampleBody,
+        ctaPrefix: 'Obtener Paquete Completo',
+        modalCtaPrefix: 'Obtener Paquete Completo',
+        previewBtn: 'Ver contenido de muestra',
+        modalKicker: `Incluido en el paquete de ${priceLabel}`,
+        modalClose: 'Cerrar',
+        guarantee: 'Garantía de reembolso de 14 días sin preguntas',
+      };
+    }
+
+    return {
+      contextLabel: 'Paquete Imprimible Bilingüe · Pago Único',
+      headline: 'Paquete Imprimible Bilingüe 2026 (EN + ES) — 128 Tarjetas + Guía de tu Estado',
+      summary:
+        'Todo en un solo PDF limpio para imprimir en casa o practicar con tu familia sin pantallas: 128 tarjetas recortables EN+ES, paquete 65/20 en letra grande, hoja de funcionarios 2026 de los 50 estados y cuaderno de dictado de 50 oraciones.',
+      anchorText: `Pago único ${priceLabel} · Descarga inmediata`,
+      bullets: baseBullets,
+      sampleTitle: 'Contenido del Paquete Imprimible Bilingüe 2026 (EN + ES)',
+      sampleBody: baseSampleBody,
+      ctaPrefix: 'Obtener Paquete Completo',
+      modalCtaPrefix: 'Obtener Paquete Completo',
+      previewBtn: 'Ver contenido de muestra',
+      modalKicker: `Incluido en el paquete de ${priceLabel}`,
+      modalClose: 'Cerrar',
+      guarantee: 'Garantía de reembolso de 14 días sin preguntas',
+    };
+  }
+
+  // English variants
+  const enBaseBullets = [
+    '128 EN+ES double-sided cut-and-fold flashcards PDF (Form M-1778)',
+    '65/20 Senior Large-Print 20-Starred Packet (ideal for printing for parents)',
+    '2026 50-State Officials 1-Page Fridge Cheat Sheet (Governor, Senators & Capital)',
+    '50-Sentence Reading & Writing Dictation Workbook + N-400 Binder Checklist',
+    'Instant site unlock (clean print formatting + zero ads) & 14-day refund guarantee',
+  ];
+
+  const enBaseSampleBody = [
+    '1. 128 EN+ES Double-Sided Cut-and-Fold Flashcards PDF — Letter-size print layout aligned to official USCIS Form M-1778 (09/25)',
+    '2. 65/20 Senior Large-Print 20-Starred (*) Packet — 16pt high-contrast bilingual sheets ideal for printing for parents and grandparents',
+    '3. 2026 50-State Officials 1-Page Fridge Cheat Sheet — Current Governor, U.S. Senators, State Capital & 119th Congress federal answers',
+    '4. 50-Sentence Reading & Writing Dictation Workbook — Lined tablet-style practice sheets (M-715/M-716 vocabulary) + N-400 Interview Binder Checklist',
+    `5. Instant site unlock emailed from ${SITE.email} (clean print formatting + zero ads) backed by a 14-day no-questions-asked refund guarantee`,
+  ].join('\n');
+
+  if (variant === 'senior6520') {
+    return {
+      contextLabel: '65/20 Large-Print Senior Pack · One-Time',
+      headline: 'Large-Print 16pt 20-Starred Bilingual Packet + Full 128-Q Study Pack',
+      summary:
+        'Made for 65+ parents and family helpers: print high-contrast 16pt English & Spanish study sheets for all 20 starred (*) questions, 2026 state officials cheat sheet, plus the full 128-question cut-and-fold flashcards PDF.',
+      anchorText: `One-time ${priceLabel} · Instant PDF download`,
+      bullets: [
+        '16pt Large-Print 65/20 Bilingual 20-Starred (*) Packet ready for home printing',
+        'Kitchen-table oral quiz sheet so adult children & helpers can drill 6/10 mock exams',
+        '2026 50-State Officials 1-Page Fridge Cheat Sheet (Governor, President, VP, Speaker)',
+        'Full 128 EN+ES cut-and-fold flashcards PDF + 50-sentence R&W dictation workbook',
+        'Instant site unlock (clean print formatting + zero ads) & 14-day refund guarantee',
+      ],
+      sampleTitle: 'Inside the 65/20 Large-Print & Bilingual 128-Q Study Pack',
+      sampleBody: enBaseSampleBody,
+      ctaPrefix: 'Get Printable Study Pack',
+      modalCtaPrefix: 'Get Printable Study Pack',
+      previewBtn: 'Preview Sample Pack Contents',
+      modalKicker: `Included in the ${priceLabel} Study Pack`,
+      modalClose: 'Close',
+      guarantee: '14-day no-questions-asked refund guarantee',
+    };
+  }
+
+  if (variant === 'state') {
+    const stName = cleanState || 'Your State';
+    return {
+      contextLabel: `${stName} 2026 Study Pack · One-Time`,
+      headline: `${stName} 2026 1-Page Officials Cheat Sheet + Full 128-Q Bilingual Flashcards Pack`,
+      summary: `Pin your ${stName} Governor, U.S. Senators, and State Capital to the fridge on one clean page, bundled with all 128 EN+ES cut-and-fold flashcards (Form M-1778), 65/20 large-print senior packet, and 50-sentence R&W dictation workbook.`,
+      anchorText: `One-time ${priceLabel} · Instant PDF download`,
+      bullets: enBaseBullets,
+      sampleTitle: `Inside the ${stName} 2026 Cheat Sheet + 128-Q Bilingual Pack`,
+      sampleBody: enBaseSampleBody,
+      ctaPrefix: 'Get Printable Study Pack',
+      modalCtaPrefix: 'Get Printable Study Pack',
+      previewBtn: 'Preview Sample Pack Contents',
+      modalKicker: `Included in the ${priceLabel} Study Pack`,
+      modalClose: 'Close',
+      guarantee: '14-day no-questions-asked refund guarantee',
+    };
+  }
+
+  if (variant === 'rw') {
+    return {
+      contextLabel: 'R&W Dictation Workbook + 128-Q Pack',
+      headline: '50-Sentence Tablet Dictation Workbook + 128-Q Bilingual Flashcards Pack',
+      summary:
+        'Master every official USCIS M-715/M-716 spelling word on printable lined dictation sheets alongside all 128 EN+ES cut-and-fold civics flashcards, 65/20 large-print senior packet, and 2026 50-state officials cheat sheet.',
+      anchorText: `One-time ${priceLabel} · Instant PDF download`,
+      bullets: [
+        '50-Sentence Reading & Writing Dictation Workbook with lined tablet-style drill sheets',
+        'N-400 Interview Day Binder Checklist (Green Card, passports, tax transcripts, notices)',
+        '128 EN+ES double-sided cut-and-fold flashcards PDF (Form M-1778)',
+        '65/20 Senior Large-Print 20-Starred Packet + 2026 50-State Officials Cheat Sheet',
+        'Instant site unlock (clean print formatting + zero ads) & 14-day refund guarantee',
+      ],
+      sampleTitle: 'Inside the 50-Sentence R&W Workbook + 128-Q Bilingual Pack',
+      sampleBody: enBaseSampleBody,
+      ctaPrefix: 'Get Printable Study Pack',
+      modalCtaPrefix: 'Get Printable Study Pack',
+      previewBtn: 'Preview Sample Pack Contents',
+      modalKicker: `Included in the ${priceLabel} Study Pack`,
+      modalClose: 'Close',
+      guarantee: '14-day no-questions-asked refund guarantee',
+    };
+  }
+
+  return {
+    contextLabel: 'One-Time Printable Pack · Zero Subscription',
+    headline: 'CivicDrill 2026 Bilingual 128-Question Printable Study Pack',
+    summary:
+      'Study offline on paper or drill with family at the kitchen table. Includes all 128 EN+ES Form M-1778 flashcards, 65/20 large-print senior packet, 2026 50-state officials fridge sheet, and 50-sentence R&W workbook.',
+    anchorText: `One-time ${priceLabel} · Instant PDF download`,
+    bullets: enBaseBullets,
+    sampleTitle: 'Inside the CivicDrill 2026 Bilingual 128-Question Study Pack',
+    sampleBody: enBaseSampleBody,
+    ctaPrefix: 'Get Printable Study Pack',
+    modalCtaPrefix: 'Get Printable Study Pack',
+    previewBtn: 'Preview Sample Pack Contents',
+    modalKicker: `Included in the ${priceLabel} Study Pack`,
+    modalClose: 'Close',
+    guarantee: '14-day no-questions-asked refund guarantee',
+  };
+}
+
+const copy = resolveCopy();
+const finalContextLabel = contextLabel || copy.contextLabel;
+const finalHeadline = headline || copy.headline;
+const finalSummary = summary || copy.summary;
+const finalAnchorText = anchorText || copy.anchorText;
+const finalSampleTitle = sampleTitle || copy.sampleTitle;
+const finalSampleBody = sampleBody || copy.sampleBody;
+const finalTeamSummary =
+  teamSummary ||
+  (isEs
+    ? 'Licencia para escuelas de ciudadanía, bibliotecas y grupos comunitarios (hasta 5 instructores).'
+    : '5-instructor license for ESL classrooms, community citizenship workshops, and legal aid clinics.');
+
+const uid = `kit-preview-${sourceTag.replace(/[^a-z0-9]/gi, '')}-${lang}`;
+const visualSampleLabel = isEs
+  ? 'Ver Muestras Visuales y Desbloquear →'
+  : 'See Live Visual Samples & Unlock Hub →';
+---
+
+<section
+  class="no-print p-5 sm:p-6 shadow-sm"
+  style="background:var(--mf-surface-alt,#EDF0F6);border:1px solid var(--mf-border,#CBD5E1);border-radius:var(--mf-radius,10px);color:var(--mf-ink,#14213D)"
+>
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+    <div class="space-y-3 max-w-2xl">
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          class="px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider"
+          style="background:color-mix(in srgb, var(--mf-accent,#9B1C1C) 14%, transparent);color:var(--mf-accent,#9B1C1C);border-radius:calc(var(--mf-radius,10px) / 2)"
+        >
+          {finalContextLabel}
+        </span>
+        <span class="font-mono text-[11px] font-semibold" style="color:var(--mf-muted,#475569)">
+          {finalAnchorText}
+        </span>
+      </div>
+
+      <h2 class="font-display text-lg sm:text-xl font-extrabold leading-snug" style="color:var(--mf-ink,#14213D)">
+        {finalHeadline}
+      </h2>
+
+      <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--mf-muted,#475569)">
+        {finalSummary}
+      </p>
+
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 pt-0.5 text-xs" style="color:var(--mf-ink,#14213D)">
+        {copy.bullets.map((item) => (
+          <li class="flex items-start gap-1.5 leading-snug">
+            <span class="font-bold shrink-0" style="color:var(--mf-pass,#15803D)">✓</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+
+      {teamPriceDisplay && (
+        <div class="pt-1 flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-mono font-bold px-2 py-0.5 border" style="border-color:var(--mf-accent);color:var(--mf-accent);border-radius:6px">
+            {isEs ? `Licencia Comunitaria (${teamPriceDisplay})` : `Classroom License (${teamPriceDisplay})`}
+          </span>
+          <span style="color:var(--mf-muted)">{finalTeamSummary}</span>
+          {teamCheckoutUrl && (
+            <a href={teamCheckoutUrl} target="_blank" rel="noopener" class="font-bold underline" style="color:var(--mf-accent)">
+              {isEs ? 'Ver licencia →' : 'Get Classroom Pack →'}
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+
+    <div class="shrink-0 flex flex-col items-stretch sm:items-end gap-2">
+      <a
+        data-mf-checkout-btn
+        data-source-tag={sourceTag}
+        href={SITE.primaryCtaHref}
+        target="_blank"
+        rel="noopener"
+        class="mf-btn-primary inline-flex items-center justify-center px-5 py-3 text-sm font-bold transition whitespace-nowrap"
+      >
+        {copy.ctaPrefix} (<span data-mf-price-label>{priceLabel}</span>) →
+      </a>
+      <button
+        type="button"
+        data-open-preview={uid}
+        class="px-4 py-2 text-xs font-semibold transition cursor-pointer"
+        style="background:var(--mf-surface,#FFFFFF);border:1px solid var(--mf-border,#CBD5E1);border-radius:var(--mf-radius,10px);color:var(--mf-ink,#14213D)"
+      >
+        {copy.previewBtn}
+      </button>
+      <a
+        href="/print-pack/"
+        class="inline-flex items-center justify-center px-4 py-2 text-xs font-bold transition text-center"
+        style="background:var(--mf-surface,#FFFFFF);border:1px solid var(--mf-ink,#14213D);border-radius:var(--mf-radius,10px);color:var(--mf-ink,#14213D)"
+      >
+        {visualSampleLabel}
+      </a>
+    </div>
+  </div>
+</section>
+
+<div
+  id={uid}
+  class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby={`${uid}-title`}
+>
+  <div class="relative w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl">
+    <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+      <div>
+        <span class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-accent,#9B1C1C)">
+          {copy.modalKicker}
+        </span>
+        <h3 id={`${uid}-title`} class="mt-1 font-display text-lg font-extrabold text-slate-900">{finalSampleTitle}</h3>
+      </div>
+      <button
+        type="button"
+        data-close-preview={uid}
+        class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+      >
+        {copy.modalClose}
+      </button>
+    </div>
+    <pre class="mt-4 whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-700">{finalSampleBody}</pre>
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="font-semibold text-emerald-800">{copy.guarantee}</span>
+        <a
+          href="/print-pack/"
+          class="font-bold underline"
+          style="color:var(--mf-ink,#14213D)"
+        >
+          {visualSampleLabel}
+        </a>
+      </div>
+      <a
+        data-mf-checkout-btn
+        data-source-tag={`${sourceTag}_modal`}
+        href={SITE.primaryCtaHref}
+        target="_blank"
+        rel="noopener"
+        class="mf-btn-primary inline-flex items-center px-5 py-2.5 font-bold transition"
+      >
+        {copy.modalCtaPrefix} (<span data-mf-price-label>{priceLabel}</span>) →
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { fetchLiveCheckoutConfig, trackEvent } from '../lib/checkout-client';
+
+  if (!(window as any).__mfKitCardsWired) {
+    (window as any).__mfKitCardsWired = true;
+    fetchLiveCheckoutConfig().then((cfg) => {
+      document.querySelectorAll<HTMLAnchorElement>('[data-mf-checkout-btn]').forEach((a) => {
+        if (cfg.checkoutUrl) a.href = cfg.checkoutUrl;
+        a.addEventListener('click', () => trackEvent('checkout_click', a.getAttribute('data-source-tag') || 'seo_card'));
+      });
+      if (cfg.checkoutUrl && Number.isFinite(cfg.priceUsd) && cfg.priceUsd > 0) {
+        const formatted = `$${Number(cfg.priceUsd).toFixed(2)}`;
+        document.querySelectorAll('[data-mf-price-label]').forEach((el) => {
+          el.textContent = formatted;
+        });
+      }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-open-preview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-open-preview');
+        const dlg = id ? document.getElementById(id) : null;
+        if (dlg) {
+          dlg.classList.remove('hidden');
+          dlg.classList.add('flex');
+          trackEvent('upgrade_modal_shown', id || 'preview');
+        }
+      });
+    });
+
+    const closeModal = (dlg: HTMLElement | null) => {
+      if (!dlg) return;
+      dlg.classList.add('hidden');
+      dlg.classList.remove('flex');
+    };
+    document.querySelectorAll<HTMLButtonElement>('[data-close-preview]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-close-preview');
+        closeModal(id ? document.getElementById(id) : null);
+      });
+    });
+    document.querySelectorAll<HTMLElement>('[role="dialog"][id^="kit-preview-"]').forEach((dlg) => {
+      dlg.addEventListener('click', (ev) => {
+        if (ev.target === dlg) closeModal(dlg);
+      });
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return;
+      document.querySelectorAll<HTMLElement>('[role="dialog"]').forEach((dlg) => {
+        if (!dlg.classList.contains('hidden')) closeModal(dlg);
+      });
+    });
+  }
+</script>

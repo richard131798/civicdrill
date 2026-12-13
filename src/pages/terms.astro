@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { CIVICS_META } from '../data/civics-2025';
+
+const canonical = `${SITE.url}/terms/`;
+const effectiveDate = 'December 1, 2026';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: canonical },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Terms of Service | ${SITE.name}`}
+  description={`Terms of Service for ${SITE.name} (${SITE.domain}): independent USCIS study tool disclaimer, license scope, refund link, user conduct, and liability cap.`}
+  canonical={canonical}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+    <header class="border-b pb-6 space-y-2" style="border-color:rgba(34,34,34,0.2)">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:#9B1C1C">
+        Legal Agreement
+      </p>
+      <h1 class="text-3xl font-bold" style="color:#14213D">Terms of Service</h1>
+      <p class="text-xs font-mono" style="color:var(--mf-muted,#444444)">
+        Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})
+      </p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">1. Acceptance of Terms &amp; Government Non-Affiliation</h2>
+      <p>
+        By accessing or using {SITE.name} (<strong>{SITE.domain}</strong>) or purchasing an optional digital study pack, you agree to these Terms of Service along with our{' '}
+        <a href="/privacy/" class="font-semibold underline" style="color:#9B1C1C">Privacy Policy</a> and{' '}
+        <a href="/refund/" class="font-semibold underline" style="color:#9B1C1C">14-Day Refund Policy</a>.
+      </p>
+      <p>
+        <strong>Independent Educational Tool Notice:</strong> {SITE.name} is an independent civic education website and is <strong>NOT affiliated with, endorsed by, or connected to U.S. Citizenship and Immigration Services (USCIS) or the U.S. Department of Homeland Security (DHS)</strong>. Study questions are derived from public-domain USCIS Form {CIVICS_META.formNumber} materials.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">2. Service Scope &amp; License Grant</h2>
+      <p>
+        {SITE.name} provides free browser-based civics oral drills, 50-state official answer lookups, bilingual English/Spanish guides, and reading/writing practice, plus an optional one-time paid {SITE.productName} ({SITE.priceDisplay}) for printable/offline study packs and extended study features.
+      </p>
+      <p>
+        You are granted a personal, non-exclusive, non-transferable license to use {SITE.name} and print study materials for your own naturalization preparation or non-commercial classroom instruction. You may not scrape, clone, resell, sublicense, or republish {SITE.name} software, layout assets, or curated bilingual study packs as a competing commercial service.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">3. Pricing, One-Time Digital Delivery &amp; Refunds</h2>
+      <p>
+        Optional {SITE.productName} upgrades are billed as a single one-time payment of <strong>{SITE.priceDisplay} USD</strong> (plus any applicable tax calculated by our payment processor). There are <strong>no recurring subscriptions or automatic renewals</strong>. Upon payment confirmation, digital access is unlocked in your browser and your unlock code is emailed to your checkout address.
+      </p>
+      <p>
+        All digital pack purchases are backed by our <strong>14-day refund window</strong>. See our{' '}
+        <a href="/refund/" class="font-semibold underline" style="color:#9B1C1C">Refund Policy</a> for full refund and deactivation instructions, or email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:#9B1C1C">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">4. Advertising &amp; Affiliate Links Disclosure</h2>
+      <p>
+        To keep core study drills free, {SITE.name} may display contextual advertisements or include clearly disclosed referral links (routed via <code>/api/go</code> with <code>rel="sponsored nofollow"</code>). Clicking a partner link may earn us a commission at zero extra cost to you. Purchases made on third-party sites are governed by those vendors’ own terms.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">5. User Conduct &amp; Breach Handling</h2>
+      <p>You agree not to:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Scrape, reverse-engineer, bypass access controls, or launch automated abusive traffic against {SITE.domain} endpoints;</li>
+        <li>Publicly redistribute or resell paid unlock codes, or submit fraudulent chargebacks after receiving valid digital delivery;</li>
+        <li>Misrepresent {SITE.name} study printouts as official USCIS or government-issued certificates.</li>
+      </ul>
+      <p>
+        <strong>Enforcement:</strong> In the event of material breach, payment fraud, or unlock-code abuse, {SITE.name} may immediately revoke the affected unlock code and block abusive traffic. You may appeal any access restriction within 14 days by emailing{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:#9B1C1C">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">6. Educational Disclaimer, "AS IS" Warranty &amp; Limitation of Liability</h2>
+      <p>
+        <strong>Not Legal or Immigration Advice:</strong> {SITE.name} provides educational study aids only and does not provide legal, immigration, or attorney advice. Officeholders (Senators, Representatives, Governors, President, Vice President, Speaker, Chief Justice) and USCIS policies can change after elections or administrative updates. You remain solely responsible for verifying current official requirements and officeholders at{' '}
+        <a href={CIVICS_META.officialUpdatesUrl} target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:#9B1C1C">uscis.gov</a> before your interview.
+      </p>
+      <p>
+        <strong>"AS IS" Disclaimer:</strong> To the maximum extent permitted by law, {SITE.name} is provided <strong>"AS IS" and "AS AVAILABLE"</strong> without express or implied warranties of merchantability, fitness for a particular purpose, exam outcome guarantee, or uninterrupted availability.
+      </p>
+      <p>
+        <strong>Limitation of Liability:</strong> To the fullest extent permitted by applicable law, neither {SITE.name} nor its operators shall be liable for any indirect, incidental, special, consequential, or punitive damages (including missed interview outcomes, filing fees, or travel expenses). Our total aggregate liability for any claim relating to {SITE.name} shall not exceed the total amount you actually paid to {SITE.name} in the <strong>twelve (12) months</strong> preceding the claim (or <strong>{SITE.priceDisplay} USD</strong>, whichever is greater).
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">7. Updates &amp; Contact</h2>
+      <p>
+        We may revise these Terms periodically by updating the effective date above. For contract, copyright, or legal inquiries, contact{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:#9B1C1C">{SITE.email}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

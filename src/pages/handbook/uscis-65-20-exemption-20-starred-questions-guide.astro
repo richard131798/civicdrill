@@ -1,0 +1,276 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { CIVICS_QUESTIONS, CIVICS_META } from '../../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026 } from '../../data/officials-2026';
+
+const canonical = `${SITE.url}/handbook/uscis-65-20-exemption-20-starred-questions-guide/`;
+const title = 'USCIS 65/20 Exemption Guide: All 20 Starred Questions (2026 EN & ES)';
+const description =
+  'Complete 2026 guide to the USCIS 65/20 senior citizenship exemption: eligibility vs 50/20 and 55/15, Form G-1256 interpreter rules, and all 20 starred Form M-1778 questions.';
+
+const starredQuestions = CIVICS_QUESTIONS.filter((q) => q.is6520);
+
+function displayAnswer(q: (typeof starredQuestions)[number]): string {
+  if (q.dynamicField === 'president') return FEDERAL_OFFICIALS_2026.president;
+  if (q.dynamicField === 'vice_president') return FEDERAL_OFFICIALS_2026.vicePresident;
+  if (q.dynamicField === 'speaker_of_house') return FEDERAL_OFFICIALS_2026.speakerOfHouse;
+  if (q.dynamicField === 'governor') return 'Varies by your state (see /states/)';
+  return q.acceptedAnswers.slice(0, 3).join(' / ');
+}
+
+const printableListText = starredQuestions
+  .map((q, idx) => `${idx + 1}. [Q#${q.number}*] ${q.question}\n   Answer: ${displayAnswer(q)}\n   ES: ${q.questionEs}`)
+  .join('\n');
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Handbook', item: `${SITE.url}/handbook/` },
+    { '@type': 'ListItem', position: 3, name: 'USCIS 65/20 Exemption & 20 Starred Questions', item: canonical },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: '2025-11-05',
+  dateModified: FEDERAL_OFFICIALS_2026.asOfDate,
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/og-cover.png` },
+  },
+  mainEntityOfPage: canonical,
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Who qualifies for the USCIS 65/20 citizenship test exemption?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'To qualify for 65/20 special consideration, you must be at least 65 years old AND have been a lawful permanent resident (Green Card holder) for at least 20 years on the date you file Form N-400. You are exempt from the English test, may bring an interpreter, and study only 20 starred civics questions (10 asked, 6 correct to pass).',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can a family member serve as my interpreter at a 65/20 USCIS interview?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'USCIS allows a fluent adult (age 18 or older) who speaks both English and your native language to act as your interpreter—often a friend or community interpreter. While close family members are sometimes discouraged if they could appear biased or serve as a witness, bring a neutral bilingual adult whenever possible along with a completed Form G-1256 (Declaration for Interpreted USCIS Interview).',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Do 65/20 applicants still need to know their State Governor and U.S. President?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Four dynamic official questions are starred in the 2025/2026 65/20 pool: Q#30 (Speaker of the House), Q#38 (President), Q#39 (Vice President), and Q#61 (your state Governor).',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={[breadcrumbLd, articleLd, faqLd]}
+>
+  <article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <nav aria-label="Breadcrumb" class="text-xs font-medium" style="color:var(--mf-muted,#444444)">
+      <ol class="flex flex-wrap items-center gap-1.5">
+        <li><a href="/" class="hover:underline">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/handbook/" class="hover:underline">Handbook</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="font-semibold" style="color:#14213D">65/20 Exemption &amp; 20★ Questions</li>
+      </ol>
+    </nav>
+
+    <header class="border-b pb-6 space-y-3" style="border-color:rgba(34,34,34,0.22)">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
+        <span class="px-2 py-0.5 font-bold text-white" style="background:#9B1C1C">65/20★ Senior Exemption</span>
+        <span class="px-2 py-0.5 border" style="border-color:#14213D;color:#14213D">Form {CIVICS_META.formNumber}</span>
+        <span style="color:var(--mf-muted,#444444)">Updated {FEDERAL_OFFICIALS_2026.asOfDate} · 8 min read</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color:#14213D">
+        USCIS 65/20 Exemption Guide &amp; All 20 Starred Questions (2026)
+      </h1>
+      <p class="text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Even after the October 20, 2025 expansion from 100 to 128 civics questions, USCIS preserved the <strong>65/20 senior special
+        consideration rule</strong>: qualifying applicants study only <strong>{starredQuestions.length} starred (*) questions</strong>,
+        take the exam in their native language through an interpreter, are asked up to <strong>10 oral questions</strong>, and pass as
+        soon as they answer <strong>6 correctly (60%)</strong>.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="/65-20-senior/" class="mf-btn-primary px-5 py-2.5 text-sm font-bold">
+          Practice the 20★ Senior Trainer Now →
+        </a>
+        <button
+          id="copy-6520-btn"
+          type="button"
+          data-list={printableListText}
+          class="border px-4 py-2.5 text-sm font-semibold cursor-pointer hover:opacity-85"
+          style="border-color:#14213D;color:#14213D;background:var(--mf-surface-alt,#F2EFE9)"
+        >
+          Copy All 20★ Questions (EN/ES)
+        </button>
+      </div>
+    </header>
+
+    <!-- 50/20 vs 55/15 vs 65/20 Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        1. Age &amp; Residency Exemptions Compared (50/20 vs. 55/15 vs. 65/20)
+      </h2>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        USCIS calculates both your age and your years of lawful permanent residence ("Resident Since" date on your Green Card)
+        as of the exact date you <strong>file Form N-400</strong>—not the date of your interview.
+      </p>
+
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:#14213D;color:#FAF8F4;border-color:#14213D">
+              <th class="px-4 py-3">Rule Name</th>
+              <th class="px-4 py-3">Minimum Age</th>
+              <th class="px-4 py-3">Green Card Years</th>
+              <th class="px-4 py-3">English Reading/Writing</th>
+              <th class="px-4 py-3">Civics Test Bank &amp; Pass Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">50/20 Rule</td>
+              <td class="px-4 py-3">50 years or older</td>
+              <td class="px-4 py-3">20+ years as LPR</td>
+              <td class="px-4 py-3 font-semibold">Exempt (native language allowed)</td>
+              <td class="px-4 py-3">Full 128 Qs · Ask 20 · Pass 12</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">55/15 Rule</td>
+              <td class="px-4 py-3">55 years or older</td>
+              <td class="px-4 py-3">15+ years as LPR</td>
+              <td class="px-4 py-3 font-semibold">Exempt (native language allowed)</td>
+              <td class="px-4 py-3">Full 128 Qs · Ask 20 · Pass 12</td>
+            </tr>
+            <tr style="background:rgba(155,28,28,0.05)">
+              <td class="px-4 py-3 font-bold" style="color:#9B1C1C">65/20★ Rule</td>
+              <td class="px-4 py-3 font-semibold">65 years or older</td>
+              <td class="px-4 py-3 font-semibold">20+ years as LPR</td>
+              <td class="px-4 py-3 font-semibold">Exempt (native language allowed)</td>
+              <td class="px-4 py-3 font-bold" style="color:#9B1C1C">Only 20★ Qs · Ask 10 · Pass 6</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- All 20 Starred Questions Table -->
+    <section data-mf-track="tool-workbench" class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        2. All {starredQuestions.length} Official 2025/2026 Starred Questions (Form {CIVICS_META.formNumber})
+      </h2>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Every prompt below is pulled directly from the official 2025/2026 Form {CIVICS_META.formNumber} starred subset. Note that
+        <strong>4 of the 20 items</strong> (Q#30, Q#38, Q#39, and Q#61) are dynamic officeholder questions updated for 2026. Check your
+        governor on our <a href="/states/" class="underline font-semibold" style="color:#9B1C1C">50-State Directory</a> before interview day.
+      </p>
+
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#14213D">
+              <th class="px-3.5 py-3">#</th>
+              <th class="px-3.5 py-3">USCIS Q#</th>
+              <th class="px-3.5 py-3">Official Question (EN &amp; ES)</th>
+              <th class="px-3.5 py-3">2026 Accepted Answer</th>
+            </tr>
+          </thead>
+          <tbody>
+            {starredQuestions.map((q, i) => (
+              <tr class="border-b last:border-b-0" style="border-color:rgba(34,34,34,0.16)">
+                <td class="px-3.5 py-3 font-mono text-xs" style="color:var(--mf-muted,#444444)">{i + 1}</td>
+                <td class="px-3.5 py-3 font-mono font-bold whitespace-nowrap" style="color:#9B1C1C">
+                  Q#{q.number}★
+                </td>
+                <td class="px-3.5 py-3">
+                  <div class="font-semibold" style="color:#14213D">{q.question}</div>
+                  <div class="text-xs italic mt-0.5" style="color:var(--mf-muted,#444444)">{q.questionEs}</div>
+                </td>
+                <td class="px-3.5 py-3">
+                  <div class="font-bold" style="color:#14213D">{displayAnswer(q)}</div>
+                  {q.dynamicField === 'governor' && (
+                    <a href="/states/" class="text-xs underline font-semibold" style="color:#9B1C1C">
+                      Find your state governor →
+                    </a>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Interpreter Rules -->
+    <section class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+      <h2 class="text-xl font-bold" style="color:#14213D">
+        3. Interpreter Rules &amp; Form G-1256 for Your Interview
+      </h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+        <li><strong>Bring your own interpreter:</strong> USCIS does not supply interpreters for 50/20, 55/15, or 65/20 interviews. Your interpreter must be fluent in both English and your native language and bring government-issued photo ID.</li>
+        <li><strong>Complete Form G-1256 at the desk:</strong> Both you and your interpreter sign USCIS Form G-1256 (Declaration for Interpreted USCIS Interview) in front of the officer confirming accurate, word-for-word translation without coaching.</li>
+        <li><strong>Who should NOT interpret:</strong> Your immigration attorney/representative, any witness in your case, or anyone under age 18 cannot serve as your interpreter.</li>
+        <li><strong>Study together aloud:</strong> Have your interpreter read the 20 starred questions aloud to you in your native language for 10 minutes a day during the 10 days before your interview.</li>
+      </ul>
+    </section>
+
+    <!-- FAQs -->
+    <section data-mf-track="faq" class="space-y-3">
+      <h2 class="text-2xl font-bold" style="color:#14213D">Frequently Asked Questions (65/20 Senior Test)</h2>
+      {faqLd.mainEntity.map((item) => (
+        <details class="border p-4" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+          <summary class="font-bold text-sm sm:text-base cursor-pointer" style="color:#14213D">{item.name}</summary>
+          <p class="mt-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">{item.acceptedAnswer.text}</p>
+        </details>
+      ))}
+    </section>
+
+    <footer class="border-t pt-6 flex flex-wrap gap-4 text-sm font-semibold" style="border-color:rgba(34,34,34,0.2)">
+      <a href="/65-20-senior/" class="underline" style="color:#9B1C1C">Launch 65/20 Interactive Trainer →</a>
+      <a href="/practice/" class="underline" style="color:#14213D">Standard 128-Q Oral Exam</a>
+      <a href="/es/" class="underline" style="color:#14213D">Guías en Español</a>
+      <a href="/handbook/" class="underline" style="color:#14213D">All Handbook Guides</a>
+    </footer>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('copy-6520-btn');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-list') || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            var orig = btn.textContent;
+            btn.textContent = 'Copied 20★ List!';
+            setTimeout(function () { btn.textContent = orig; }, 2200);
+          }).catch(function () {});
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

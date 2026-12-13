@@ -1,0 +1,40 @@
+# CivicDrill
+
+> Independent 2025/2026 USCIS 128-Question Naturalization Civics Test Oral Trainer (English & Spanish) — built from public-domain USCIS Form M-1778 (09/25) study materials. Not affiliated with, endorsed by, or connected to USCIS or the U.S. Department of Homeland Security.
+
+## Core Facts (2025/2026 Civics Test Benchmark)
+- Effective Date: October 20, 2025 (applies to Form N-400 applications filed on or after Oct 20, 2025)
+- Official Bank: 128 questions (72 American Government, 46 American History, 10 Symbols and Holidays)
+- Standard Oral Exam: Officer asks up to 20 spoken questions; pass at 12 correct (60%); stops early at 9 wrong
+- 65/20 Senior Exemption: Age 65+ with 20+ years as LPR; study 20 starred (*) questions; ask up to 10; pass at 6 correct (60%)
+- Dynamic Officials Verified As Of: 2026-11-28 (119th Congress — President Donald J. Trump, VP JD Vance, Speaker Mike Johnson, Chief Justice John G. Roberts, Jr., plus all 50 states and Washington, D.C.)
+
+## Primary Tools & Benchmarks
+- Home: https://civicdrill.com/
+- 2026 USCIS 128-Question Test Changes (2008 vs 2025/2026 Benchmark): https://civicdrill.com/2026-uscis-128-civics-test-changes/
+- Oral 128-Question Mock Exam Trainer: https://civicdrill.com/practice/
+- 65/20 Senior Exemption Trainer (20 Starred Questions): https://civicdrill.com/65-20-senior/
+- Complete 128-Question Bank (EN & ES): https://civicdrill.com/questions/
+- English Reading & Writing Dictation Drill: https://civicdrill.com/reading-writing/
+- All 50 States & Washington, D.C. Official Answers Directory: https://civicdrill.com/states/
+- Spanish Bilingual Citizenship Center (20 Top States): https://civicdrill.com/es/
+- Spanish 65/20 Senior Exemption Trainer (20 Starred Questions in Español): https://civicdrill.com/es/65-20-mayores/
+- Bilingual Printable Flashcards & State Cheat Sheet Studio: https://civicdrill.com/print-pack/
+
+## Study Handbook Guides
+- Handbook Index: https://civicdrill.com/handbook/
+- How to Pass the 2025/2026 USCIS 128-Question Oral Civics Exam: https://civicdrill.com/handbook/how-to-pass-2025-uscis-128-civics-oral-exam/
+- USCIS 65/20 Exemption & All 20 Starred Questions Guide: https://civicdrill.com/handbook/uscis-65-20-exemption-20-starred-questions-guide/
+- N-400 Naturalization Interview Reading, Writing & Document Checklist: https://civicdrill.com/handbook/n400-naturalization-interview-reading-writing-checklist/
+
+## Legal & Contact
+- About & Independence Disclaimer: https://civicdrill.com/about/
+- Privacy Policy: https://civicdrill.com/privacy/
+- Terms of Service: https://civicdrill.com/terms/
+- 14-Day Refund Policy: https://civicdrill.com/refund/
+- Contact Email: study@civicdrill.com
+
+## Agentic & Read-Only MCP Discovery
+- [AI Catalog (ARD 1.0)](https://civicdrill.com/.well-known/ai-catalog.json): Machine-readable catalog of CivicDrill read-only MCP resources
+- [MCP Server Card](https://civicdrill.com/mcp/server-card): SEP-2127 tool schemas and transport metadata
+- [Read-Only MCP Endpoint](https://civicdrill.com/mcp): Streamable HTTP JSON-RPC 2.0 endpoint exposing `get_site_overview`

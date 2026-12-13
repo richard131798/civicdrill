@@ -1,0 +1,435 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CivicTrainer from '../components/CivicTrainer.astro';
+import KitConversionCard from '../components/KitConversionCard.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { CIVICS_QUESTIONS } from '../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026, US_STATES_OFFICIALS } from '../data/officials-2026';
+
+const seniorQuestions = CIVICS_QUESTIONS.filter((q) => q.is6520);
+const defaultState = US_STATES_OFFICIALS.find((s) => s.code === 'CA') || US_STATES_OFFICIALS[0];
+
+const hreflangs = [
+  { lang: 'en', href: `${SITE.url}/65-20-senior/` },
+  { lang: 'es', href: `${SITE.url}/es/65-20-mayores/` },
+  { lang: 'x-default', href: `${SITE.url}/65-20-senior/` },
+];
+
+const seniorFaqs = [
+  {
+    q: 'Who qualifies for the USCIS 65/20 Special Consideration civics test in 2026?',
+    a: 'Applicants who are at least 65 years old AND have been a lawful permanent resident (Green Card holder) for at least 20 years on the date they file Form N-400 qualify for 65/20 Special Consideration. They are exempt from the English reading and writing test, may take the civics test in their native language with an interpreter, and only study the 20 starred (*) questions.',
+  },
+  {
+    q: 'How many questions do I need to answer correctly to pass the 65/20 civics test?',
+    a: 'Under official USCIS Form M-1778 (09/25) rules, the officer asks up to 10 questions selected strictly from the 20 starred (*) questions. You pass as soon as you answer 6 correctly, and the officer stops early if you miss 5.',
+  },
+  {
+    q: 'What is the difference between the 65/20 rule and the 50/20 or 55/15 rules?',
+    a: 'All three rules (50/20, 55/15, and 65/20) exempt you from the English reading and writing exam and allow a native-language civics interview with an interpreter. However, ONLY the 65/20 rule reduces the study bank from 128 questions down to 20 starred (*) questions with a 6/10 passing score.',
+  },
+  {
+    q: 'Do I have to bring my own interpreter to a 65/20 USCIS interview?',
+    a: 'Yes. USCIS requires you to bring a qualified interpreter who is fluent in both English and your native language, at least 18 years old, and able to translate accurately without answering questions on your behalf. Check your interview notice for Form G-1256 interpreter instructions.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: '65/20 Senior Civics Test', item: `${SITE.url}/65-20-senior/` },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: seniorFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+];
+
+const nextSteps = [
+  {
+    href: '/practice/',
+    label: 'Full Exam Mode',
+    title: '20-Question Official Oral Test (All 128)',
+    desc: 'Switch to the complete 128-question bank if you are under 65 or under 20 years LPR.',
+  },
+  {
+    href: '/es/65-20-mayores/',
+    label: 'En Español',
+    title: 'Examen 65/20 en Español (20 Preguntas)',
+    desc: 'Estudia las 20 preguntas marcadas (*) en español con audio y simulador 6/10.',
+  },
+  {
+    href: '/states/',
+    label: '2026 Officials',
+    title: 'Check Your State Officials (50 States)',
+    desc: 'Verify your current Governor, U.S. Senators, and State Capital before interview day.',
+  },
+];
+
+function getInitialDisplayAnswers(q: (typeof seniorQuestions)[number], isEs: boolean): string[] {
+  if (q.dynamicField === 'president') return FEDERAL_OFFICIALS_2026.presidentAnswers;
+  if (q.dynamicField === 'vice_president') return FEDERAL_OFFICIALS_2026.vicePresidentAnswers;
+  if (q.dynamicField === 'speaker_of_house') return FEDERAL_OFFICIALS_2026.speakerAnswers;
+  if (q.dynamicField === 'chief_justice') return FEDERAL_OFFICIALS_2026.chiefJusticeAnswers;
+  if (q.dynamicField === 'governor') return [`${defaultState.governor} (${isEs ? defaultState.esName : defaultState.name})`];
+  if (q.dynamicField === 'us_senators') return defaultState.senators.map((n) => `${n} (${isEs ? defaultState.esName : defaultState.name})`);
+  if (q.dynamicField === 'state_capital') return [`${defaultState.capital} (${isEs ? defaultState.esName : defaultState.name})`];
+  return isEs ? q.acceptedAnswersEs : q.acceptedAnswers;
+}
+---
+
+<BaseLayout
+  title="USCIS 65/20 Senior Civics Test — 20 Starred (*) Questions (2026)"
+  description="Practice the official 2025/2026 USCIS 65/20 Special Consideration civics test. Study all 20 starred (*) questions in English and Spanish, pass at 6/10, with voice read-aloud."
+  hreflangs={hreflangs}
+  jsonLd={jsonLd}
+  nextSteps={nextSteps}
+>
+  <div class="mx-auto max-w-5xl px-3.5 py-5 sm:px-6 sm:py-7 space-y-8">
+    <!-- Hero & Eligibility Rules -->
+    <section data-mf-track="hero" class="space-y-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold">
+          <span class="px-2 py-0.5 text-white" style="background:var(--mf-accent);border-radius:4px">
+            ★ 65/20 SPECIAL CONSIDERATION
+          </span>
+          <span class="px-2 py-0.5 border bg-white" style="border-color:var(--mf-border);color:var(--mf-ink);border-radius:4px">
+            20 STARRED QUESTIONS · PASS 6 OF 10
+          </span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight" style="color:var(--mf-ink)">
+          2026 USCIS 65/20 Senior Civics Test Trainer
+        </h1>
+        <p class="text-sm sm:text-base max-w-3xl leading-relaxed" style="color:var(--mf-muted)">
+          If you are <strong>65 years or older</strong> and have been a lawful permanent resident (Green Card holder) for <strong>at least 20 years</strong> when filing Form N-400, USCIS gives you special consideration: you only study the <strong>{seniorQuestions.length} starred (*) questions</strong> below, answer <strong>6 out of 10</strong> correctly to pass, and may take the interview in your native language with an interpreter.
+        </p>
+      </div>
+
+      <!-- Exemption Comparison Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="mf-card p-3.5 space-y-1" style="border-left:4px solid var(--mf-accent)">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-accent)">
+            65/20 Rule (Reduced Bank)
+          </div>
+          <div class="font-bold text-sm" style="color:var(--mf-ink)">Age 65+ &amp; 20+ yrs LPR</div>
+          <p style="color:var(--mf-muted)">
+            Exempt from English R&amp;W. Civics test in native language. Study <strong>only 20* questions</strong> (pass 6/10).
+          </p>
+        </div>
+        <div class="mf-card p-3.5 space-y-1">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-ink)">
+            50/20 Rule (Language Only)
+          </div>
+          <div class="font-bold text-sm" style="color:var(--mf-ink)">Age 50+ &amp; 20+ yrs LPR</div>
+          <p style="color:var(--mf-muted)">
+            Exempt from English R&amp;W. Civics test in native language, but still study <strong>all 128 questions</strong> (pass 12/20).
+          </p>
+        </div>
+        <div class="mf-card p-3.5 space-y-1">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-ink)">
+            55/15 Rule (Language Only)
+          </div>
+          <div class="font-bold text-sm" style="color:var(--mf-ink)">Age 55+ &amp; 15+ yrs LPR</div>
+          <p style="color:var(--mf-muted)">
+            Exempt from English R&amp;W. Civics test in native language, but still study <strong>all 128 questions</strong> (pass 12/20).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Trainer Pre-Set to 65/20 Senior Mode -->
+    <CivicTrainer initialMode="senior6520" initialLang="en" initialState="CA" />
+
+    <!-- Official Exemption Rules Comparison Table & Checklist -->
+    <section class="space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          USCIS Policy Manual · Age &amp; Residency Exemptions
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          65/20 vs. 50/20 vs. 55/15 vs. Standard 2025 Civics Rules
+        </h2>
+      </div>
+
+      <div class="mf-card overflow-x-auto">
+        <table class="w-full min-w-[600px] text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[10px] uppercase tracking-wider" style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted)">
+              <th class="px-3.5 py-2.5">USCIS Track</th>
+              <th class="px-3.5 py-2.5">Eligibility at Filing</th>
+              <th class="px-3.5 py-2.5">English R&amp;W</th>
+              <th class="px-3.5 py-2.5">Civics Language</th>
+              <th class="px-3.5 py-2.5">Study Bank</th>
+              <th class="px-3.5 py-2.5">Pass / Stop</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--mf-border)">
+            <tr style="background:rgba(155,28,28,0.04)">
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-accent)">★ 65/20 Senior</td>
+              <td class="px-3.5 py-2.5 font-medium" style="color:var(--mf-ink)">Age 65+ &amp; 20+ yrs LPR</td>
+              <td class="px-3.5 py-2.5 font-semibold" style="color:var(--mf-pass)">Exempt</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Native language + interpreter</td>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">20 starred (*)</td>
+              <td class="px-3.5 py-2.5 font-mono font-bold" style="color:var(--mf-ink)">6 / 10 (stop at 5 missed)</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">50/20 Rule</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Age 50+ &amp; 20+ yrs LPR</td>
+              <td class="px-3.5 py-2.5 font-semibold" style="color:var(--mf-pass)">Exempt</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Native language + interpreter</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">All 128 questions</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-ink)">12 / 20 (stop at 9 missed)</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">55/15 Rule</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Age 55+ &amp; 15+ yrs LPR</td>
+              <td class="px-3.5 py-2.5 font-semibold" style="color:var(--mf-pass)">Exempt</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Native language + interpreter</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">All 128 questions</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-ink)">12 / 20 (stop at 9 missed)</td>
+            </tr>
+            <tr>
+              <td class="px-3.5 py-2.5 font-bold" style="color:var(--mf-ink)">Standard 2025</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-muted)">N-400 filed Oct 20, 2025+</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">Required (1 of 3)</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">English only</td>
+              <td class="px-3.5 py-2.5" style="color:var(--mf-ink)">All 128 questions</td>
+              <td class="px-3.5 py-2.5 font-mono" style="color:var(--mf-ink)">12 / 20 (stop at 9 missed)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mf-card p-4 sm:p-5 space-y-2">
+        <h3 class="font-display text-base font-bold" style="color:var(--mf-ink)">Key 65/20 Interview Rules to Verify Before Test Day</h3>
+        <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1.5 leading-relaxed" style="color:var(--mf-muted)">
+          <li><strong style="color:var(--mf-ink)">Filing date determines eligibility:</strong> You must meet both the 65-year age mark and the 20-year Green Card mark on the exact day USCIS receives your Form N-400 (check the "Resident Since" date on your Permanent Resident Card).</li>
+          <li><strong style="color:var(--mf-ink)">Qualified interpreter required:</strong> Bring an adult interpreter (18+) fluent in English and your native language, or confirm local USCIS field office rules for Form G-1256.</li>
+          <li><strong style="color:var(--mf-ink)">4 live officials appear in the 20* bank:</strong> Confirm the current President (Q#38*), Vice President (Q#39*), Speaker of the House (Q#30*), and your State Governor (Q#61*) 48 hours before your interview.</li>
+          <li><strong style="color:var(--mf-ink)">Need Spanish for a parent?</strong> Share our dedicated <a href="/es/65-20-mayores/" class="font-bold underline" style="color:var(--mf-accent)">Spanish 65/20 Senior Guide (/es/65-20-mayores/)</a> with Spanish voice read-aloud.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Complete Bilingual Table of All 20 Starred (*) Questions -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-3" style="border-color:var(--mf-border)">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+            Complete Official 2025/2026 M-1778 Senior Bank
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+            All {seniorQuestions.length} Starred (*) 65/20 Questions (English &amp; Español)
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold">
+            <span class="font-mono text-[10px] uppercase" style="color:var(--mf-muted)">State:</span>
+            <select
+              id="s6520-state"
+              name="senior_state"
+              class="cursor-pointer border bg-white px-2.5 py-1.5 text-xs font-semibold"
+              style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+            >
+              {US_STATES_OFFICIALS.map((st) => (
+                <option value={st.code} selected={st.code === 'CA'}>{st.code} — {st.name}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            id="s6520-print"
+            class="mf-btn-secondary px-3 py-1.5 text-xs font-bold cursor-pointer"
+          >
+            🖨 Print 20* Sheet
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3" id="s6520-list">
+        {seniorQuestions.map((q, i) => {
+          const enAns = getInitialDisplayAnswers(q, false);
+          const esAns = getInitialDisplayAnswers(q, true);
+          return (
+            <article
+              class="mf-card p-4 sm:p-5 space-y-3"
+              data-dynamic={q.dynamicField || ''}
+              data-qnum={q.number}
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2 py-0.5 text-white" style="background:var(--mf-ink);border-radius:4px">
+                    #{i + 1} · Official Q#{q.number}*
+                  </span>
+                  <span class="font-mono text-[10px] uppercase px-2 py-0.5 border" style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted);border-radius:4px">
+                    {q.category}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 no-print">
+                  <button
+                    type="button"
+                    data-speak-text={q.question}
+                    data-speak-lang="en-US"
+                    class="mf-btn-secondary px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+                  >
+                    🔊 EN
+                  </button>
+                  <button
+                    type="button"
+                    data-speak-text={q.questionEs}
+                    data-speak-lang="es-US"
+                    class="mf-btn-secondary px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+                  >
+                    🔊 ES
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- English Column -->
+                <div class="space-y-1.5">
+                  <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-muted)">English</div>
+                  <h3 class="font-display text-base sm:text-lg font-bold leading-snug" style="color:var(--mf-ink)">
+                    {q.question}
+                  </h3>
+                  <ul class="s6520-ans-en list-disc pl-5 text-xs sm:text-sm space-y-1 font-medium" style="color:var(--mf-ink)">
+                    {enAns.map((a) => <li>{a}</li>)}
+                  </ul>
+                </div>
+
+                <!-- Spanish Column -->
+                <div class="space-y-1.5 md:border-l md:pl-4" style="border-color:var(--mf-border)">
+                  <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-accent)">Español</div>
+                  <div class="font-display text-base sm:text-lg font-bold leading-snug" style="color:var(--mf-ink)">
+                    {q.questionEs}
+                  </div>
+                  <ul class="s6520-ans-es list-disc pl-5 text-xs sm:text-sm space-y-1 font-medium" style="color:var(--mf-muted)">
+                    {esAns.map((a) => <li>{a}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <div data-mf-track="pricing-slot">
+      <KitConversionCard variant="senior6520" sourceTag="senior_6520_page" />
+    </div>
+
+    <!-- 65/20 Senior FAQ -->
+    <section data-mf-track="faq" class="mf-card p-5 sm:p-6 space-y-4">
+      <div class="border-b pb-3 space-y-1" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Frequently Asked Questions · 65/20 Exemption
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          Common Questions About the 65/20 Senior Civics Test
+        </h2>
+      </div>
+      <div class="divide-y" style="border-color:var(--mf-border)">
+        {seniorFaqs.map((item, idx) => (
+          <details class="py-3.5 group" open={idx < 2}>
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm sm:text-base font-bold select-none" style="color:var(--mf-ink)">
+              <span>{item.q}</span>
+              <span class="font-mono text-xs shrink-0 transition group-open:rotate-45" style="color:var(--mf-accent)">+</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed pr-4" style="color:var(--mf-muted)">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <MicroFeedbackBar label="65/20 senior civics list" />
+  </div>
+
+  <script
+    type="application/json"
+    id="s6520-states-data"
+    set:html={JSON.stringify(US_STATES_OFFICIALS).replace(/</g, '\\u003c')}
+  />
+  <script is:inline>
+    (function () {
+      var statesEl = document.getElementById('s6520-states-data');
+      var sel = document.getElementById('s6520-state');
+      var printBtn = document.getElementById('s6520-print');
+      var states = [];
+      try { states = JSON.parse((statesEl && statesEl.textContent) || '[]'); } catch (e) {}
+      var byCode = {};
+      states.forEach(function (s) { byCode[s.code] = s; });
+
+      function updateStateRows(code) {
+        var st = byCode[code] || byCode.CA;
+        if (!st) return;
+        document.querySelectorAll('#s6520-list article[data-dynamic]').forEach(function (art) {
+          var df = art.getAttribute('data-dynamic');
+          if (!df) return;
+          var enUl = art.querySelector('.s6520-ans-en');
+          var esUl = art.querySelector('.s6520-ans-es');
+          var enList = null;
+          var esList = null;
+          if (df === 'us_senators') {
+            enList = st.isState && st.senators.length ? st.senators.map(function (n) { return n + ' (' + st.name + ')'; }) : ['District of Columbia has no U.S. senators.'];
+            esList = st.isState && st.senators.length ? st.senators.map(function (n) { return n + ' (' + (st.esName || st.name) + ')'; }) : ['Washington D. C. no tiene senadores federales.'];
+          } else if (df === 'governor') {
+            enList = st.isState ? [st.governor + ' (' + st.name + ')'] : ['District of Columbia does not have a governor.'];
+            esList = st.isState ? [st.governor + ' (' + (st.esName || st.name) + ')'] : ['Washington D. C. no tiene gobernador.'];
+          } else if (df === 'state_capital') {
+            enList = st.isState && st.capital ? [st.capital + ' (' + st.name + ')'] : ['District of Columbia is not a state and does not have a capital.'];
+            esList = st.isState && st.capital ? [st.capital + ' (' + (st.esName || st.name) + ')'] : ['Washington D. C. no es un estado y no tiene capital.'];
+          }
+          if (enList && enUl) {
+            enUl.innerHTML = '';
+            enList.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; enUl.appendChild(li); });
+          }
+          if (esList && esUl) {
+            esUl.innerHTML = '';
+            esList.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; esUl.appendChild(li); });
+          }
+        });
+      }
+
+      if (sel) {
+        try {
+          var urlSt = (new URLSearchParams(window.location.search).get('state') || '').toUpperCase().trim();
+          var savedSt = (localStorage.getItem('cd_state') || '').toUpperCase().trim();
+          var pick = (urlSt && byCode[urlSt]) ? urlSt : (savedSt && byCode[savedSt] ? savedSt : (sel.value || 'CA'));
+          sel.value = pick;
+        } catch (e) {}
+        sel.addEventListener('change', function () {
+          try { localStorage.setItem('cd_state', sel.value); } catch (e) {}
+          updateStateRows(sel.value);
+        });
+        updateStateRows(sel.value || 'CA');
+      }
+
+      if (printBtn) {
+        printBtn.addEventListener('click', function () { window.print(); });
+      }
+
+      document.querySelectorAll('#s6520-list [data-speak-text]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(btn.getAttribute('data-speak-text') || '');
+          u.lang = btn.getAttribute('data-speak-lang') || 'en-US';
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

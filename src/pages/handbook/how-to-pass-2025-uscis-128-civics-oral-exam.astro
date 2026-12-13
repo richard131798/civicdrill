@@ -1,0 +1,277 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { CIVICS_META } from '../../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026 } from '../../data/officials-2026';
+
+const canonical = `${SITE.url}/handbook/how-to-pass-2025-uscis-128-civics-oral-exam/`;
+const title = 'How to Pass the 2025/2026 USCIS 128-Question Oral Civics Exam';
+const description =
+  'Step-by-step study guide for the 2025/2026 USCIS 128-question oral citizenship test: 14-day & 30-day schedules, 12-right / 9-wrong stopping rule, and commonly confused pairs.';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Handbook', item: `${SITE.url}/handbook/` },
+    { '@type': 'ListItem', position: 3, name: 'How to Pass the 128-Question Oral Exam', item: canonical },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: '2025-11-01',
+  dateModified: FEDERAL_OFFICIALS_2026.asOfDate,
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/og-cover.png` },
+  },
+  mainEntityOfPage: canonical,
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Do I have to memorize every single listed answer for a USCIS civics question?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. Unless a prompt explicitly asks for "two" or "three" items, you only need to speak one officially accepted answer clearly. Picking the shortest accurate answer for each question reduces interview hesitation.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What happens if I miss a question or ask the officer to repeat it?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Asking the officer to repeat or speak more slowly is completely allowed and does not count as an error. On the 2025/2026 test, you can miss up to 8 questions and still pass as long as you reach 12 correct answers within 20 prompts.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Why do applicants who pass multiple-choice apps still struggle at the USCIS interview?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Multiple-choice apps test passive recognition—your eyes see the right answer among 4 choices. The real USCIS interview is 100% spoken active recall: you hear a prompt and must produce the answer aloud without visual hints.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={[breadcrumbLd, articleLd, faqLd]}
+>
+  <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 space-y-10">
+    <nav aria-label="Breadcrumb" class="text-xs font-medium" style="color:var(--mf-muted,#444444)">
+      <ol class="flex flex-wrap items-center gap-1.5">
+        <li><a href="/" class="hover:underline">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/handbook/" class="hover:underline">Handbook</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="font-semibold" style="color:#14213D">128-Question Oral Exam Guide</li>
+      </ol>
+    </nav>
+
+    <header class="border-b pb-6 space-y-3" style="border-color:rgba(34,34,34,0.22)">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
+        <span class="px-2 py-0.5 font-bold text-white" style="background:#9B1C1C">Standard 128-Q Track</span>
+        <span class="px-2 py-0.5 border" style="border-color:#14213D;color:#14213D">Form {CIVICS_META.formNumber}</span>
+        <span style="color:var(--mf-muted,#444444)">Updated {FEDERAL_OFFICIALS_2026.asOfDate} · 7 min read</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color:#14213D">
+        How to Pass the 2025/2026 USCIS 128-Question Oral Civics Exam
+      </h1>
+      <p class="text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Since <strong>October 20, 2025</strong>, new Form N-400 applicants face a larger 128-question civics bank and a longer
+        oral exam: up to <strong>20 spoken questions</strong>, with <strong>12 correct answers (60%)</strong> required to pass and an
+        automatic early stop at <strong>9 incorrect answers</strong>. Here is the exact spoken-recall method to pass on your first try.
+      </p>
+    </header>
+
+    <!-- Section 1 -->
+    <section class="space-y-3">
+      <h2 class="text-2xl font-bold" style="color:#14213D">1. Why Oral Recall Beats Multiple-Choice Practice</h2>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        The single biggest mistake citizenship applicants make in 2026 is drilling exclusively with 4-option multiple-choice apps.
+        During your actual naturalization appointment, the USCIS officer sits across the desk, reads a question aloud, and waits
+        for your spoken answer. Nothing is written in front of you.
+      </p>
+      <ul class="list-disc pl-5 space-y-2 text-sm sm:text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        <li><strong>Lock in 1 crisp answer per question:</strong> Many prompts accept 4 to 8 variations. Choose the shortest accurate phrase (for example, "U.S. Constitution" for Q#2 or "Freedom of speech" for Q#65) and repeat that exact phrase every time.</li>
+        <li><strong>Watch multi-item wording:</strong> When an officer says "Name <em>two</em>" or "Name <em>three</em>," stopping after one item does not earn credit. Always count on your fingers as you speak.</li>
+        <li><strong>Use polite clarification when needed:</strong> Saying "Could you please repeat the question?" or "Could you speak a bit more slowly?" is standard practice and never penalized.</li>
+      </ul>
+    </section>
+
+    <!-- Section 2: 14-Day vs 30-Day Schedule Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">2. Concrete 14-Day Sprint vs. 30-Day Steady Schedule</h2>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Plan <strong>20 minutes per day</strong> with audio read-aloud turned on. Never cram all 128 questions in a single weekend—spaced
+        repetition over 2 to 4 weeks produces much stronger recall under interview nerves.
+      </p>
+
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:#14213D;color:#FAF8F4;border-color:#14213D">
+              <th class="px-4 py-3">Study Phase</th>
+              <th class="px-4 py-3">14-Day Sprint (25–30 min/day)</th>
+              <th class="px-4 py-3">30-Day Steady Plan (15 min/day)</th>
+              <th class="px-4 py-3">Target Question Block</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Block 1: Principles &amp; Government</td>
+              <td class="px-4 py-3">Days 1–5 (~15 Qs/day)</td>
+              <td class="px-4 py-3">Days 1–12 (~6 Qs/day)</td>
+              <td class="px-4 py-3 font-mono">Q#1 – Q#72 (72 items)</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Block 2: U.S. History</td>
+              <td class="px-4 py-3">Days 6–9 (~12 Qs/day)</td>
+              <td class="px-4 py-3">Days 13–21 (~5 Qs/day)</td>
+              <td class="px-4 py-3 font-mono">Q#73 – Q#118 (46 items)</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Block 3: Symbols, Holidays &amp; State</td>
+              <td class="px-4 py-3">Day 10 (10 fixed + 8 dynamic)</td>
+              <td class="px-4 py-3">Days 22–24</td>
+              <td class="px-4 py-3 font-mono">Q#119 – Q#128 + State Officials</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Block 4: Timed Voice Mock Exams</td>
+              <td class="px-4 py-3">Days 11–14 (2 mocks/day)</td>
+              <td class="px-4 py-3">Days 25–30 (1–2 mocks/day)</td>
+              <td class="px-4 py-3">Score ≥16/20 on 5 consecutive mocks</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: High-Miss Confused Pairs Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">3. High-Miss Question Pairs Applicants Confuse Most</h2>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Officers frequently ask two numbers or dates back-to-back. Drill these high-confusion pairs side by side until you never swap them:
+      </p>
+
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#14213D">
+              <th class="px-4 py-3">Common Mix-Up</th>
+              <th class="px-4 py-3">Prompt A → Exact Fact</th>
+              <th class="px-4 py-3">Prompt B → Exact Fact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#9B1C1C">Congress Seats</td>
+              <td class="px-4 py-3">U.S. Senators: <strong>100</strong> (2 per state, <strong>6-year</strong> term)</td>
+              <td class="px-4 py-3">U.S. Representatives: <strong>435</strong> voting members (<strong>2-year</strong> term)</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#9B1C1C">Founding Dates</td>
+              <td class="px-4 py-3">Declaration of Independence: <strong>July 4, 1776</strong></td>
+              <td class="px-4 py-3">U.S. Constitution written: <strong>1787</strong></td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#9B1C1C">Amendments</td>
+              <td class="px-4 py-3">Bill of Rights: First <strong>10</strong> amendments</td>
+              <td class="px-4 py-3">Total Constitutional amendments: <strong>27</strong></td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#9B1C1C">Federalist Papers vs. Declaration</td>
+              <td class="px-4 py-3">Declaration author: <strong>Thomas Jefferson</strong></td>
+              <td class="px-4 py-3">Federalist Papers authors: <strong>Madison, Hamilton, Jay</strong> (Publius)</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold" style="color:#9B1C1C">State vs. National Capital</td>
+              <td class="px-4 py-3">Q#62 Your State Capital: varies by state (e.g., Albany, Austin, Sacramento)</td>
+              <td class="px-4 py-3">Q#119 U.S. Capital: <strong>Washington, D.C.</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Interactive Readiness Self-Check -->
+    <section
+      data-mf-track="tool-workbench"
+      class="border p-6 space-y-4"
+      style="background:var(--mf-surface-alt,#F2EFE9);border-color:#14213D"
+    >
+      <h2 class="text-xl font-bold" style="color:#14213D">
+        4. Pre-Interview Oral Readiness Checklist
+      </h2>
+      <p class="text-sm" style="color:var(--mf-muted,#444444)">
+        Check off each milestone as you complete it (saved locally in your browser):
+      </p>
+      <div class="space-y-2.5 text-sm">
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="prep_chk_1" class="mt-1 h-4 w-4 accent-red-800" />
+          <span>I verified my N-400 receipt date against the October 20, 2025 cutoff (<a href="/2026-uscis-128-civics-test-changes/" class="underline font-semibold" style="color:#9B1C1C">check here</a>).</span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="prep_chk_2" class="mt-1 h-4 w-4 accent-red-800" />
+          <span>I looked up my 2026 Governor (Q#61★), U.S. Senators (Q#23), State Capital (Q#62), and House Representative (Q#29) on our <a href="/states/" class="underline font-semibold" style="color:#9B1C1C">50-State Directory</a>.</span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="prep_chk_3" class="mt-1 h-4 w-4 accent-red-800" />
+          <span>I completed at least 5 full 20-question voice-mode mock exams scoring 16/20 or higher without looking at hints.</span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="prep_chk_4" class="mt-1 h-4 w-4 accent-red-800" />
+          <span>I practiced reading 10+ sentences aloud and typing 10+ dictated sentences in the <a href="/reading-writing/" class="underline font-semibold" style="color:#9B1C1C">Reading &amp; Writing Drill</a>.</span>
+        </label>
+      </div>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href="/practice/" class="mf-btn-primary px-5 py-2.5 text-sm font-bold">
+          Start 20-Question Voice Mock Exam →
+        </a>
+        <a
+          href="/questions/"
+          class="border px-4 py-2.5 text-sm font-semibold"
+          style="border-color:#14213D;color:#14213D;background:#FFFFFF"
+        >
+          Review Full 128 Question Bank
+        </a>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section data-mf-track="faq" class="space-y-3">
+      <h2 class="text-2xl font-bold" style="color:#14213D">Frequently Asked Questions</h2>
+      {faqLd.mainEntity.map((item) => (
+        <details class="border p-4" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+          <summary class="font-bold text-sm sm:text-base cursor-pointer" style="color:#14213D">{item.name}</summary>
+          <p class="mt-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">{item.acceptedAnswer.text}</p>
+        </details>
+      ))}
+    </section>
+
+    <!-- Related Guides -->
+    <footer class="border-t pt-6 flex flex-wrap gap-4 text-sm font-semibold" style="border-color:rgba(34,34,34,0.2)">
+      <a href="/handbook/uscis-65-20-exemption-20-starred-questions-guide/" class="underline" style="color:#9B1C1C">65/20 Senior 20★ Guide →</a>
+      <a href="/handbook/n400-naturalization-interview-reading-writing-checklist/" class="underline" style="color:#14213D">N-400 Reading &amp; Writing Checklist</a>
+      <a href="/65-20-senior/" class="underline" style="color:#14213D">65/20 Interactive Trainer</a>
+      <a href="/handbook/" class="underline" style="color:#14213D">All Handbook Guides</a>
+    </footer>
+  </article>
+</BaseLayout>

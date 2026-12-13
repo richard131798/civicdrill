@@ -1,0 +1,230 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { CIVICS_META } from '../../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026 } from '../../data/officials-2026';
+
+const canonical = `${SITE.url}/handbook/`;
+const title = '2026 USCIS Citizenship Study Handbook — Guides, Schedules & Checklists';
+const description =
+  'Practical study handbooks for the 2025/2026 USCIS 128-question oral civics test, 65/20 senior 20-starred-question exemption, and N-400 English reading and writing exam.';
+
+const guides = [
+  {
+    href: '/handbook/how-to-pass-2025-uscis-128-civics-oral-exam/',
+    tag: 'Standard 128-Q Track',
+    readTime: '7 min read',
+    title: 'How to Pass the 2025/2026 USCIS 128-Question Oral Civics Exam',
+    summary:
+      'A 14-day and 30-day spoken-recall schedule, the 12-right / 9-wrong stopping rule, and the 12 tricky question pairs applicants confuse most during live interviews.',
+  },
+  {
+    href: '/handbook/uscis-65-20-exemption-20-starred-questions-guide/',
+    tag: 'Senior 65/20★ Exemption',
+    readTime: '8 min read',
+    title: 'USCIS 65/20 Exemption Guide & All 20 Starred Questions (EN & ES)',
+    summary:
+      'Eligibility comparison across 50/20, 55/15, and 65/20 rules, interpreter requirements (Form G-1256), and the complete bilingual table of all 20 starred Form M-1778 questions.',
+  },
+  {
+    href: '/handbook/n400-naturalization-interview-reading-writing-checklist/',
+    tag: 'Interview Day & English',
+    readTime: '7 min read',
+    title: 'N-400 Naturalization Interview: Reading, Writing & Document Checklist',
+    summary:
+      'Exact USCIS vocabulary categories, realistic 1-of-3 reading and tablet-writing practice sentences, grading tolerances, and a printable interview-day binder checklist.',
+  },
+  {
+    href: '/2026-uscis-128-civics-test-changes/',
+    tag: 'Official Benchmark',
+    readTime: '6 min read',
+    title: '2008 vs. 2025/2026 USCIS Civics Test Changes & Category Breakdown',
+    summary:
+      'Side-by-side rules table, interactive N-400 receipt-date eligibility checker, and exact question counts across all 3 categories and 8 subcategories.',
+  },
+];
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Handbook', item: canonical },
+  ],
+};
+
+const itemListLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'CivicDrill 2026 USCIS Citizenship Study Handbook',
+  numberOfItems: guides.length,
+  itemListElement: guides.map((g, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: g.title,
+    url: `${SITE.url}${g.href}`,
+  })),
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How many weeks should I study for the 2025/2026 128-question USCIS civics test?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Most working adults reach 90%+ oral accuracy in 14 to 30 days by drilling 15 to 20 minutes per day out loud. Reviewing 10 to 15 questions daily with spoken recall beats reading all 128 items silently in one sitting.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Which study track fits me if I am over 65 and have had my Green Card for 20 years?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'If you are at least 65 years old and have been a lawful permanent resident for 20+ years when you file Form N-400, you qualify for the 65/20 exemption: you may take the civics test in your native language with an interpreter and study only the 20 starred (*) questions (10 asked, 6 correct to pass).',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={[breadcrumbLd, itemListLd, faqLd]}
+>
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <nav aria-label="Breadcrumb" class="text-xs font-medium" style="color:var(--mf-muted,#444444)">
+      <ol class="flex items-center gap-1.5">
+        <li><a href="/" class="hover:underline">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="font-semibold" style="color:#14213D">Handbook</li>
+      </ol>
+    </nav>
+
+    <section
+      data-mf-track="hero"
+      class="border-2 p-6 sm:p-8 space-y-4"
+      style="background:var(--mf-surface,#FFFFFF);border-color:#14213D;border-radius:var(--mf-radius,4px)"
+    >
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
+        <span class="px-2.5 py-0.5 font-bold text-white" style="background:#14213D">
+          USCIS Form {CIVICS_META.formNumber}
+        </span>
+        <span class="px-2.5 py-0.5 border font-semibold" style="border-color:var(--mf-border,#222222);color:#9B1C1C">
+          Updated {FEDERAL_OFFICIALS_2026.asOfDate}
+        </span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color:#14213D">
+        2026 U.S. Citizenship Study Handbook
+      </h1>
+      <p class="max-w-3xl text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Straightforward, fact-checked prep manuals written for naturalization applicants preparing for the 2025/2026
+        128-question oral civics test, the 65/20 senior exemption, and the English reading and writing exam. Pair every guide
+        with live voice practice in our free browser trainers.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="/practice/" class="mf-btn-primary px-5 py-2.5 text-sm font-bold">
+          Launch 128-Q Oral Trainer →
+        </a>
+        <a
+          href="/states/"
+          class="border px-4 py-2.5 text-sm font-semibold hover:opacity-80"
+          style="border-color:#14213D;color:#14213D;background:var(--mf-surface-alt,#F2EFE9)"
+        >
+          Look Up Your State Officials
+        </a>
+      </div>
+    </section>
+
+    <!-- Guide Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {guides.map((g) => (
+        <a
+          href={g.href}
+          class="mf-card block p-6 space-y-3 transition-colors"
+        >
+          <div class="flex items-center justify-between gap-2 text-xs font-mono">
+            <span class="px-2 py-0.5 font-bold text-white" style="background:#9B1C1C">{g.tag}</span>
+            <span style="color:var(--mf-muted,#444444)">{g.readTime}</span>
+          </div>
+          <h2 class="text-xl font-bold leading-snug" style="color:#14213D">
+            {g.title}
+          </h2>
+          <p class="text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+            {g.summary}
+          </p>
+          <div class="text-xs font-bold uppercase tracking-wider pt-1" style="color:#9B1C1C">
+            Read Full Guide →
+          </div>
+        </a>
+      ))}
+    </section>
+
+    <!-- Quick Study Track Matrix Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        Choose Your Naturalization Study Track (2026)
+      </h2>
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#14213D">
+              <th class="px-4 py-3">Applicant Profile</th>
+              <th class="px-4 py-3">Civics Bank</th>
+              <th class="px-4 py-3">Pass Rule</th>
+              <th class="px-4 py-3">English Test</th>
+              <th class="px-4 py-3">Recommended Tool</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Standard N-400 (Filed ≥ Oct 20, 2025)</td>
+              <td class="px-4 py-3 font-mono">128 questions</td>
+              <td class="px-4 py-3">12 of 20 (stop at 9 wrong)</td>
+              <td class="px-4 py-3">Required (Read 1/3, Write 1/3)</td>
+              <td class="px-4 py-3"><a href="/practice/" class="underline font-semibold" style="color:#9B1C1C">Oral 128-Q Drill</a></td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Age 50+ &amp; 20 yrs LPR (50/20)</td>
+              <td class="px-4 py-3 font-mono">128 questions</td>
+              <td class="px-4 py-3">12 of 20 (native language)</td>
+              <td class="px-4 py-3">Exempt (bring interpreter)</td>
+              <td class="px-4 py-3"><a href="/es/" class="underline font-semibold" style="color:#9B1C1C">Bilingual EN/ES Hub</a></td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Age 55+ &amp; 15 yrs LPR (55/15)</td>
+              <td class="px-4 py-3 font-mono">128 questions</td>
+              <td class="px-4 py-3">12 of 20 (native language)</td>
+              <td class="px-4 py-3">Exempt (bring interpreter)</td>
+              <td class="px-4 py-3"><a href="/es/" class="underline font-semibold" style="color:#9B1C1C">Bilingual EN/ES Hub</a></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Age 65+ &amp; 20 yrs LPR (65/20★)</td>
+              <td class="px-4 py-3 font-mono">20★ questions</td>
+              <td class="px-4 py-3">6 of 10 (native language)</td>
+              <td class="px-4 py-3">Exempt (bring interpreter)</td>
+              <td class="px-4 py-3"><a href="/65-20-senior/" class="underline font-semibold" style="color:#9B1C1C">65/20 Senior Mode</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Core Practice Links -->
+    <section class="border p-6 space-y-3" style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222)">
+      <h2 class="text-lg font-bold" style="color:#14213D">Interactive Study Tools on CivicDrill</h2>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+        <li><a href="/practice/" class="underline font-semibold" style="color:#9B1C1C">Oral 128-Question Mock Exam</a> — voice read-aloud &amp; 12/20 scoring.</li>
+        <li><a href="/65-20-senior/" class="underline font-semibold" style="color:#9B1C1C">65/20 Senior 20★ Trainer</a> — 10-question senior simulation.</li>
+        <li><a href="/reading-writing/" class="underline font-semibold" style="color:#9B1C1C">English Reading &amp; Writing Drill</a> — audio dictation + spelling check.</li>
+        <li><a href="/questions/" class="underline font-semibold" style="color:#9B1C1C">Full 128-Question Reference Bank</a> — filterable by category &amp; 65/20★.</li>
+        <li><a href="/states/" class="underline font-semibold" style="color:#9B1C1C">50 States &amp; D.C. 2026 Directory</a> — Q#23, Q#61, Q#62 by state.</li>
+        <li><a href="/es/" class="underline font-semibold" style="color:#9B1C1C">Guía Bilingüe en Español</a> — 20 estados con traducciones naturales.</li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

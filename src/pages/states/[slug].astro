@@ -1,0 +1,869 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import KitConversionCard from '../../components/KitConversionCard.astro';
+import { SITE } from '../../config/site';
+import {
+  FEDERAL_OFFICIALS_2026,
+  US_STATES_OFFICIALS,
+  TOP_BILINGUAL_STATES,
+  type StateOfficials,
+} from '../../data/officials-2026';
+import { CIVICS_META, CIVICS_QUESTIONS } from '../../data/civics-2025';
+import { USCIS_FIELD_OFFICES, USCIS_FIELD_OFFICES_LOCATOR_URL } from '../../data/uscis-field-offices';
+
+export function getStaticPaths() {
+  return US_STATES_OFFICIALS.map((state) => ({
+    params: { slug: state.slug },
+    props: { state },
+  }));
+}
+
+interface Props {
+  state: StateOfficials;
+}
+
+const { state } = Astro.props;
+const isBilingual = TOP_BILINGUAL_STATES.includes(state.code);
+const canonical = `${SITE.url}/states/${state.slug}/`;
+const hreflangs = isBilingual
+  ? [
+      { lang: 'en', href: `${SITE.url}/states/${state.slug}/` },
+      { lang: 'es', href: `${SITE.url}/es/states/${state.slug}/` },
+      { lang: 'x-default', href: `${SITE.url}/states/${state.slug}/` },
+    ]
+  : [];
+const fieldOfficeInfo = USCIS_FIELD_OFFICES[state.code] || {
+  offices: ['Assigned by residential ZIP code'],
+  noteEn: 'Verify your exact USCIS Field Office assignment on your Form I-797C appointment notice.',
+  noteEs: 'Verifique su oficina local asignada de USCIS en su aviso Formulario I-797C.',
+};
+
+// Region + capital-trap context so every jurisdiction carries genuinely unique, useful local details
+const REGION_MAP: Record<string, string> = {
+  CT: 'New England', ME: 'New England', MA: 'New England', NH: 'New England', RI: 'New England', VT: 'New England',
+  NJ: 'Mid-Atlantic', NY: 'Mid-Atlantic', PA: 'Mid-Atlantic', DE: 'Mid-Atlantic', MD: 'Mid-Atlantic', DC: 'National Capital Region',
+  IL: 'Midwest', IN: 'Midwest', MI: 'Midwest', OH: 'Midwest', WI: 'Midwest', IA: 'Midwest', KS: 'Midwest', MN: 'Midwest', MO: 'Midwest', NE: 'Midwest', ND: 'Midwest', SD: 'Midwest',
+  AL: 'Southeast', AR: 'Southeast', FL: 'Southeast', GA: 'Southeast', KY: 'Southeast', LA: 'Southeast', MS: 'Southeast', NC: 'Southeast', SC: 'Southeast', TN: 'Southeast', VA: 'Southeast', WV: 'Southeast',
+  AZ: 'Southwest', NM: 'Southwest', OK: 'Southwest', TX: 'Southwest',
+  AK: 'Pacific West', CA: 'Pacific West', HI: 'Pacific West', OR: 'Pacific West', WA: 'Pacific West',
+  CO: 'Mountain West', ID: 'Mountain West', MT: 'Mountain West', NV: 'Mountain West', UT: 'Mountain West', WY: 'Mountain West',
+};
+
+const LARGEST_CITY_TRAP: Record<string, string> = {
+  AL: 'Huntsville and Birmingham are larger metros, yet Montgomery is the official state capital.',
+  AK: 'Anchorage holds the largest population, yet Juneau is Alaska’s capital.',
+  CA: 'Los Angeles, San Diego, and San Jose are larger cities, yet Sacramento is the capital of California.',
+  CT: 'Bridgeport and Stamford are larger by population, yet Hartford is Connecticut’s capital.',
+  DE: 'Wilmington is Delaware’s largest city, yet Dover is the capital.',
+  FL: 'Miami, Orlando, Tampa, and Jacksonville are larger metros, yet Tallahassee is Florida’s capital.',
+  IL: 'Chicago is far larger, yet Springfield is the official capital of Illinois.',
+  KY: 'Louisville and Lexington are larger cities, yet Frankfort is Kentucky’s capital.',
+  LA: 'New Orleans is more populous, yet Baton Rouge is Louisiana’s capital.',
+  ME: 'Portland is Maine’s largest city, yet Augusta is the capital.',
+  MD: 'Baltimore is Maryland’s largest city, yet Annapolis is the capital.',
+  MI: 'Detroit and Grand Rapids are larger cities, yet Lansing is Michigan’s capital.',
+  MN: 'Minneapolis is slightly larger across the river, yet Saint Paul is Minnesota’s capital.',
+  MO: 'Kansas City and St. Louis are much larger, yet Jefferson City is Missouri’s capital.',
+  MT: 'Billings is Montana’s largest city, yet Helena is the capital.',
+  NE: 'Omaha is Nebraska’s largest city, yet Lincoln is the capital.',
+  NV: 'Las Vegas and Reno are larger metros, yet Carson City is Nevada’s capital.',
+  NH: 'Manchester is New Hampshire’s largest city, yet Concord is the capital.',
+  NJ: 'Newark and Jersey City are larger, yet Trenton is New Jersey’s capital.',
+  NM: 'Albuquerque is New Mexico’s largest city, yet Santa Fe is the capital.',
+  NY: 'New York City is the largest U.S. city, yet Albany is the capital of New York State.',
+  NC: 'Charlotte is North Carolina’s largest city, yet Raleigh is the capital.',
+  ND: 'Fargo is North Dakota’s largest city, yet Bismarck is the capital.',
+  OR: 'Portland is Oregon’s largest city, yet Salem is the capital.',
+  PA: 'Philadelphia and Pittsburgh are larger metros, yet Harrisburg is Pennsylvania’s capital.',
+  SD: 'Sioux Falls is South Dakota’s largest city, yet Pierre (pronounced "Peer") is the capital.',
+  TX: 'Houston, Dallas, and San Antonio have larger populations, yet Austin is the capital of Texas.',
+  VT: 'Burlington is Vermont’s largest city, yet Montpelier is the capital.',
+  VA: 'Virginia Beach and Northern Virginia metros are larger, yet Richmond is Virginia’s capital.',
+  WA: 'Seattle and Spokane are larger cities, yet Olympia is Washington’s capital.',
+  WI: 'Milwaukee is Wisconsin’s largest city, yet Madison is the capital.',
+};
+
+const region = REGION_MAP[state.code] || 'United States';
+const idx = US_STATES_OFFICIALS.findIndex((s) => s.code === state.code);
+const senatorA = state.senators[0] || '';
+const senatorB = state.senators[1] || '';
+const partyLabel = state.governorParty || 'Current';
+const capitalNote = LARGEST_CITY_TRAP[state.code] || (state.isState
+  ? `${state.capital} is both the seat of state government and a major civic center for ${state.name}.`
+  : 'Washington, D.C. is a federal district rather than one of the 50 U.S. states.');
+
+// Construct genuinely distinct opening paragraph per jurisdiction (never identical template strings across states)
+function buildUniqueIntro(s: StateOfficials, position: number): string {
+  if (!s.isState) {
+    return `Naturalization applicants residing in the ${s.name} face four special exceptions on the 2025/2026 USCIS 128-question civics exam (Form ${CIVICS_META.formNumber}). Because Washington, D.C. is a federal district and not one of the 50 states, residents tell the USCIS officer that D.C. has no U.S. senators (Q#23), no state governor (Q#61), and no state capital (Q#62), while verifying their non-voting House Delegate for Q#29.`;
+  }
+  const senPair = `${s.senators[0]} and ${s.senators[1]}`;
+  const mod = position % 6;
+  if (mod === 0) {
+    return `Preparing for your N-400 naturalization interview in ${s.name}? As of ${FEDERAL_OFFICIALS_2026.asOfDate}, ${s.name} applicants taking the 2025/2026 USCIS 128-question oral exam must know Governor ${s.governor} (${partyLabel}) for Q#61, capital city ${s.capital} for Q#62, and either U.S. Senator ${s.senators[0]} or ${s.senators[1]} for Q#23.`;
+  }
+  if (mod === 1) {
+    return `For ${region} residents filing Form N-400 in ${s.name}, four of the 128 official USCIS Form ${CIVICS_META.formNumber} questions draw directly from state leadership. Right now, ${s.capital} is the required capital answer (Q#62), ${s.governor} serves as ${partyLabel} governor (Q#61), and ${senPair} represent ${s.name} in the ${FEDERAL_OFFICIALS_2026.congressNumber}th U.S. Senate (Q#23).`;
+  }
+  if (mod === 2) {
+    return `In ${s.name}, your USCIS interviewing officer expects up-to-date state officials on the exact day of your citizenship appointment. Verified as of ${FEDERAL_OFFICIALS_2026.asOfDate}: ${s.governor} leads the state as ${partyLabel} governor (Q#61★), ${s.capital} is the state capital (Q#62), and ${s.name}’s two Senate seats are held by ${senPair} (Q#23).`;
+  }
+  if (mod === 3) {
+    return `Applicants scheduled at a USCIS field office serving ${s.name} (${region}) only need to name one of the state’s two U.S. senators—${s.senators[0]} or ${s.senators[1]}—to earn credit on Q#23. Pair that with Governor ${s.governor} (${partyLabel}, Q#61) and capital ${s.capital} (Q#62) to lock in every state-specific question on the 2026 exam.`;
+  }
+  if (mod === 4) {
+    return `Under the October 20, 2025 USCIS civics test format (20 oral questions asked, 12 correct to pass), ${s.name} residents encounter localized prompts tied to ${s.capital} and the state’s congressional delegation. Memorize ${s.governor} (${partyLabel} governor, Q#61), ${s.capital} (state capital, Q#62), and U.S. Senators ${senPair} (Q#23) before test day.`;
+  }
+  return `Every ${s.name} naturalization candidate—including 65/20 senior exemption applicants who must answer Q#61—needs current ${s.name} answers for 2026. ${s.name}’s governor is ${s.governor} (${partyLabel}), its capital is ${s.capital}, and its U.S. Senators in the ${FEDERAL_OFFICIALS_2026.congressNumber}th Congress are ${senPair}.`;
+}
+
+const uniqueIntro = buildUniqueIntro(state, idx);
+
+const title = state.isState
+  ? `${state.name} USCIS Civics Answers (2026): Governor & Senators`
+  : `Washington, D.C. USCIS Civics Answers (2026): District Rules`;
+
+const description = state.isState
+  ? `Verified 2026 ${state.name} citizenship test answers: Governor ${state.governor}, Capital ${state.capital}, and U.S. Senators ${senatorA} & ${senatorB}. Practice 128 oral questions.`
+  : `Official 2026 Washington, D.C. USCIS 128-question civics answers: special D.C. rules for Q#23 Senators, Q#61 Governor, Q#62 Capital, plus federal leaders.`;
+
+// Build 8 dynamic official rows from CIVICS_QUESTIONS so question wording stays 100% faithful to M-1778
+const dynamicQuestions = CIVICS_QUESTIONS.filter((q) => q.dynamicField !== null);
+
+function resolveDynamicAnswer(field: string | null): { answer: string; tip: string } {
+  switch (field) {
+    case 'us_senators':
+      return state.isState
+        ? {
+            answer: `${senatorA} OR ${senatorB}`,
+            tip: 'Name either one current senator (you do not need both).',
+          }
+        : {
+            answer: 'D.C. has no U.S. senators',
+            tip: 'Official USCIS exception for District of Columbia residents.',
+          };
+    case 'us_representative':
+      return state.isState
+        ? {
+            answer: 'Depends on your ZIP code & district',
+            tip: 'Check House.gov using your 5-digit residential ZIP code.',
+          }
+        : {
+            answer: 'Name your non-voting Delegate (or state D.C. has no voting Representative)',
+            tip: 'Verify current Delegate on House.gov before your interview.',
+          };
+    case 'speaker_of_house':
+      return {
+        answer: FEDERAL_OFFICIALS_2026.speakerOfHouse,
+        tip: `Also accepted: ${FEDERAL_OFFICIALS_2026.speakerAnswers.slice(0, 2).join(', ')}.`,
+      };
+    case 'president':
+      return {
+        answer: FEDERAL_OFFICIALS_2026.president,
+        tip: `Also accepted: ${FEDERAL_OFFICIALS_2026.presidentAnswers.join(', ')}.`,
+      };
+    case 'vice_president':
+      return {
+        answer: FEDERAL_OFFICIALS_2026.vicePresident,
+        tip: `Also accepted: ${FEDERAL_OFFICIALS_2026.vicePresidentAnswers.join(', ')}.`,
+      };
+    case 'chief_justice':
+      return {
+        answer: FEDERAL_OFFICIALS_2026.chiefJustice,
+        tip: `Also accepted: ${FEDERAL_OFFICIALS_2026.chiefJusticeAnswers.join(', ')}.`,
+      };
+    case 'governor':
+      return state.isState
+        ? {
+            answer: `${state.governor} (${partyLabel})`,
+            tip: 'Starred 65/20★ question — tested on both standard and senior exams.',
+          }
+        : {
+            answer: 'D.C. does not have a governor',
+            tip: 'Starred 65/20★ question — D.C. has a Mayor, not a state governor.',
+          };
+    case 'state_capital':
+      return state.isState
+        ? {
+            answer: state.capital,
+            tip: capitalNote,
+          }
+        : {
+            answer: 'D.C. is not a state and does not have a capital',
+            tip: 'Note: Q#119 asks for the U.S. national capital (Washington, D.C.).',
+          };
+    default:
+      return { answer: 'Verify on uscis.gov', tip: '' };
+  }
+}
+
+// Related regional states for internal linking
+const regionalPeers = US_STATES_OFFICIALS.filter(
+  (s) => s.code !== state.code && REGION_MAP[s.code] === region
+).slice(0, 6);
+
+const cheatSheetText = state.isState
+  ? [
+      `${state.name} 2026 USCIS Civics Official Answers (as of ${FEDERAL_OFFICIALS_2026.asOfDate})`,
+      `Q#23 U.S. Senators (name 1): ${senatorA} / ${senatorB}`,
+      `Q#29 U.S. Representative: Look up by ZIP at house.gov`,
+      `Q#61 Governor (65/20*): ${state.governor} (${partyLabel})`,
+      `Q#62 State Capital: ${state.capital}`,
+      `Q#38 President (65/20*): ${FEDERAL_OFFICIALS_2026.president}`,
+      `Q#39 Vice President (65/20*): ${FEDERAL_OFFICIALS_2026.vicePresident}`,
+      `Q#30 Speaker of the House (65/20*): ${FEDERAL_OFFICIALS_2026.speakerOfHouse}`,
+      `Q#57 Chief Justice: ${FEDERAL_OFFICIALS_2026.chiefJustice}`,
+      `Practice online: ${SITE.url}/practice/?state=${state.code}`,
+    ].join('\n')
+  : [
+      `Washington, D.C. 2026 USCIS Civics Official Answers (as of ${FEDERAL_OFFICIALS_2026.asOfDate})`,
+      `Q#23 U.S. Senators: D.C. has no U.S. senators`,
+      `Q#29 U.S. Representative: Name non-voting Delegate (verify on house.gov) or state D.C. has no voting Representative`,
+      `Q#61 Governor (65/20*): D.C. does not have a governor`,
+      `Q#62 State Capital: D.C. is not a state and does not have a capital`,
+      `Q#38 President (65/20*): ${FEDERAL_OFFICIALS_2026.president}`,
+      `Q#39 Vice President (65/20*): ${FEDERAL_OFFICIALS_2026.vicePresident}`,
+      `Q#30 Speaker of the House (65/20*): ${FEDERAL_OFFICIALS_2026.speakerOfHouse}`,
+      `Q#57 Chief Justice: ${FEDERAL_OFFICIALS_2026.chiefJustice}`,
+      `Practice online: ${SITE.url}/practice/?state=DC`,
+    ].join('\n');
+
+const whatsappShareText = state.isState
+  ? `2026 ${state.name} USCIS Citizenship Test Answers (Form M-1778): Governor ${state.governor}, Capital ${state.capital}, Senators ${senatorA} / ${senatorB}. Full study sheet & voice drill: ${canonical}`
+  : `2026 Washington, D.C. USCIS Citizenship Test Answers (Form M-1778): Special D.C. rules for Senators, Governor & Capital + voice drill: ${canonical}`;
+const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(whatsappShareText)}`;
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'States', item: `${SITE.url}/states/` },
+    { '@type': 'ListItem', position: 3, name: state.name, item: canonical },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  dateModified: FEDERAL_OFFICIALS_2026.asOfDate,
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/og-cover.png` },
+  },
+  mainEntityOfPage: canonical,
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: state.isState
+    ? [
+        {
+          '@type': 'Question',
+          name: `Who is the governor of ${state.name} for the 2026 USCIS citizenship test (Q#61)?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `As of ${FEDERAL_OFFICIALS_2026.asOfDate}, the governor of ${state.name} is ${state.governor} (${partyLabel}). Question 61 is also one of the 20 starred questions for 65/20 senior applicants.`,
+          },
+        },
+        {
+          '@type': 'Question',
+          name: `Who are ${state.name}’s U.S. senators in 2026 for USCIS Question 23?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `As of ${FEDERAL_OFFICIALS_2026.asOfDate} (${FEDERAL_OFFICIALS_2026.congressNumber}th Congress), ${state.name}’s U.S. Senators are ${senatorA} and ${senatorB}. You only need to name one senator during the oral exam.`,
+          },
+        },
+        {
+          '@type': 'Question',
+          name: `What is the capital of ${state.name} for USCIS Question 62?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `The capital of ${state.name} is ${state.capital}. ${capitalNote}`,
+          },
+        },
+        {
+          '@type': 'Question',
+          name: `How many questions must ${state.name} applicants answer correctly on the 2025/2026 USCIS civics test?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `Applicants who filed Form N-400 on or after October 20, 2025 take the 128-question test: the officer asks up to 20 oral questions, and you pass as soon as you answer 12 correctly (60%). The test stops early if you miss 9 questions. Senior 65/20 applicants study 20 starred questions, are asked up to 10, and need 6 correct.`,
+          },
+        },
+      ]
+    : [
+        {
+          '@type': 'Question',
+          name: 'What do Washington, D.C. residents answer for USCIS Q#23 (U.S. Senators)?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Washington, D.C. residents should answer that D.C. has no U.S. senators because the District of Columbia is a federal district rather than a U.S. state.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'What do D.C. applicants say for Q#61 (Governor) and Q#62 (State Capital)?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'For Q#61, answer that D.C. does not have a governor. For Q#62, answer that D.C. is not a state and does not have a capital.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Who are the 2026 federal officials for Washington, D.C. citizenship applicants?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `As of ${FEDERAL_OFFICIALS_2026.asOfDate}, the President is ${FEDERAL_OFFICIALS_2026.president}, the Vice President is ${FEDERAL_OFFICIALS_2026.vicePresident}, the Speaker of the House is ${FEDERAL_OFFICIALS_2026.speakerOfHouse}, and the Chief Justice is ${FEDERAL_OFFICIALS_2026.chiefJustice}.`,
+          },
+        },
+      ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  hreflangs={hreflangs}
+  jsonLd={[breadcrumbLd, articleLd, faqLd]}
+>
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <!-- Breadcrumb + Language Switch -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <nav aria-label="Breadcrumb" style="color:var(--mf-muted,#444444)">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          <li><a href="/" class="hover:underline">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/states/" class="hover:underline">50 States &amp; D.C.</a></li>
+          <li aria-hidden="true">/</li>
+          <li class="font-semibold" style="color:var(--mf-ink,#14213D)">{state.name}</li>
+        </ol>
+      </nav>
+      {isBilingual && (
+        <a
+          href={`/es/states/${state.slug}/`}
+          class="inline-flex items-center gap-1.5 border px-3 py-1 font-semibold hover:opacity-85"
+          style="border-color:#9B1C1C;color:#9B1C1C;background:var(--mf-surface,#FFFFFF)"
+        >
+          Ver esta guía en Español ({state.esName}) →
+        </a>
+      )}
+    </div>
+
+    <!-- Hero + Immediate 2026 Official Answers Card -->
+    <section data-mf-track="hero" class="space-y-6">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
+          <span class="px-2.5 py-0.5 font-bold text-white" style="background:#14213D">
+            {state.code} · {region}
+          </span>
+          <span class="px-2.5 py-0.5 border font-semibold" style="border-color:var(--mf-border,#222222);color:#9B1C1C">
+            Verified {FEDERAL_OFFICIALS_2026.asOfDate}
+          </span>
+          <span class="px-2.5 py-0.5 border" style="border-color:var(--mf-border,#222222);color:var(--mf-muted,#444444)">
+            USCIS 128-Q Form {CIVICS_META.formNumber}
+          </span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color:var(--mf-ink,#14213D)">
+          {state.isState
+            ? `${state.name} USCIS Civics Test Answers (2026)`
+            : `Washington, D.C. USCIS Civics Test Answers (2026)`}
+        </h1>
+
+        <p class="text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+          {uniqueIntro}
+        </p>
+      </div>
+
+      <!-- 2026 Official Answers Card -->
+      <div
+        data-mf-track="tool-workbench"
+        class="border-2 p-5 sm:p-7 space-y-6 shadow-sm"
+        style="background:var(--mf-surface,#FFFFFF);border-color:#14213D;border-radius:var(--mf-radius,4px)"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4" style="border-color:rgba(20,33,61,0.18)">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              2026 Official Answers Card · {state.name}
+            </p>
+            <h2 class="text-xl sm:text-2xl font-bold" style="color:#14213D">
+              Local &amp; Federal Officials as of {FEDERAL_OFFICIALS_2026.asOfDate}
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="copy-state-sheet-btn"
+              type="button"
+              data-sheet={cheatSheetText}
+              class="border px-3.5 py-2 text-xs font-mono font-bold uppercase tracking-wider cursor-pointer hover:opacity-85"
+              style="background:var(--mf-surface-alt,#F2EFE9);border-color:#14213D;color:#14213D"
+            >
+              Copy {state.code} Cheat Sheet
+            </button>
+            <a
+              href={whatsappShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 border px-3.5 py-2 text-xs font-mono font-bold uppercase tracking-wider hover:opacity-85"
+              style="background:#14532D;border-color:#14532D;color:#FFFFFF"
+            >
+              Share {state.name} Sheet on WhatsApp ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Local 4 Questions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="border p-4 space-y-1.5" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.22)">
+            <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              Q#23 · U.S. Senators ({state.name})
+            </div>
+            {state.isState ? (
+              <>
+                <div class="text-lg font-bold" style="color:#14213D">
+                  {senatorA} <span class="font-normal text-sm" style="color:var(--mf-muted,#444444)">or</span> {senatorB}
+                </div>
+                <p class="text-xs" style="color:var(--mf-muted,#444444)">
+                  Say either name clearly. Each state has 2 senators serving 6-year terms.
+                </p>
+              </>
+            ) : (
+              <>
+                <div class="text-lg font-bold" style="color:#14213D">
+                  D.C. has no U.S. senators
+                </div>
+                <p class="text-xs" style="color:var(--mf-muted,#444444)">
+                  Official USCIS answer for District of Columbia residents.
+                </p>
+              </>
+            )}
+          </div>
+
+          <div class="border p-4 space-y-1.5" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.22)">
+            <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              Q#61 · Governor ★ 65/20 Senior Question
+            </div>
+            {state.isState ? (
+              <>
+                <div class="text-lg font-bold" style="color:#14213D">
+                  {state.governor}
+                  {state.governorParty && (
+                    <span class="ml-1.5 text-xs font-mono font-semibold px-1.5 py-0.5 border" style="border-color:rgba(20,33,61,0.3)">
+                      {state.governorParty}
+                    </span>
+                  )}
+                </div>
+                <p class="text-xs" style="color:var(--mf-muted,#444444)">
+                  Asked on both the standard 128-question test and the 65/20 20-question exemption.
+                </p>
+              </>
+            ) : (
+              <>
+                <div class="text-lg font-bold" style="color:#14213D">
+                  D.C. does not have a governor
+                </div>
+                <p class="text-xs" style="color:var(--mf-muted,#444444)">
+                  D.C. is led by a Mayor; USCIS expects "D.C. does not have a governor."
+                </p>
+              </>
+            )}
+          </div>
+
+          <div class="border p-4 space-y-1.5" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.22)">
+            <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              Q#62 · State Capital
+            </div>
+            {state.isState ? (
+              <>
+                <div class="text-lg font-bold" style="color:#14213D">{state.capital}</div>
+                <p class="text-xs" style="color:var(--mf-muted,#444444)">{capitalNote}</p>
+              </>
+            ) : (
+              <>
+                <div class="text-lg font-bold" style="color:#14213D">
+                  D.C. is not a state and does not have a capital
+                </div>
+                <p class="text-xs" style="color:var(--mf-muted,#444444)">
+                  Do not confuse Q#62 with Q#119 (national capital: Washington, D.C.).
+                </p>
+              </>
+            )}
+          </div>
+
+          <div class="border p-4 space-y-1.5" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.22)">
+            <div class="font-mono text-[11px] uppercase tracking-wider font-bold" style="color:#9B1C1C">
+              Q#29 · U.S. Representative (By ZIP Code)
+            </div>
+            <div class="text-sm font-bold" style="color:#14213D">
+              {state.isState
+                ? `Varies by your ${state.name} congressional district`
+                : 'Non-voting D.C. Delegate (or no voting Representative)'}
+            </div>
+            <p class="text-xs" style="color:var(--mf-muted,#444444)">
+              Look up your exact House district on{' '}
+              <a
+                href="https://www.house.gov/representatives/find-your-representative"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-bold underline"
+                style="color:#9B1C1C"
+              >
+                House.gov Find Your Representative ↗
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <!-- Federal 4 Questions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          <div class="border p-3 space-y-0.5" style="border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase" style="color:var(--mf-muted,#444444)">Q#38 ★ President</div>
+            <div class="font-bold text-sm" style="color:#14213D">{FEDERAL_OFFICIALS_2026.president}</div>
+          </div>
+          <div class="border p-3 space-y-0.5" style="border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase" style="color:var(--mf-muted,#444444)">Q#39 ★ Vice President</div>
+            <div class="font-bold text-sm" style="color:#14213D">{FEDERAL_OFFICIALS_2026.vicePresident}</div>
+          </div>
+          <div class="border p-3 space-y-0.5" style="border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase" style="color:var(--mf-muted,#444444)">Q#30 ★ House Speaker</div>
+            <div class="font-bold text-sm" style="color:#14213D">{FEDERAL_OFFICIALS_2026.speakerOfHouse}</div>
+          </div>
+          <div class="border p-3 space-y-0.5" style="border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase" style="color:var(--mf-muted,#444444)">Q#57 Chief Justice</div>
+            <div class="font-bold text-sm" style="color:#14213D">{FEDERAL_OFFICIALS_2026.chiefJustice}</div>
+          </div>
+        </div>
+
+        <!-- Primary CTA -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a
+            href={`/practice/?state=${state.code}`}
+            data-save-state={state.code}
+            class="mf-btn-primary inline-flex items-center justify-center px-6 py-3 text-sm sm:text-base font-bold shadow-sm"
+          >
+            Practice {state.name} Questions (128-Q Drill) →
+          </a>
+          <a
+            href={`/65-20-senior/?state=${state.code}`}
+            data-save-state={state.code}
+            class="inline-flex items-center justify-center border px-4 py-3 text-sm font-semibold hover:opacity-85"
+            style="border-color:#14213D;color:#14213D;background:var(--mf-surface,#FFFFFF)"
+          >
+            65/20 Senior Mode ({state.code})
+          </a>
+          {isBilingual && (
+            <a
+              href={`/practice/?state=${state.code}&lang=es`}
+              data-save-state={state.code}
+              class="inline-flex items-center justify-center border px-4 py-3 text-sm font-semibold hover:opacity-85"
+              style="border-color:#9B1C1C;color:#9B1C1C;background:var(--mf-surface,#FFFFFF)"
+            >
+              Practicar en Español →
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete 8-Row Dynamic Official Comparison Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:var(--mf-ink,#14213D)">
+        All 8 Dynamic Official Questions for {state.name} (Form M-1778)
+      </h2>
+      <p class="text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Out of the 128 official civics questions effective October 20, 2025, 120 have fixed historical or constitutional answers and
+        8 depend on current officeholders or your state of residence. Review every dynamic prompt below and verify any recent election
+        changes at{' '}
+        <a
+          href={CIVICS_META.officialUpdatesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline font-semibold"
+          style="color:#9B1C1C"
+        >
+          uscis.gov/citizenship/testupdates
+        </a>{' '}
+        at least 2 days before your naturalization appointment.
+      </p>
+
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#14213D">
+              <th class="px-3.5 py-3">Q#</th>
+              <th class="px-3.5 py-3">Official USCIS Prompt</th>
+              <th class="px-3.5 py-3">2026 Answer for {state.name}</th>
+              <th class="px-3.5 py-3">65/20★</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dynamicQuestions.map((q) => {
+              const res = resolveDynamicAnswer(q.dynamicField);
+              return (
+                <tr class="border-b last:border-b-0" style="border-color:rgba(34,34,34,0.16)">
+                  <td class="px-3.5 py-3 font-mono font-bold whitespace-nowrap" style="color:#9B1C1C">
+                    #{q.number}
+                  </td>
+                  <td class="px-3.5 py-3 font-medium" style="color:#14213D">
+                    {q.question}
+                  </td>
+                  <td class="px-3.5 py-3">
+                    <div class="font-bold" style="color:#14213D">{res.answer}</div>
+                    {res.tip && <div class="text-xs mt-0.5" style="color:var(--mf-muted,#444444)">{res.tip}</div>}
+                  </td>
+                  <td class="px-3.5 py-3 font-mono text-xs whitespace-nowrap">
+                    {q.is6520 ? (
+                      <span class="px-2 py-0.5 font-bold text-white" style="background:#9B1C1C">65/20★</span>
+                    ) : (
+                      <span style="color:var(--mf-muted,#444444)">Standard</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- State-Personalized Paid Upgrade Card -->
+    <div data-mf-track="pricing-slot">
+      <KitConversionCard
+        lang="en"
+        variant="state"
+        stateName={state.name}
+        sourceTag={`state_${state.slug}`}
+      />
+    </div>
+
+    <!-- Real USCIS Naturalization Field Offices Card -->
+    <section
+      class="border-2 p-5 sm:p-6 space-y-4"
+      style="background:var(--mf-surface,#FFFFFF);border-color:#14213D;border-radius:var(--mf-radius,4px)"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-mono text-xs uppercase tracking-wider font-bold" style="color:#9B1C1C">
+            Local Interview Locations · {state.code}
+          </p>
+          <h2 class="text-xl sm:text-2xl font-bold" style="color:#14213D">
+            USCIS Naturalization Field Offices Serving {state.name}
+          </h2>
+        </div>
+        <a
+          href={USCIS_FIELD_OFFICES_LOCATOR_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 border px-3 py-1.5 text-xs font-mono font-bold hover:opacity-85"
+          style="background:var(--mf-surface-alt,#F2EFE9);border-color:#14213D;color:#14213D"
+        >
+          Official USCIS Field Office Locator ↗
+        </a>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        {fieldOfficeInfo.offices.map((office) => (
+          <span
+            class="inline-flex items-center border px-3 py-1.5 text-xs sm:text-sm font-semibold"
+            style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.28);color:#14213D"
+          >
+            {office}
+          </span>
+        ))}
+      </div>
+
+      <p class="text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+        {fieldOfficeInfo.noteEn}
+      </p>
+    </section>
+
+    <!-- Local Exam Prep Tips & Scoring Rules -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+        <h2 class="text-xl font-bold" style="color:#14213D">
+          How the 2025/2026 Oral Test Works in {state.name}
+        </h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+          <li><strong>Passing threshold:</strong> Officers ask up to 20 spoken questions from the 128-question bank; you pass immediately once you hit 12 correct answers (60%).</li>
+          <li><strong>Early stop rule:</strong> The civics portion stops as soon as you miss 9 questions, even if fewer than 20 questions were asked.</li>
+          <li><strong>Retest safety net:</strong> If you do not pass civics or English at your first appointment, USCIS schedules one retest within 60 to 90 days covering only the failed section.</li>
+          <li><strong>Interview length:</strong> Most N-400 naturalization interviews last 15 to 25 minutes total, including Form N-400 review, English reading/writing (1 of 3 sentences each), and the oral civics check.</li>
+        </ul>
+      </div>
+
+      <div class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+        <h2 class="text-xl font-bold" style="color:#14213D">
+          {state.name} Study Checklist Before Interview Day
+        </h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+          <li>Say <strong>{state.isState ? state.governor : 'D.C. does not have a governor'}</strong> and <strong>{state.isState ? senatorA : 'D.C. has no U.S. senators'}</strong> out loud 5 times so you never freeze on pronunciation.</li>
+          <li>Write down your exact congressional district representative from <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:#9B1C1C">House.gov</a> and review it 2 days prior.</li>
+          <li>Practice at least 3 full 20-question voice simulations in our <a href={`/practice/?state=${state.code}`} class="underline font-semibold" style="color:#9B1C1C">{state.name} Oral Trainer</a>.</li>
+          <li>Check our <a href="/reading-writing/" class="underline font-semibold" style="color:#9B1C1C">Reading &amp; Writing Drill</a> and <a href="/handbook/n400-naturalization-interview-reading-writing-checklist/" class="underline font-semibold" style="color:#9B1C1C">N-400 Interview Day Checklist</a>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section data-mf-track="faq" class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        Frequently Asked Questions — {state.name} Citizenship Test
+      </h2>
+      <div class="space-y-3">
+        {faqLd.mainEntity.map((item) => (
+          <details class="border p-4" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+            <summary class="font-bold text-sm sm:text-base cursor-pointer" style="color:#14213D">
+              {item.name}
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+              {item.acceptedAnswer.text}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Regional Peer Links -->
+    <section class="border-t pt-6 space-y-3" style="border-color:rgba(34,34,34,0.2)">
+      <h2 class="text-base font-bold" style="color:#14213D">
+        Nearby {region} State Guides &amp; Core Study Tools
+      </h2>
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        {regionalPeers.map((peer) => (
+          <a
+            href={`/states/${peer.slug}/`}
+            class="border px-3 py-1.5 hover:opacity-80"
+            style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222);color:#14213D"
+          >
+            {peer.name} ({peer.code})
+          </a>
+        ))}
+        <a
+          href="/states/"
+          class="border px-3 py-1.5 hover:opacity-80"
+          style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#9B1C1C"
+        >
+          All 50 States &amp; D.C. →
+        </a>
+        <a
+          href="/2026-uscis-128-civics-test-changes/"
+          class="border px-3 py-1.5 hover:opacity-80"
+          style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#14213D"
+        >
+          2026 128-Question Changes
+        </a>
+        <a
+          href="/questions/"
+          class="border px-3 py-1.5 hover:opacity-80"
+          style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#14213D"
+        >
+          Full 128 Question Bank
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- Copy-Intent Floating Toast -->
+  <div
+    id="state-copy-toast"
+    role="status"
+    aria-live="polite"
+    data-practice-url={`/practice/?state=${state.code}`}
+    data-state-name={state.name}
+    class="fixed bottom-4 right-4 z-50 hidden max-w-sm border-2 p-4 shadow-xl"
+    style="background:#14213D;color:#FAF8F4;border-color:#B48A3E;border-radius:var(--mf-radius,4px)"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div class="space-y-1.5">
+        <div class="font-mono text-[11px] uppercase tracking-wider text-amber-200 font-bold">
+          Copied {state.name} Study Notes
+        </div>
+        <p class="text-xs leading-relaxed text-slate-100">
+          Ready to test your {state.name} answers aloud? Launch the voice oral drill with Q#23, Q#61, and Q#62 pre-loaded.
+        </p>
+        <div class="pt-1">
+          <a
+            href={`/practice/?state=${state.code}`}
+            data-save-state={state.code}
+            class="inline-block px-3 py-1.5 text-xs font-bold text-white"
+            style="background:#9B1C1C"
+          >
+            Practice {state.name} Questions Now →
+          </a>
+        </div>
+      </div>
+      <button
+        id="state-copy-toast-close"
+        type="button"
+        aria-label="Close notification"
+        class="text-xs font-bold text-slate-300 hover:text-white cursor-pointer px-1"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var toast = document.getElementById('state-copy-toast');
+      var closeBtn = document.getElementById('state-copy-toast-close');
+      var copyBtn = document.getElementById('copy-state-sheet-btn');
+      var hideTimer = null;
+
+      function showToast() {
+        if (!toast) return;
+        toast.classList.remove('hidden');
+        if (hideTimer) clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () {
+          toast.classList.add('hidden');
+        }, 9000);
+      }
+
+      if (closeBtn && toast) {
+        closeBtn.addEventListener('click', function () {
+          toast.classList.add('hidden');
+        });
+      }
+
+      document.addEventListener('copy', function () {
+        showToast();
+      });
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var text = copyBtn.getAttribute('data-sheet') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var orig = copyBtn.textContent;
+              copyBtn.textContent = 'Copied!';
+              showToast();
+              setTimeout(function () {
+                copyBtn.textContent = orig;
+              }, 2200);
+            }).catch(function () {
+              showToast();
+            });
+          } else {
+            showToast();
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-save-state]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var code = el.getAttribute('data-save-state');
+          if (code) {
+            try { localStorage.setItem('cd_state', code); } catch (e) {}
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

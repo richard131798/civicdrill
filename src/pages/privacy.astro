@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const canonical = `${SITE.url}/privacy/`;
+const effectiveDate = 'December 1, 2026';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: canonical },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Privacy Policy | ${SITE.name}`}
+  description={`Privacy Policy for ${SITE.name} (${SITE.domain}): local browser storage, GA4, Microsoft Clarity, first-party analytics, retention periods, and user privacy rights.`}
+  canonical={canonical}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+    <header class="border-b pb-6 space-y-2" style="border-color:rgba(34,34,34,0.2)">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:#9B1C1C">
+        Privacy &amp; Data Protection
+      </p>
+      <h1 class="text-3xl font-bold" style="color:#14213D">Privacy Policy</h1>
+      <p class="text-xs font-mono" style="color:var(--mf-muted,#444444)">
+        Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})
+      </p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">1. Overview &amp; Controller Contact</h2>
+      <p>
+        {SITE.name} (<strong>{SITE.domain}</strong>) is an independent civic education platform (not affiliated with USCIS or DHS) that runs civics practice drills, state official selection, and progress tracking locally inside your browser with no user account required. This Privacy Policy explains what limited data we collect, how we store and retain it, which third-party analytics and payment providers operate on the site, and how you can exercise your privacy rights. Contact{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:#9B1C1C">{SITE.email}</a> for any privacy inquiry.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">2. Scope of Data Collection &amp; Purposes</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Local Browser Storage (Not Uploaded):</strong> Your selected U.S. state, language preference (EN/ES), bookmarked questions, practice scores, and checklist boxes are stored locally in your browser’s <code>localStorage</code> and <code>sessionStorage</code> so you can resume studying without signing up. We do not collect immigration file numbers (A-Numbers), N-400 forms, or government IDs.
+        </li>
+        <li>
+          <strong>First-Party Operational Telemetry:</strong> We record anonymized page views, aggregate drill interactions (such as starting a mock exam or encountering a JavaScript error), referral attribution parameters, and basic device/browser metadata via our first-party endpoints (<code>/api/track</code> and <code>/api/m/*</code>) to monitor uptime, fix broken UI states, and improve question drills.
+        </li>
+        <li>
+          <strong>Optional Digital Pack Orders:</strong> If you purchase an optional one-time {SITE.productName} ({SITE.priceDisplay}), our third-party payment processor shares your buyer email address, order ID, payment status, provider reference, and unlock code strictly to fulfill digital access, send receipt/unlock emails, prevent fraud, and honor refund requests.
+        </li>
+        <li>
+          <strong>Support Emails:</strong> Messages sent to{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:#9B1C1C">{SITE.email}</a> are used strictly to answer your inquiry, apply content corrections, or process refunds.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">3. Data Storage &amp; Retention Periods</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong>Local Browser Data:</strong> Remains strictly on your device until you clear site data or reset your study progress.</li>
+        <li><strong>First-Party Event &amp; Error Logs:</strong> Raw anonymized telemetry events stored on Cloudflare D1 are retained for up to <strong>180 days</strong>; aggregate non-identifying statistics may be kept longer.</li>
+        <li><strong>Google Analytics (GA4):</strong> Retains event-level analytics data for up to <strong>14 months</strong>.</li>
+        <li><strong>Microsoft Clarity:</strong> Retains anonymized session recordings for up to <strong>30 days</strong> and aggregate heatmaps for up to <strong>13 months</strong>.</li>
+        <li><strong>Order &amp; Tax Records:</strong> Transaction metadata for paid digital packs is retained on encrypted Cloudflare D1 storage for up to <strong>7 years</strong> to satisfy accounting, tax, fraud-prevention, and re-access verification obligations.</li>
+        <li><strong>Support Correspondence:</strong> Retained for up to <strong>24 months</strong> following resolution unless earlier deletion is requested.</li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">4. Third-Party Analytics, Infrastructure &amp; Payment Providers</h2>
+      <p>
+        We <strong>never sell or rent</strong> your personal information. Minimal necessary data is processed by vetted infrastructure and analytics partners:
+      </p>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong>Google Analytics (GA4):</strong> Loaded via <code>googletagmanager.com</code> / <code>google-analytics.com</code> to measure aggregate traffic sources, search landing pages, and study-tool engagement. You may opt out via the Google Analytics Opt-out Browser Add-on or browser cookie controls.
+        </li>
+        <li>
+          <strong>Microsoft Clarity:</strong> Loaded via <code>clarity.ms</code> to capture anonymized click heatmaps and masked session replays so we can fix mobile layout or button-usability issues under the Microsoft Privacy Statement.
+        </li>
+        <li>
+          <strong>First-Party Proxied Product Analytics:</strong> Anonymized interaction telemetry is routed through first-party <code>/api/m/*</code> without session recording and without transmitting user-typed form entries.
+        </li>
+        <li>
+          <strong>Payment Processors:</strong> Optional one-time digital pack checkouts are handled by PCI-DSS-compliant processors (such as Payhip, Creem, or Waffo). {SITE.name} never receives or stores your credit card number or banking credentials.
+        </li>
+        <li>
+          <strong>Advertising &amp; Affiliate Partners:</strong> Reader-supported contextual ads (e.g., Google AdSense) or clearly labeled partner links routed via <code>/api/go</code> may set referral or ad-measurement cookies. You can manage personalized ad preferences at{' '}
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:#9B1C1C">adssettings.google.com</a>.
+        </li>
+        <li>
+          <strong>Cloudflare &amp; Resend:</strong> Cloudflare provides edge delivery, DDoS protection, and D1 database storage; Resend delivers transactional unlock and support emails.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">5. Cookies &amp; Browser Controls</h2>
+      <p>
+        Essential browser storage (<code>localStorage</code> / <code>sessionStorage</code>) saves your state selection and quiz streak locally, while GA4, Microsoft Clarity, and optional ad/affiliate partners may place cookies. You can block or clear cookies in your browser settings at any time without breaking core civics drills.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">6. Your Privacy Rights (GDPR, UK GDPR, CCPA/CPRA)</h2>
+      <p>Depending on your jurisdiction, you have the right to request:</p>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li><strong>Access</strong> to personal data (such as order email or support messages) we hold about you;</li>
+        <li><strong>Correction</strong> of inaccurate email or order details;</li>
+        <li><strong>Deletion</strong> of your personal data (subject to mandatory statutory tax/accounting retention rules);</li>
+        <li><strong>Data Portability</strong> in a machine-readable export;</li>
+        <li><strong>Opt-Out / Restriction</strong> of non-essential analytics cookies via browser settings or opt-out extensions; and</li>
+        <li><strong>Non-Discrimination</strong> for exercising your privacy rights.</li>
+      </ul>
+      <p>
+        <strong>How to Submit a Request:</strong> Email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:#9B1C1C">{SITE.email}</a> with the subject line <em>"Privacy Data Request"</em> and the email address associated with your order or inquiry. Following email verification, we respond within <strong>14–30 calendar days</strong> free of charge.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:#14213D">7. Children’s Privacy &amp; Policy Updates</h2>
+      <p>
+        {SITE.name} is designed for adult naturalization applicants and general civic learners and is not directed to children under 13 (or 16 in the EEA). Material updates to this Privacy Policy will be posted here with an updated effective date.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

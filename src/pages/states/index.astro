@@ -1,0 +1,396 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import {
+  FEDERAL_OFFICIALS_2026,
+  US_STATES_OFFICIALS,
+  TOP_BILINGUAL_STATES,
+} from '../../data/officials-2026';
+import { CIVICS_META } from '../../data/civics-2025';
+
+const canonical = `${SITE.url}/states/`;
+const title = '2026 USCIS Civics Answers by State — All 50 States & D.C.';
+const description =
+  'Look up current 2026 U.S. Senators (Q#23), Governors (Q#61), and State Capitals (Q#62) for all 50 states and Washington, D.C., plus custom 128-question oral drills.';
+
+const stateCount = US_STATES_OFFICIALS.filter((s) => s.isState).length;
+const bilingualSet = new Set(TOP_BILINGUAL_STATES);
+const demGovCount = US_STATES_OFFICIALS.filter((s) => s.isState && s.governorParty === 'Democratic').length;
+const repGovCount = US_STATES_OFFICIALS.filter((s) => s.isState && s.governorParty === 'Republican').length;
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '50 States & D.C. Directory', item: canonical },
+  ],
+};
+
+const itemListLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026 USCIS Citizenship Test Officials by U.S. State and District of Columbia',
+  numberOfItems: US_STATES_OFFICIALS.length,
+  itemListElement: US_STATES_OFFICIALS.map((st, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: `${st.name} 2026 USCIS Civics Answers`,
+    url: `${SITE.url}/states/${st.slug}/`,
+  })),
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Which questions on the 2025/2026 USCIS 128-question civics test depend on my state?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Four questions on Form M-1778 depend on where you live: Q#23 (one of your state’s U.S. senators), Q#29 (your U.S. representative in the House), Q#61 (your state governor, which is also a 65/20 starred question), and Q#62 (your state capital).',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What if I live in Washington, D.C. when taking the USCIS civics exam?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'District of Columbia residents follow special USCIS answers: D.C. has no U.S. senators (Q#23), does not have a state governor (Q#61), and is not a state and does not have a state capital (Q#62). For Q#29, D.C. residents may name their non-voting Delegate or note that D.C. has no voting Representative.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How often do the federal and state official answers change for the citizenship interview?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Answers change whenever a new President, Vice President, Speaker of the House, Chief Justice, Governor, Senator, or Representative takes office after elections, appointments, or resignations. USCIS requires the official serving on the exact day of your interview.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={[breadcrumbLd, itemListLd, faqLd]}
+>
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-10">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="text-xs font-medium" style="color:var(--mf-muted,#444444)">
+      <ol class="flex flex-wrap items-center gap-1.5">
+        <li><a href="/" class="hover:underline">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="font-semibold" style="color:var(--mf-ink,#14213D)">50 States &amp; D.C.</li>
+      </ol>
+    </nav>
+
+    <!-- Hero -->
+    <section
+      data-mf-track="hero"
+      class="border p-6 sm:p-8 space-y-5"
+      style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222);border-radius:var(--mf-radius,4px)"
+    >
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
+        <span class="px-2.5 py-1 font-bold text-white" style="background:#14213D">
+          {stateCount} States + Washington, D.C.
+        </span>
+        <span class="px-2.5 py-1 border font-semibold" style="border-color:var(--mf-border,#222222);color:var(--mf-accent,#9B1C1C)">
+          Updated {FEDERAL_OFFICIALS_2026.asOfDate} · {FEDERAL_OFFICIALS_2026.congressNumber}th Congress
+        </span>
+        <span class="px-2.5 py-1 border" style="border-color:var(--mf-border,#222222);color:var(--mf-muted,#444444)">
+          USCIS Form {CIVICS_META.formNumber}
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color:var(--mf-ink,#14213D)">
+        2026 USCIS Civics Test Official Answers by State
+      </h1>
+
+      <p class="max-w-3xl text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Four questions on the 2025/2026 128-question naturalization civics test change depending on your residential address:
+        <strong>Q#23 (U.S. Senators)</strong>, <strong>Q#29 (U.S. Representative)</strong>,
+        <strong>Q#61 (Governor, 65/20★)</strong>, and <strong>Q#62 (State Capital)</strong>. Pick your state below to view verified
+        2026 officials ({repGovCount} Republican and {demGovCount} Democratic governors across {stateCount} states, plus D.C. rules)
+        and launch an oral drill pre-loaded with your local answers.
+      </p>
+
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a
+          href="/practice/"
+          class="mf-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold"
+        >
+          Start Full 128-Question Oral Drill →
+        </a>
+        <a
+          href="/2026-uscis-128-civics-test-changes/"
+          class="inline-flex items-center gap-2 border px-4 py-2.5 text-sm font-semibold hover:opacity-80"
+          style="border-color:var(--mf-border,#222222);color:var(--mf-ink,#14213D);background:var(--mf-surface-alt,#F2EFE9)"
+        >
+          2008 vs 2025/2026 Rule Changes
+        </a>
+        <a
+          href="/es/"
+          class="inline-flex items-center gap-2 border px-4 py-2.5 text-sm font-semibold hover:opacity-80"
+          style="border-color:var(--mf-border,#222222);color:var(--mf-ink,#14213D)"
+        >
+          Versión en Español ({TOP_BILINGUAL_STATES.length} Estados)
+        </a>
+      </div>
+    </section>
+
+    <!-- Federal Officials Strip -->
+    <section
+      data-mf-track="federal-officials"
+      class="border p-5 sm:p-6 space-y-4"
+      style="background:#14213D;color:#FAF8F4;border-color:#14213D;border-radius:var(--mf-radius,4px)"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-3">
+        <h2 class="text-lg sm:text-xl font-bold text-white">
+          Nationwide 2026 Federal Officials (Same for Every State)
+        </h2>
+        <span class="font-mono text-xs text-amber-200">
+          As of {FEDERAL_OFFICIALS_2026.asOfDate}
+        </span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-sm">
+        <div class="border border-white/20 bg-white/5 p-3.5 space-y-1">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-amber-200">Q#38 · 65/20★ President</div>
+          <div class="font-bold text-white text-base">{FEDERAL_OFFICIALS_2026.president}</div>
+          <div class="text-xs text-slate-300">Accepted: {FEDERAL_OFFICIALS_2026.presidentAnswers.join(', ')}</div>
+        </div>
+        <div class="border border-white/20 bg-white/5 p-3.5 space-y-1">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-amber-200">Q#39 · 65/20★ Vice President</div>
+          <div class="font-bold text-white text-base">{FEDERAL_OFFICIALS_2026.vicePresident}</div>
+          <div class="text-xs text-slate-300">Accepted: {FEDERAL_OFFICIALS_2026.vicePresidentAnswers.join(', ')}</div>
+        </div>
+        <div class="border border-white/20 bg-white/5 p-3.5 space-y-1">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-amber-200">Q#30 · 65/20★ House Speaker</div>
+          <div class="font-bold text-white text-base">{FEDERAL_OFFICIALS_2026.speakerOfHouse}</div>
+          <div class="text-xs text-slate-300">Accepted: {FEDERAL_OFFICIALS_2026.speakerAnswers.slice(0, 2).join(', ')}</div>
+        </div>
+        <div class="border border-white/20 bg-white/5 p-3.5 space-y-1">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-amber-200">Q#57 · Chief Justice</div>
+          <div class="font-bold text-white text-base">{FEDERAL_OFFICIALS_2026.chiefJustice}</div>
+          <div class="text-xs text-slate-300">Accepted: {FEDERAL_OFFICIALS_2026.chiefJusticeAnswers.join(', ')}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Controls + Master Table -->
+    <section data-mf-track="tool-workbench" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1">
+          <h2 class="text-2xl font-bold" style="color:var(--mf-ink,#14213D)">
+            All 51 Jurisdictions — 2026 Official Directory
+          </h2>
+          <p class="text-sm" style="color:var(--mf-muted,#444444)">
+            Filter by state name, capital city, governor, or senator name, then open your local study sheet.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="state-filter-input" class="sr-only">Filter states</label>
+          <input
+            id="state-filter-input"
+            name="state_filter"
+            type="search"
+            placeholder="Search state, capital, governor, or senator..."
+            class="w-full sm:w-72 border px-3.5 py-2 text-sm"
+            style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222);color:var(--mf-ink,#14213D);border-radius:var(--mf-radius,4px)"
+          />
+          <button
+            type="button"
+            data-filter-mode="all"
+            class="state-filter-btn border px-3 py-2 text-xs font-bold cursor-pointer"
+            style="background:#14213D;color:#FFFFFF;border-color:#14213D"
+          >
+            All (51)
+          </button>
+          <button
+            type="button"
+            data-filter-mode="bilingual"
+            class="state-filter-btn border px-3 py-2 text-xs font-semibold cursor-pointer"
+            style="background:var(--mf-surface,#FFFFFF);color:var(--mf-ink,#14213D);border-color:var(--mf-border,#222222)"
+          >
+            EN + ES ({TOP_BILINGUAL_STATES.length})
+          </button>
+        </div>
+      </div>
+
+      <p id="state-filter-status" class="text-xs font-mono" style="color:var(--mf-muted,#444444)">
+        Showing all 51 jurisdictions (50 states + District of Columbia).
+      </p>
+
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:var(--mf-ink,#14213D)">
+              <th class="px-3.5 py-3">Jurisdiction</th>
+              <th class="px-3.5 py-3">Capital (Q#62)</th>
+              <th class="px-3.5 py-3">Governor (Q#61★)</th>
+              <th class="px-3.5 py-3">U.S. Senators (Q#23)</th>
+              <th class="px-3.5 py-3 text-right">Study Links</th>
+            </tr>
+          </thead>
+          <tbody id="states-table-body">
+            {US_STATES_OFFICIALS.map((st) => {
+              const hasEs = bilingualSet.has(st.code);
+              const searchBlob = `${st.name} ${st.esName} ${st.code} ${st.capital} ${st.governor} ${st.senators.join(' ')}`.toLowerCase();
+              return (
+                <tr
+                  class="state-row border-b last:border-b-0 hover:bg-stone-50 transition-colors"
+                  style="border-color:rgba(34,34,34,0.16)"
+                  data-search={searchBlob}
+                  data-bilingual={hasEs ? '1' : '0'}
+                >
+                  <td class="px-3.5 py-3 font-semibold whitespace-nowrap">
+                    <a
+                      href={`/states/${st.slug}/`}
+                      class="hover:underline"
+                      style="color:#14213D"
+                    >
+                      {st.name}
+                    </a>
+                    <span class="ml-1.5 font-mono text-[11px] px-1.5 py-0.5 border" style="border-color:rgba(34,34,34,0.25);color:var(--mf-muted,#444444)">
+                      {st.code}
+                    </span>
+                  </td>
+                  <td class="px-3.5 py-3 whitespace-nowrap" style="color:var(--mf-ink,#14213D)">
+                    {st.isState ? st.capital : 'Not a state (no capital)'}
+                  </td>
+                  <td class="px-3.5 py-3">
+                    {st.isState ? (
+                      <span>
+                        <span class="font-medium">{st.governor}</span>
+                        {st.governorParty && (
+                          <span class="ml-1 text-xs" style="color:var(--mf-muted,#444444)">
+                            ({st.governorParty === 'Republican' ? 'R' : st.governorParty === 'Democratic' ? 'D' : st.governorParty})
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span class="italic" style="color:var(--mf-muted,#444444)">No Governor (Federal District)</span>
+                    )}
+                  </td>
+                  <td class="px-3.5 py-3 text-xs sm:text-sm" style="color:var(--mf-muted,#444444)">
+                    {st.isState ? st.senators.join(' · ') : 'No U.S. Senators (D.C. special rule)'}
+                  </td>
+                  <td class="px-3.5 py-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-2 text-xs font-semibold">
+                      <a
+                        href={`/states/${st.slug}/`}
+                        class="underline hover:opacity-80"
+                        style="color:#9B1C1C"
+                      >
+                        Guide
+                      </a>
+                      <a
+                        href={`/practice/?state=${st.code}`}
+                        class="border px-2 py-0.5 hover:opacity-80"
+                        style="border-color:#14213D;color:#14213D"
+                      >
+                        Drill
+                      </a>
+                      {hasEs && (
+                        <a
+                          href={`/es/states/${st.slug}/`}
+                          class="px-1.5 py-0.5 font-mono text-[11px] text-white"
+                          style="background:#9B1C1C"
+                          title={`Ver guía de ${st.esName} en español`}
+                        >
+                          ES
+                        </a>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- How USCIS Checks Dynamic Officials -->
+    <section data-mf-track="faq" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+        <h2 class="text-xl font-bold" style="color:var(--mf-ink,#14213D)">
+          How Officers Grade State &amp; District Answers
+        </h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+          <li><strong>Q#23 (U.S. Senators):</strong> Each of the 50 states elects 2 senators serving 6-year terms. You only need to name <strong>one</strong> current senator for your state.</li>
+          <li><strong>Q#29 (U.S. Representative):</strong> Depends on your 5-digit ZIP code and congressional district, not just your state. Verify on <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener noreferrer" class="underline font-semibold" style="color:#9B1C1C">House.gov</a> within 48 hours of your interview.</li>
+          <li><strong>Q#61 (Governor — 65/20★):</strong> Required for both standard 128-question applicants and 65/20 senior applicants. Naming the surname accurately (for example, "Newsom" or "Abbott") is standard, though giving the full name is clearest.</li>
+          <li><strong>Q#62 (State Capital):</strong> Watch out for states where the capital is smaller than the largest metro city (such as Albany vs. New York City, Sacramento vs. Los Angeles, or Springfield vs. Chicago).</li>
+        </ul>
+      </div>
+
+      <div class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+        <h2 class="text-xl font-bold" style="color:var(--mf-ink,#14213D)">
+          Next Study Steps for Your N-400 Interview
+        </h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+          <li>
+            <a href="/practice/" class="font-semibold underline" style="color:#9B1C1C">Oral 20-Question Mock Exam</a>: Practice answering aloud with our 12-right / 9-wrong USCIS stopping rule.
+          </li>
+          <li>
+            <a href="/65-20-senior/" class="font-semibold underline" style="color:#9B1C1C">65/20 Senior Exemption Trainer</a>: Focus strictly on the 20 starred questions (10 asked, 6 to pass) if you are 65+ with 20+ years as a permanent resident.
+          </li>
+          <li>
+            <a href="/reading-writing/" class="font-semibold underline" style="color:#9B1C1C">English Reading &amp; Writing Drill</a>: Rehearse reading aloud and typing dictated sentences from official USCIS vocabulary.
+          </li>
+          <li>
+            <a href="/handbook/how-to-pass-2025-uscis-128-civics-oral-exam/" class="font-semibold underline" style="color:#9B1C1C">14-Day &amp; 30-Day Oral Study Handbook</a>: Concrete daily schedule and high-miss question pairs.
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('state-filter-input');
+      var rows = Array.prototype.slice.call(document.querySelectorAll('.state-row'));
+      var status = document.getElementById('state-filter-status');
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('.state-filter-btn'));
+      var mode = 'all';
+
+      function applyFilter() {
+        var q = (input && input.value ? input.value : '').trim().toLowerCase();
+        var visible = 0;
+        for (var i = 0; i < rows.length; i++) {
+          var row = rows[i];
+          var hay = row.getAttribute('data-search') || '';
+          var isBi = row.getAttribute('data-bilingual') === '1';
+          var okMode = mode === 'all' || (mode === 'bilingual' && isBi);
+          var okQuery = !q || hay.indexOf(q) !== -1;
+          var show = okMode && okQuery;
+          row.style.display = show ? '' : 'none';
+          if (show) visible++;
+        }
+        if (status) {
+          status.textContent = 'Showing ' + visible + ' of ' + rows.length + ' jurisdictions.';
+        }
+      }
+
+      if (input) {
+        input.addEventListener('input', applyFilter);
+      }
+      for (var j = 0; j < buttons.length; j++) {
+        buttons[j].addEventListener('click', function () {
+          mode = this.getAttribute('data-filter-mode') || 'all';
+          for (var k = 0; k < buttons.length; k++) {
+            var active = buttons[k] === this;
+            buttons[k].style.background = active ? '#14213D' : 'var(--mf-surface,#FFFFFF)';
+            buttons[k].style.color = active ? '#FFFFFF' : 'var(--mf-ink,#14213D)';
+          }
+          applyFilter();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

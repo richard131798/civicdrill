@@ -1,0 +1,2484 @@
+---
+import { CIVICS_QUESTIONS, CIVICS_META } from '../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026, US_STATES_OFFICIALS } from '../data/officials-2026';
+import { OFFICER_TIPS } from '../data/officer-tips';
+import { SITE } from '../config/site';
+
+interface Props {
+  initialMode?: 'exam20' | 'senior6520' | 'all128' | 'weak';
+  initialLang?: 'en' | 'es' | 'both';
+  initialState?: string;
+}
+
+const {
+  initialMode = 'exam20',
+  initialLang = 'en',
+  initialState = 'CA',
+} = Astro.props;
+
+const safeInitialState = US_STATES_OFFICIALS.some((s) => s.code === initialState.toUpperCase())
+  ? initialState.toUpperCase()
+  : 'CA';
+
+const isEsInit = initialLang === 'es';
+const ssrFirstQuestion =
+  initialMode === 'senior6520'
+    ? CIVICS_QUESTIONS.find((q) => q.is6520) || CIVICS_QUESTIONS[0]
+    : CIVICS_QUESTIONS[0];
+
+const SSR_CAT_ES: Record<string, string> = {
+  'AMERICAN GOVERNMENT': 'GOBIERNO AMERICANO',
+  'AMERICAN HISTORY': 'HISTORIA AMERICANA',
+  'SYMBOLS AND HOLIDAYS': 'SÍMBOLOS Y DÍAS FESTIVOS',
+};
+const SSR_SUBCAT_ES: Record<string, string> = {
+  'A: PRINCIPLES OF AMERICAN GOVERNMENT': 'A: PRINCIPIOS DEL GOBIERNO AMERICANO',
+  'B: SYSTEM OF GOVERNMENT': 'B: SISTEMA DE GOBIERNO',
+  'C: RIGHTS AND RESPONSIBILITIES': 'C: DERECHOS Y RESPONSABILIDADES',
+  'A: COLONIAL PERIOD AND INDEPENDENCE': 'A: PERÍODO COLONIAL E INDEPENDENCIA',
+  'B: 1800S': 'B: SIGLO XIX (1800s)',
+  'C: RECENT AMERICAN HISTORY AND OTHER IMPORTANT HISTORICAL INFORMATION': 'C: HISTORIA AMERICANA RECIENTE',
+  'A: SYMBOLS': 'A: SÍMBOLOS',
+  'B: HOLIDAYS': 'B: DÍAS FESTIVOS',
+};
+const ssrCategoryLabel = isEsInit
+  ? SSR_CAT_ES[ssrFirstQuestion.category.toUpperCase()] || ssrFirstQuestion.category
+  : ssrFirstQuestion.category;
+const ssrSubcategoryLabel = isEsInit
+  ? SSR_SUBCAT_ES[ssrFirstQuestion.subcategory.toUpperCase()] || ssrFirstQuestion.subcategory
+  : ssrFirstQuestion.subcategory;
+
+const trainerPayload = {
+  meta: CIVICS_META,
+  federal: FEDERAL_OFFICIALS_2026,
+  states: US_STATES_OFFICIALS,
+  questions: CIVICS_QUESTIONS,
+  tips: OFFICER_TIPS,
+  priceDisplay: SITE.priceDisplay,
+  defaults: {
+    mode: initialMode,
+    lang: initialLang,
+    state: safeInitialState,
+  },
+};
+---
+
+<section
+  id="cd-trainer-root"
+  class="mf-card overflow-hidden"
+  data-mf-track="tool-workbench"
+  aria-label={isEsInit ? 'Simulador Oral USCIS 128 Preguntas' : 'USCIS 128-Question Oral Civics Trainer'}
+>
+  <script
+    type="application/json"
+    id="cd-trainer-data"
+    set:html={JSON.stringify(trainerPayload).replace(/</g, '\\u003c')}
+  />
+
+  <!-- Top Mode Bar & Settings Strip (Compact Single-Row Scrollable on 390px Mobile) -->
+  <div class="border-b px-2.5 py-2 sm:px-5 sm:py-3" style="background:var(--mf-surface-alt);border-color:var(--mf-border)">
+    <div class="flex items-center justify-between gap-1.5 sm:gap-2.5">
+      <div
+        class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto cd-no-scrollbar flex-nowrap sm:flex-wrap min-w-0"
+        role="tablist"
+        aria-label="Practice modes"
+      >
+        <button
+          type="button"
+          role="tab"
+          data-cd-mode="exam20"
+          aria-selected={initialMode === 'exam20' ? 'true' : 'false'}
+          class="cd-mode-tab cursor-pointer px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold border transition whitespace-nowrap shrink-0"
+          style="border-radius:var(--mf-radius)"
+        >
+          <span data-cd-mode-short class="sm:hidden">{isEsInit ? '20 Preg.' : '20-Q'}</span>
+          <span data-cd-mode-full class="hidden sm:inline">{isEsInit ? 'Examen 20 Preg.' : '20-Q Official Exam'}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-cd-mode="senior6520"
+          aria-selected={initialMode === 'senior6520' ? 'true' : 'false'}
+          class="cd-mode-tab cursor-pointer px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold border transition whitespace-nowrap shrink-0"
+          style="border-radius:var(--mf-radius)"
+        >
+          <span data-cd-mode-short class="sm:hidden">65/20</span>
+          <span data-cd-mode-full class="hidden sm:inline">{isEsInit ? '65/20 Mayores (20*)' : '65/20 Senior (20*)'}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-cd-mode="all128"
+          aria-selected={initialMode === 'all128' ? 'true' : 'false'}
+          class="cd-mode-tab cursor-pointer px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold border transition whitespace-nowrap shrink-0"
+          style="border-radius:var(--mf-radius)"
+        >
+          <span data-cd-mode-short class="sm:hidden">{isEsInit ? 'Las 128' : 'All 128'}</span>
+          <span data-cd-mode-full class="hidden sm:inline">{isEsInit ? 'Las 128 Preguntas' : 'All 128 Drill'}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-cd-mode="weak"
+          aria-selected={initialMode === 'weak' ? 'true' : 'false'}
+          class="cd-mode-tab cursor-pointer px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold border transition inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+          style="border-radius:var(--mf-radius)"
+        >
+          <span data-cd-mode-short class="sm:hidden">{isEsInit ? 'Difíciles' : 'Weak'}</span>
+          <span data-cd-mode-full class="hidden sm:inline">{isEsInit ? 'Tarjetas Difíciles' : 'Weak Cards'}</span>
+          <span
+            id="cd-weak-count"
+            class="font-mono text-[10px] px-1.5 py-0.5 rounded-full leading-none"
+            style="background:rgba(155,28,28,0.12);color:var(--mf-accent)"
+          >
+            0
+          </span>
+        </button>
+      </div>
+
+      <div class="flex items-center shrink-0 font-mono text-[10px] sm:text-[11px] mf-tabular" style="color:var(--mf-muted)">
+        <span
+          id="cd-mastered-pill"
+          class="px-1.5 py-0.5 sm:px-2 sm:py-1 border bg-white whitespace-nowrap"
+          style="border-color:var(--mf-border);border-radius:6px"
+        >
+          <span id="cd-mastered-label" class="hidden sm:inline">{isEsInit ? 'Dominadas' : 'Mastered'}: </span><strong id="cd-mastered-num" style="color:var(--mf-ink)">0</strong>/128
+        </span>
+      </div>
+    </div>
+
+    <!-- Settings Control Strip (Single-Row Scrollable on Mobile, Wraps on Desktop) -->
+    <div
+      class="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto cd-no-scrollbar flex-nowrap sm:flex-wrap text-xs"
+      style="border-color:var(--mf-border)"
+    >
+      <!-- State Selector -->
+      <label class="inline-flex items-center gap-1 font-semibold shrink-0" style="color:var(--mf-ink)">
+        <span id="cd-state-label" class="hidden sm:inline font-mono text-[10px] uppercase tracking-wider" style="color:var(--mf-muted)">
+          {isEsInit ? 'ESTADO' : 'STATE'}
+        </span>
+        <select
+          id="cd-state-select"
+          name="civics_state"
+          aria-label="Select your U.S. state for 2026 officials"
+          class="cursor-pointer border bg-white px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-semibold max-w-[116px] sm:max-w-[195px]"
+          style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+        >
+          {US_STATES_OFFICIALS.map((st) => (
+            <option value={st.code} selected={st.code === safeInitialState}>
+              {st.code} — {st.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <!-- Language Toggle -->
+      <div
+        class="inline-flex items-center border bg-white p-0.5 shrink-0"
+        style="border-color:var(--mf-border);border-radius:6px"
+        role="group"
+        aria-label="Language"
+      >
+        <button type="button" data-cd-lang="en" class="cd-lang-btn cursor-pointer px-1.5 sm:px-2 py-0.5 sm:py-1 text-[11px] font-bold rounded transition whitespace-nowrap">EN</button>
+        <button type="button" data-cd-lang="es" class="cd-lang-btn cursor-pointer px-1.5 sm:px-2 py-0.5 sm:py-1 text-[11px] font-bold rounded transition whitespace-nowrap">ES</button>
+        <button type="button" data-cd-lang="both" class="cd-lang-btn cursor-pointer px-1.5 sm:px-2 py-0.5 sm:py-1 text-[11px] font-bold rounded transition whitespace-nowrap">EN+ES</button>
+      </div>
+
+      <!-- Format Toggle (Oral vs MC) -->
+      <div
+        class="inline-flex items-center border bg-white p-0.5 shrink-0"
+        style="border-color:var(--mf-border);border-radius:6px"
+        role="group"
+        aria-label="Study format"
+      >
+        <button type="button" data-cd-format="oral" class="cd-format-btn cursor-pointer px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] font-bold rounded transition whitespace-nowrap">
+          Oral
+        </button>
+        <button type="button" data-cd-format="mc" id="cd-format-mc-btn" class="cd-format-btn cursor-pointer px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] font-bold rounded transition whitespace-nowrap">
+          {isEsInit ? '4 Opc.' : '4-Choice'}
+        </button>
+      </div>
+
+      <!-- Audio Speed Toggle -->
+      <div
+        class="inline-flex items-center border bg-white p-0.5 shrink-0"
+        style="border-color:var(--mf-border);border-radius:6px"
+        role="group"
+        aria-label="Speech speed"
+      >
+        <button type="button" data-cd-speed="1" class="cd-speed-btn cursor-pointer px-1.5 sm:px-2 py-0.5 sm:py-1 font-mono text-[11px] font-semibold rounded transition whitespace-nowrap">1.0x</button>
+        <button type="button" data-cd-speed="0.78" class="cd-speed-btn cursor-pointer px-1.5 sm:px-2 py-0.5 sm:py-1 font-mono text-[11px] font-semibold rounded transition whitespace-nowrap">0.78x</button>
+      </div>
+
+      <!-- Auto-Read Officer Mode Toggle -->
+      <button
+        id="cd-autoread-btn"
+        type="button"
+        data-cd-autoread="0"
+        aria-pressed="false"
+        title="Automatically read each new question aloud"
+        class="cursor-pointer border bg-white px-2 py-1 text-[11px] font-bold inline-flex items-center gap-1 transition whitespace-nowrap shrink-0"
+        style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+      >
+        <span aria-hidden="true">🎙</span>
+        <span id="cd-autoread-label">{isEsInit ? 'Auto-Leer' : 'Auto-Read'}</span>
+      </button>
+
+      <!-- All-128 Category Filter (shown only in all128 mode) -->
+      <div id="cd-cat-wrap" class="hidden items-center gap-1.5 shrink-0">
+        <select
+          id="cd-cat-select"
+          name="civics_category"
+          aria-label="Filter by civics category"
+          class="cursor-pointer border bg-white px-2 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold"
+          style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+        >
+          <option value="ALL">All Categories (128)</option>
+          <option value="AMERICAN GOVERNMENT">American Government (1–72)</option>
+          <option value="AMERICAN HISTORY">American History (73–118)</option>
+          <option value="SYMBOLS AND HOLIDAYS">Symbols &amp; Holidays (119–128)</option>
+        </select>
+        <button
+          id="cd-order-toggle"
+          type="button"
+          class="cursor-pointer border bg-white px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] font-bold whitespace-nowrap"
+          style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+        >
+          Order: #1–128
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Status & Progress Bar -->
+  <div class="px-3 pt-2.5 sm:px-6 sm:pt-4 space-y-1.5 sm:space-y-2">
+    <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono mf-tabular">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="cd-rule-label" class="font-semibold truncate" style="color:var(--mf-ink)">
+          {initialMode === 'senior6520'
+            ? (isEsInit ? 'Regla 65/20: 6/10 para aprobar' : '65/20 Rule: Pass at 6/10 · Stop at 5 missed')
+            : (isEsInit ? 'Regla Oct 2025: 12/20 aprueba · 9 errores detiene' : 'Oct 2025 Rule: Pass 12/20 · Stops at 9 missed')}
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="cd-counter-pill" style="color:var(--mf-muted)">Q 1 / {initialMode === 'senior6520' ? 10 : 20}</span>
+        <span class="px-1.5 py-0.5 font-bold rounded" style="background:rgba(21,128,61,0.12);color:var(--mf-pass)">
+          ✓ <span id="cd-correct-count">0</span>
+        </span>
+        <span class="px-1.5 py-0.5 font-bold rounded" style="background:rgba(155,28,28,0.10);color:var(--mf-accent)">
+          ✗ <span id="cd-wrong-count">0</span>
+        </span>
+      </div>
+    </div>
+    <div class="h-1.5 sm:h-2 w-full overflow-hidden rounded-full" style="background:var(--mf-surface-alt)">
+      <div id="cd-progress-fill" class="h-full transition-all duration-200" style="width:5%;background:var(--mf-ink)"></div>
+    </div>
+  </div>
+
+  <!-- Active Question Stage -->
+  <div id="cd-question-stage" class="p-3 sm:p-6 space-y-3 sm:space-y-5">
+    <!-- Question Meta Row -->
+    <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span
+          id="cd-q-number"
+          class="font-mono text-[11px] sm:text-xs font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 text-white"
+          style="background:var(--mf-ink);border-radius:6px"
+        >
+          Q#{String(ssrFirstQuestion.number).padStart(3, '0')}
+        </span>
+        <span
+          id="cd-q-category"
+          class="font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide px-1.5 py-0.5 sm:px-2 sm:py-1 border"
+          style="background:var(--mf-surface-alt);border-color:var(--mf-border);color:var(--mf-muted);border-radius:6px"
+        >
+          {ssrCategoryLabel}
+        </span>
+        <span
+          id="cd-q-6520"
+          class:list={[
+            'font-mono text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 border',
+            !ssrFirstQuestion.is6520 && 'hidden',
+          ]}
+          style="background:rgba(155,28,28,0.08);border-color:rgba(155,28,28,0.35);color:var(--mf-accent);border-radius:6px"
+        >
+          ★ 65/20
+        </span>
+        <span
+          id="cd-q-dynamic"
+          class="hidden font-mono text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 border"
+          style="background:rgba(21,128,61,0.09);border-color:rgba(21,128,61,0.35);color:var(--mf-pass);border-radius:6px"
+        >
+          2026 LIVE · CA
+        </span>
+      </div>
+
+      <!-- Web Speech Read-Aloud Buttons -->
+      <div class="flex items-center gap-1.5">
+        <button
+          id="cd-speak-btn"
+          type="button"
+          class="mf-btn-secondary px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+        >
+          <span aria-hidden="true">🔊</span>
+          <span id="cd-speak-label">{isEsInit ? 'Escuchar' : 'Listen'}</span>
+        </button>
+        <button
+          id="cd-speak-alt-btn"
+          type="button"
+          class="hidden mf-btn-secondary px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+        >
+          <span aria-hidden="true">🔊</span>
+          <span>ES</span>
+        </button>
+        <button
+          id="cd-stop-speak-btn"
+          type="button"
+          class="hidden mf-btn-secondary px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-bold cursor-pointer"
+          style="color:var(--mf-accent)"
+        >
+          ■ Stop
+        </button>
+      </div>
+    </div>
+
+    <!-- Question Prompt Box -->
+    <div class="space-y-1.5 sm:space-y-2.5">
+      <div id="cd-q-subcategory" class="text-[11px] sm:text-xs font-semibold uppercase tracking-wide" style="color:var(--mf-muted)">
+        {ssrSubcategoryLabel}
+      </div>
+      <h2 id="cd-q-primary" class="font-display text-lg sm:text-2xl md:text-[26px] font-bold leading-snug" style="color:var(--mf-ink)">
+        {isEsInit ? ssrFirstQuestion.questionEs : ssrFirstQuestion.question}
+      </h2>
+      <p id="cd-q-secondary" class="hidden text-xs sm:text-base font-medium leading-snug pl-3 border-l-2" style="color:var(--mf-muted);border-color:var(--mf-border)">
+        {ssrFirstQuestion.questionEs}
+      </p>
+      <p id="cd-speech-note" class="hidden text-xs font-medium" style="color:var(--mf-accent)"></p>
+    </div>
+
+    <!-- Multiple Choice Options Container (visible in 4-Choice mode) -->
+    <div id="cd-mc-options" class="hidden grid grid-cols-1 gap-2"></div>
+
+    <!-- Oral Mode Reveal Button -->
+    <div id="cd-oral-prompt" class="pt-0.5 sm:pt-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
+      <button
+        id="cd-reveal-btn"
+        type="button"
+        class="mf-btn-navy px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold cursor-pointer inline-flex items-center gap-2"
+      >
+        <span id="cd-reveal-label">{isEsInit ? 'Mostrar Respuesta Oficial' : 'Reveal Official Answer'}</span>
+        <span class="font-mono text-[10px] opacity-75 hidden sm:inline">[Space]</span>
+      </button>
+      <span id="cd-oral-hint" class="text-[11px] sm:text-xs" style="color:var(--mf-muted)">
+        {isEsInit
+          ? 'Responde en voz alta primero, como en la entrevista.'
+          : 'Say your answer aloud first, like the USCIS oral interview.'}
+      </span>
+    </div>
+
+    <!-- Official Answer Box (revealed after click or MC answer) -->
+    <div
+      id="cd-answer-box"
+      class="hidden p-3.5 sm:p-5 border-l-4 space-y-3"
+      style="background:var(--mf-surface-alt);border-color:var(--mf-ink);border-radius:var(--mf-radius)"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="cd-answer-heading" class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--mf-ink)">
+          {isEsInit ? 'Respuestas Oficiales Aceptadas por USCIS' : 'Official Accepted USCIS Answers'}
+        </span>
+        <span id="cd-dynamic-source-badge" class="hidden font-mono text-[10px] font-semibold" style="color:var(--mf-pass)">
+          Updated 119th Congress · 2026
+        </span>
+      </div>
+
+      <ul id="cd-answer-list" class="space-y-1.5 text-sm sm:text-base font-semibold list-disc pl-5" style="color:var(--mf-ink)"></ul>
+
+      <div id="cd-answer-alt-wrap" class="hidden pt-2 border-t space-y-1" style="border-color:var(--mf-border)">
+        <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-muted)">
+          Traducción / Español
+        </div>
+        <ul id="cd-answer-alt-list" class="space-y-1 text-xs sm:text-sm font-medium list-disc pl-5" style="color:var(--mf-muted)"></ul>
+      </div>
+
+      <div id="cd-rep-lookup" class="hidden pt-2 border-t text-xs" style="border-color:var(--mf-border);color:var(--mf-muted)">
+        <span id="cd-rep-lookup-text">Your U.S. Representative depends on your exact residential ZIP code. </span>
+        <a
+          id="cd-rep-lookup-link"
+          href="https://www.house.gov/representatives/find-your-representative"
+          target="_blank"
+          rel="noopener"
+          class="font-bold underline"
+          style="color:var(--mf-accent)"
+        >
+          Look up your Representative on House.gov →
+        </a>
+      </div>
+
+      <!-- Officer Tip Callout (shown when current question has an Officer Tip) -->
+      <div
+        id="cd-officer-tip"
+        class="hidden p-2.5 sm:p-3 border rounded text-xs leading-relaxed space-y-1"
+        style="background:#FFFBEB;border-color:#F59E0B;color:#78350F"
+      >
+        <div id="cd-officer-tip-label" class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:#92400E">
+          ★ Officer Tip
+        </div>
+        <p id="cd-officer-tip-text" class="font-medium"></p>
+        <p id="cd-officer-tip-es" class="hidden text-[11px] opacity-90 pt-1 border-t" style="border-color:rgba(217,119,6,0.25)"></p>
+      </div>
+
+      <!-- Self-Grading Controls (Oral Mode) -->
+      <div id="cd-grade-controls" class="pt-3 border-t flex flex-wrap items-center gap-2.5" style="border-color:var(--mf-border)">
+        <button
+          id="cd-btn-knew"
+          type="button"
+          class="mf-btn-pass flex-1 sm:flex-none px-5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-1.5"
+        >
+          <span>✓</span>
+          <span id="cd-btn-knew-label">{isEsInit ? 'La Sabía' : 'I Knew It'}</span>
+        </button>
+        <button
+          id="cd-btn-missed"
+          type="button"
+          class="mf-btn-primary flex-1 sm:flex-none px-5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-1.5"
+        >
+          <span>✗</span>
+          <span id="cd-btn-missed-label">{isEsInit ? 'Necesito Practicar' : 'Needs Practice'}</span>
+        </button>
+      </div>
+
+      <!-- Next Button (MC Mode) -->
+      <div id="cd-mc-next-wrap" class="hidden pt-3 border-t flex items-center justify-between gap-2" style="border-color:var(--mf-border)">
+        <span id="cd-mc-verdict" class="text-xs sm:text-sm font-bold"></span>
+        <button
+          id="cd-mc-next-btn"
+          type="button"
+          class="mf-btn-navy px-5 py-2 text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          {isEsInit ? 'Siguiente Pregunta →' : 'Next Question →'}
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Utility Footer inside Stage -->
+    <div class="pt-2.5 sm:pt-3 border-t space-y-2 text-xs" style="border-color:var(--mf-border)">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button
+            id="cd-restart-btn"
+            type="button"
+            class="mf-btn-secondary px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold cursor-pointer"
+          >
+            ↻ <span id="cd-restart-label">{isEsInit ? 'Nuevo Examen' : 'New Set'}</span>
+          </button>
+          <button
+            id="cd-skip-btn"
+            type="button"
+            class="mf-btn-secondary px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold cursor-pointer"
+          >
+            <span id="cd-skip-label">{isEsInit ? 'Saltar →' : 'Skip →'}</span>
+          </button>
+
+          <!-- Optional N-400 Interview Countdown Pill (Visible native date input on click so Safari/iOS/Firefox never dead-click) -->
+          <div class="relative inline-flex items-center gap-1">
+            <button
+              id="cd-interview-btn"
+              type="button"
+              aria-expanded="false"
+              class="ph-no-dead-click mf-btn-secondary px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
+            >
+              <span aria-hidden="true">📅</span>
+              <span id="cd-interview-label">{isEsInit ? 'Fecha entrevista' : 'Interview date'}</span>
+            </button>
+            <input
+              id="cd-interview-date"
+              type="date"
+              name="n400_interview_date"
+              aria-label="N-400 interview date"
+              class="hidden rounded border px-2 py-1 text-[11px] font-mono cursor-pointer"
+              style="border-color:var(--mf-border);color:var(--mf-ink);background:var(--mf-surface)"
+            />
+            <button
+              id="cd-interview-clear"
+              type="button"
+              aria-label="Clear interview date"
+              class="hidden ml-0.5 px-1.5 py-1 text-[11px] font-bold rounded border cursor-pointer"
+              style="border-color:var(--mf-border);color:var(--mf-muted);background:var(--mf-surface)"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div id="cd-state-banner" class="font-mono text-[11px]" style="color:var(--mf-muted)">
+          2026 Officials: <strong style="color:var(--mf-ink)">CA</strong>
+        </div>
+      </div>
+
+      <!-- Family Study Share Strip (WhatsApp + Copy State Drill Link) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-[11px]" style="border-color:var(--mf-border)">
+        <span id="cd-share-caption" class="font-medium" style="color:var(--mf-muted)">
+          {isEsInit ? 'Estudia en familia o con amigos:' : 'Study with family or a friend:'}
+        </span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <a
+            id="cd-wa-share"
+            href="https://wa.me/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1 font-bold border inline-flex items-center gap-1 transition whitespace-nowrap"
+            style="background:rgba(21,128,61,0.08);border-color:rgba(21,128,61,0.35);color:var(--mf-pass);border-radius:6px"
+          >
+            <span aria-hidden="true">↗</span>
+            <span id="cd-wa-label">{isEsInit ? 'Compartir por WhatsApp' : 'Share via WhatsApp'}</span>
+          </a>
+          <button
+            id="cd-copy-state-link"
+            type="button"
+            class="mf-btn-secondary px-2.5 py-1 text-[11px] font-bold cursor-pointer whitespace-nowrap"
+          >
+            <span id="cd-copy-link-label">{isEsInit ? 'Copiar Enlace del Estado' : 'Copy State Drill Link'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty Weak Cards Notice -->
+  <div id="cd-weak-empty" class="hidden p-8 text-center space-y-3">
+    <div id="cd-weak-empty-kicker" class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--mf-pass)">
+      No Weak Cards Saved Yet
+    </div>
+    <h3 id="cd-weak-empty-title" class="font-display text-xl font-bold" style="color:var(--mf-ink)">
+      Your weak-card deck is currently clear.
+    </h3>
+    <p id="cd-weak-empty-desc" class="text-sm max-w-md mx-auto" style="color:var(--mf-muted)">
+      Any question you mark as "Needs Practice" or miss in Multiple Choice is automatically saved here for focused review.
+    </p>
+    <button
+      id="cd-weak-to-exam"
+      type="button"
+      class="mf-btn-primary px-5 py-2.5 text-xs font-bold cursor-pointer"
+    >
+      Start 20-Question Official Exam →
+    </button>
+  </div>
+
+  <!-- Completion Scorecard -->
+  <div id="cd-done-stage" class="hidden p-4 sm:p-8 space-y-6">
+    <div class="text-center space-y-3 max-w-xl mx-auto">
+      <div
+        id="cd-done-kicker"
+        class="inline-block font-mono text-xs font-bold uppercase tracking-widest px-3 py-1 border"
+        style="border-radius:999px"
+      >
+        USCIS ORAL EXAM RESULT
+      </div>
+      <h2 id="cd-result-title" class="font-display text-2xl sm:text-3xl font-extrabold" style="color:var(--mf-ink)">
+        CivicDrill 2026 Readiness Check
+      </h2>
+      <div id="cd-score-badge" class="font-mono text-4xl sm:text-5xl font-black mf-tabular" style="color:var(--mf-pass)">
+        12 / 12
+      </div>
+      <p id="cd-done-summary" class="text-sm leading-relaxed" style="color:var(--mf-muted)">
+        Official Oct 2025 USCIS rule: the officer stops the civics test once you reach 12 correct answers (pass) or 9 incorrect answers (retest).
+      </p>
+
+      <div class="pt-2 flex flex-wrap justify-center gap-2">
+        <button
+          id="cd-done-retry"
+          type="button"
+          class="mf-btn-navy px-4 py-2.5 text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          ↻ Start New Shuffled Test
+        </button>
+        <button
+          id="cd-done-drill-missed"
+          type="button"
+          class="hidden mf-btn-primary px-4 py-2.5 text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          Drill Missed Questions Only
+        </button>
+        <button
+          id="cd-done-share-png"
+          type="button"
+          class="mf-btn-secondary px-4 py-2.5 text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          ⬇ Save 1080×1080 Result PNG
+        </button>
+      </div>
+    </div>
+
+    <!-- Contextual 2-Column CRO & Free Email Lead Capture Strip -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 border-t pt-5" style="border-color:var(--mf-border)">
+      <!-- Left: Primary Paid Bilingual Printable Pack CTA -->
+      <div
+        class="p-4 border-2 flex flex-col justify-between gap-3"
+        style="background:var(--mf-surface-alt);border-color:var(--mf-ink);border-radius:var(--mf-radius)"
+      >
+        <div class="space-y-1.5">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-accent)">
+            <span id="cd-done-price-kicker">ONE-TIME · {SITE.priceDisplay} · PRINTABLE PDF</span>
+          </div>
+          <h3 id="cd-done-pack-title" class="font-display text-base sm:text-lg font-extrabold leading-snug" style="color:var(--mf-ink)">
+            Download the Bilingual 128-Q Flashcards + Your State's 2026 Cheat Sheet PDF
+          </h3>
+          <p id="cd-done-pack-desc" class="text-xs leading-relaxed" style="color:var(--mf-muted)">
+            Study offline before interview day: print-ready EN + ES 128-Q deck, 65/20* large-print sheet, and verified 119th Congress state officials. Zero subscription, 14-day refund guarantee.
+          </p>
+        </div>
+        <div class="space-y-1.5">
+          <a
+            id="cd-done-checkout-btn"
+            href="#pricing-slot"
+            class="mf-btn-primary w-full px-4 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 text-center"
+          >
+            <span id="cd-done-checkout-label">Get Bilingual 128-Q Pack ({SITE.priceDisplay}) →</span>
+          </a>
+          <a
+            id="cd-done-printpack-link"
+            href="/print-pack/"
+            class="block text-center text-[11px] font-semibold underline hover:opacity-80 pt-0.5"
+            style="color:var(--mf-ink)"
+          >
+            {isEsInit ? 'Ver muestras visuales / ingresar código →' : 'Preview visual flashcards & enter unlock code →'}
+          </a>
+          <p id="cd-done-checkout-note" class="hidden text-[11px] font-medium" style="color:var(--mf-muted)"></p>
+        </div>
+      </div>
+
+      <!-- Right: Free Missed-Questions Email Backup -->
+      <div
+        class="p-4 border bg-white flex flex-col justify-between gap-3"
+        style="border-color:var(--mf-border);border-radius:var(--mf-radius)"
+      >
+        <div class="space-y-1.5">
+          <div id="cd-done-email-kicker" class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-pass)">
+            FREE · 1-CLICK RESUME LINK
+          </div>
+          <h3 id="cd-done-email-title" class="font-display text-base sm:text-lg font-extrabold leading-snug" style="color:var(--mf-ink)">
+            Email My Missed Questions &amp; State Sheet (Free)
+          </h3>
+          <p id="cd-done-email-desc" class="text-xs leading-relaxed" style="color:var(--mf-muted)">
+            Send a one-time link to your inbox so you can reopen your state drill and weak cards on your phone before your USCIS appointment. No spam or mailing list.
+          </p>
+        </div>
+        <form id="cd-done-email-form" class="space-y-2">
+          <input
+            id="cd-done-email-input"
+            type="email"
+            name="study_email"
+            required
+            autocomplete="email"
+            placeholder="you@example.com"
+            aria-label="Email address for missed questions link"
+            class="w-full border bg-white px-3 py-2 text-xs sm:text-sm"
+            style="border-color:var(--mf-border);border-radius:6px;color:var(--mf-ink)"
+          />
+          <button
+            id="cd-done-email-btn"
+            type="submit"
+            class="mf-btn-navy w-full px-4 py-2.5 text-xs font-bold cursor-pointer"
+          >
+            Email My Missed Questions &amp; State Sheet (Free)
+          </button>
+          <p id="cd-done-email-status" class="hidden text-[11px] font-semibold" role="status"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Session Missed Review List -->
+    <div id="cd-missed-review" class="hidden border-t pt-5 space-y-3" style="border-color:var(--mf-border)">
+      <h3 id="cd-missed-review-heading" class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--mf-accent)">
+        Questions to Review From This Session
+      </h3>
+      <div id="cd-missed-list" class="grid grid-cols-1 gap-2.5"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cd-no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .cd-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var root = document.getElementById('cd-trainer-root');
+    var dataEl = document.getElementById('cd-trainer-data');
+    if (!root || !dataEl) return;
+
+    var payload;
+    try {
+      payload = JSON.parse(dataEl.textContent || '{}');
+    } catch (e) {
+      return;
+    }
+
+    var QUESTIONS = payload.questions || [];
+    var STATES = payload.states || [];
+    var FEDERAL = payload.federal || {};
+    var TIPS = payload.tips || {};
+    var PRICE_DISPLAY = payload.priceDisplay || '$9.90';
+    var DEFAULTS = payload.defaults || { mode: 'exam20', lang: 'en', state: 'CA' };
+
+    var stateByCode = {};
+    for (var i = 0; i < STATES.length; i++) {
+      stateByCode[STATES[i].code] = STATES[i];
+    }
+
+    function readLS(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function writeLS(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    var masteredSet = new Set(readLS('cd_mastered', []));
+    var weakSet = new Set(readLS('cd_weak', []));
+
+    // Hydrate #missed=23,62,... if user opened a saved email link
+    try {
+      var missedMatch = (window.location.hash || '').match(/missed=([0-9,]+)/);
+      if (missedMatch && missedMatch[1]) {
+        missedMatch[1].split(',').forEach(function (nStr) {
+          var num = parseInt(nStr, 10);
+          if (num >= 1 && num <= 128) weakSet.add(num);
+        });
+        writeLS('cd_weak', Array.from(weakSet));
+      }
+    } catch (e) {}
+
+    // Cross-page state persistence: URL ?state= > localStorage('cd_state') > DEFAULTS.state
+    var params = new URLSearchParams(window.location.search);
+    var urlState = (params.get('state') || '').toUpperCase().trim();
+    var savedState = '';
+    try { savedState = (localStorage.getItem('cd_state') || '').toUpperCase().trim(); } catch (e) {}
+    var activeState = stateByCode[urlState]
+      ? urlState
+      : stateByCode[savedState]
+        ? savedState
+        : (stateByCode[DEFAULTS.state] ? DEFAULTS.state : 'CA');
+
+    var urlMode = (params.get('mode') || '').toLowerCase().trim();
+    var validModes = { exam20: 1, senior6520: 1, all128: 1, weak: 1 };
+    var activeMode = validModes[urlMode] ? urlMode : (DEFAULTS.mode || 'exam20');
+
+    var urlLang = (params.get('lang') || '').toLowerCase().trim();
+    var validLangs = { en: 1, es: 1, both: 1 };
+    var activeLang = validLangs[urlLang] ? urlLang : (DEFAULTS.lang || 'en');
+
+    var urlFormat = (params.get('quiz') || '').toLowerCase().trim();
+    var activeFormat = urlFormat === 'mc' ? 'mc' : 'oral';
+    var speechRate = 1;
+    var activeCat = 'ALL';
+    var shuffleAll128 = false;
+
+    var autoRead = false;
+    try { autoRead = localStorage.getItem('cd_autoread') === '1'; } catch (e) {}
+    var userInteracted = false;
+
+    var interviewDateStr = '';
+    try { interviewDateStr = localStorage.getItem('cd_interview_date') || ''; } catch (e) {}
+
+    // Session state
+    var deck = [];
+    var idx = 0;
+    var correct = 0;
+    var wrong = 0;
+    var sessionMissed = [];
+    var revealed = false;
+    var mcAnswered = false;
+    var speaking = false;
+    var liveCheckoutUrl = '';
+
+    // DOM refs
+    var stateSelect = document.getElementById('cd-state-select');
+    var stateLabelEl = document.getElementById('cd-state-label');
+    var masteredLabelEl = document.getElementById('cd-mastered-label');
+    var formatMcBtn = document.getElementById('cd-format-mc-btn');
+    var catWrap = document.getElementById('cd-cat-wrap');
+    var catSelect = document.getElementById('cd-cat-select');
+    var orderToggle = document.getElementById('cd-order-toggle');
+    var autoReadBtn = document.getElementById('cd-autoread-btn');
+    var autoReadLabel = document.getElementById('cd-autoread-label');
+    var weakCountEl = document.getElementById('cd-weak-count');
+    var masteredNumEl = document.getElementById('cd-mastered-num');
+    var ruleLabelEl = document.getElementById('cd-rule-label');
+    var counterPillEl = document.getElementById('cd-counter-pill');
+    var correctCountEl = document.getElementById('cd-correct-count');
+    var wrongCountEl = document.getElementById('cd-wrong-count');
+    var progressFillEl = document.getElementById('cd-progress-fill');
+    var stageEl = document.getElementById('cd-question-stage');
+    var weakEmptyEl = document.getElementById('cd-weak-empty');
+    var weakEmptyKickerEl = document.getElementById('cd-weak-empty-kicker');
+    var weakEmptyTitleEl = document.getElementById('cd-weak-empty-title');
+    var weakEmptyDescEl = document.getElementById('cd-weak-empty-desc');
+    var doneEl = document.getElementById('cd-done-stage');
+
+    var qNumEl = document.getElementById('cd-q-number');
+    var qCatEl = document.getElementById('cd-q-category');
+    var qSubcatEl = document.getElementById('cd-q-subcategory');
+    var q6520El = document.getElementById('cd-q-6520');
+    var qDynEl = document.getElementById('cd-q-dynamic');
+    var qPrimaryEl = document.getElementById('cd-q-primary');
+    var qSecondaryEl = document.getElementById('cd-q-secondary');
+    var speechNoteEl = document.getElementById('cd-speech-note');
+
+    var speakBtn = document.getElementById('cd-speak-btn');
+    var speakLabel = document.getElementById('cd-speak-label');
+    var speakAltBtn = document.getElementById('cd-speak-alt-btn');
+    var stopSpeakBtn = document.getElementById('cd-stop-speak-btn');
+
+    var mcOptionsEl = document.getElementById('cd-mc-options');
+    var oralPromptEl = document.getElementById('cd-oral-prompt');
+    var revealBtn = document.getElementById('cd-reveal-btn');
+    var revealLabel = document.getElementById('cd-reveal-label');
+    var oralHintEl = document.getElementById('cd-oral-hint');
+    var answerBoxEl = document.getElementById('cd-answer-box');
+    var answerHeadingEl = document.getElementById('cd-answer-heading');
+    var dynSourceBadge = document.getElementById('cd-dynamic-source-badge');
+    var answerListEl = document.getElementById('cd-answer-list');
+    var answerAltWrap = document.getElementById('cd-answer-alt-wrap');
+    var answerAltList = document.getElementById('cd-answer-alt-list');
+    var repLookupEl = document.getElementById('cd-rep-lookup');
+    var repLookupTextEl = document.getElementById('cd-rep-lookup-text');
+    var repLookupLinkEl = document.getElementById('cd-rep-lookup-link');
+    var officerTipEl = document.getElementById('cd-officer-tip');
+    var officerTipLabel = document.getElementById('cd-officer-tip-label');
+    var officerTipText = document.getElementById('cd-officer-tip-text');
+    var officerTipEs = document.getElementById('cd-officer-tip-es');
+    var gradeControlsEl = document.getElementById('cd-grade-controls');
+    var btnKnew = document.getElementById('cd-btn-knew');
+    var btnMissed = document.getElementById('cd-btn-missed');
+    var btnKnewLabel = document.getElementById('cd-btn-knew-label');
+    var btnMissedLabel = document.getElementById('cd-btn-missed-label');
+    var mcNextWrap = document.getElementById('cd-mc-next-wrap');
+    var mcVerdictEl = document.getElementById('cd-mc-verdict');
+    var mcNextBtn = document.getElementById('cd-mc-next-btn');
+    var stateBannerEl = document.getElementById('cd-state-banner');
+
+    var interviewInput = document.getElementById('cd-interview-date');
+    var interviewBtn = document.getElementById('cd-interview-btn');
+    var interviewLabel = document.getElementById('cd-interview-label');
+    var interviewClear = document.getElementById('cd-interview-clear');
+    var waShareEl = document.getElementById('cd-wa-share');
+    var waLabelEl = document.getElementById('cd-wa-label');
+    var shareCaptionEl = document.getElementById('cd-share-caption');
+    var copyLinkBtn = document.getElementById('cd-copy-state-link');
+    var copyLinkLabel = document.getElementById('cd-copy-link-label');
+
+    var doneKickerEl = document.getElementById('cd-done-kicker');
+    var resultTitleEl = document.getElementById('cd-result-title');
+    var scoreBadgeEl = document.getElementById('cd-score-badge');
+    var doneSummaryEl = document.getElementById('cd-done-summary');
+    var doneRetryBtn = document.getElementById('cd-done-retry');
+    var doneDrillMissedBtn = document.getElementById('cd-done-drill-missed');
+    var doneSharePngBtn = document.getElementById('cd-done-share-png');
+    var donePackTitleEl = document.getElementById('cd-done-pack-title');
+    var donePackDescEl = document.getElementById('cd-done-pack-desc');
+    var donePriceKickerEl = document.getElementById('cd-done-price-kicker');
+    var doneCheckoutBtn = document.getElementById('cd-done-checkout-btn');
+    var doneCheckoutLabel = document.getElementById('cd-done-checkout-label');
+    var donePrintPackLink = document.getElementById('cd-done-printpack-link');
+    var doneCheckoutNote = document.getElementById('cd-done-checkout-note');
+    var doneEmailKickerEl = document.getElementById('cd-done-email-kicker');
+    var doneEmailTitleEl = document.getElementById('cd-done-email-title');
+    var doneEmailDescEl = document.getElementById('cd-done-email-desc');
+    var doneEmailForm = document.getElementById('cd-done-email-form');
+    var doneEmailInput = document.getElementById('cd-done-email-input');
+    var doneEmailBtn = document.getElementById('cd-done-email-btn');
+    var doneEmailStatus = document.getElementById('cd-done-email-status');
+    var restartLabelEl = document.getElementById('cd-restart-label');
+    var skipLabelEl = document.getElementById('cd-skip-label');
+    var missedReviewEl = document.getElementById('cd-missed-review');
+    var missedReviewHeadingEl = document.getElementById('cd-missed-review-heading');
+    var missedListEl = document.getElementById('cd-missed-list');
+    var weakToExamBtn = document.getElementById('cd-weak-to-exam');
+
+    var CAT_ES = {
+      'AMERICAN GOVERNMENT': 'GOBIERNO AMERICANO',
+      'AMERICAN HISTORY': 'HISTORIA AMERICANA',
+      'SYMBOLS AND HOLIDAYS': 'SÍMBOLOS Y DÍAS FESTIVOS',
+    };
+    var SUBCAT_ES = {
+      'A: PRINCIPLES OF AMERICAN GOVERNMENT': 'A: PRINCIPIOS DEL GOBIERNO AMERICANO',
+      'B: SYSTEM OF GOVERNMENT': 'B: SISTEMA DE GOBIERNO',
+      'C: RIGHTS AND RESPONSIBILITIES': 'C: DERECHOS Y RESPONSABILIDADES',
+      'A: COLONIAL PERIOD AND INDEPENDENCE': 'A: PERÍODO COLONIAL E INDEPENDENCIA',
+      'B: 1800S': 'B: SIGLO XIX (1800s)',
+      'C: RECENT AMERICAN HISTORY AND OTHER IMPORTANT HISTORICAL INFORMATION': 'C: HISTORIA AMERICANA RECIENTE',
+      'A: SYMBOLS': 'A: SÍMBOLOS',
+      'B: HOLIDAYS': 'B: DÍAS FESTIVOS',
+    };
+
+    function localizeCategory(cat, es) {
+      if (!es) return cat || '';
+      var key = String(cat || '').trim().toUpperCase();
+      return CAT_ES[key] || cat || '';
+    }
+
+    function localizeSubcategory(subcat, es) {
+      if (!es) return subcat || '';
+      var key = String(subcat || '').trim().toUpperCase();
+      return SUBCAT_ES[key] || subcat || '';
+    }
+
+    // Prime voice list early on Chrome/Safari
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.getVoices(); } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      var a = arr.slice();
+      for (var j = a.length - 1; j > 0; j--) {
+        var r = Math.floor(Math.random() * (j + 1));
+        var tmp = a[j];
+        a[j] = a[r];
+        a[r] = tmp;
+      }
+      return a;
+    }
+
+    function resolveAnswers(q, langKey) {
+      var st = stateByCode[activeState] || stateByCode.CA || STATES[0];
+      var isEs = langKey === 'es';
+      var stName = isEs ? (st.esName || st.name) : st.name;
+
+      if (!q.dynamicField) {
+        return {
+          items: isEs ? (q.acceptedAnswersEs || q.acceptedAnswers) : q.acceptedAnswers,
+          isDynamic: false,
+          showRepLookup: false,
+        };
+      }
+
+      var df = q.dynamicField;
+      if (df === 'us_senators') {
+        if (!st.isState || !st.senators || !st.senators.length) {
+          return {
+            items: [
+              isEs
+                ? 'Washington D. C. no tiene senadores federales en el Senado de EE. UU.'
+                : 'District of Columbia has no U.S. senators.',
+            ],
+            isDynamic: true,
+            showRepLookup: false,
+          };
+        }
+        return {
+          items: st.senators.map(function (sen) {
+            return sen + ' (' + stName + ')';
+          }),
+          isDynamic: true,
+          showRepLookup: false,
+        };
+      }
+
+      if (df === 'us_representative') {
+        var repLines = !st.isState
+          ? [
+              isEs
+                ? 'Washington D. C. tiene una delegada sin voto (Eleanor Holmes Norton); también se acepta indicar que D. C. no tiene representantes con derecho a voto.'
+                : 'D.C. residents may name their nonvoting Delegate (Eleanor Holmes Norton) or state that D.C. has no voting representatives.',
+            ]
+          : [
+              isEs
+                ? 'Varía según su distrito congresional en ' + stName + ' (verifique por código postal en House.gov).'
+                : 'Varies by your congressional district in ' + stName + ' (verify by ZIP code on House.gov below).',
+            ];
+        return { items: repLines, isDynamic: true, showRepLookup: true };
+      }
+
+      if (df === 'speaker_of_house') {
+        return {
+          items: FEDERAL.speakerAnswers || ['Mike Johnson', 'Johnson'],
+          isDynamic: true,
+          showRepLookup: false,
+        };
+      }
+
+      if (df === 'president') {
+        return {
+          items: FEDERAL.presidentAnswers || ['Donald J. Trump', 'Donald Trump', 'Trump'],
+          isDynamic: true,
+          showRepLookup: false,
+        };
+      }
+
+      if (df === 'vice_president') {
+        return {
+          items: FEDERAL.vicePresidentAnswers || ['JD Vance', 'Vance'],
+          isDynamic: true,
+          showRepLookup: false,
+        };
+      }
+
+      if (df === 'chief_justice') {
+        return {
+          items: FEDERAL.chiefJusticeAnswers || ['John Roberts', 'John G. Roberts, Jr.', 'Roberts'],
+          isDynamic: true,
+          showRepLookup: false,
+        };
+      }
+
+      if (df === 'governor') {
+        if (!st.isState) {
+          return {
+            items: [
+              isEs
+                ? 'Washington D. C. no tiene gobernador.'
+                : 'District of Columbia does not have a governor.',
+            ],
+            isDynamic: true,
+            showRepLookup: false,
+          };
+        }
+        return {
+          items: [
+            st.governor + (st.governorParty ? ' (' + st.governorParty + ' · ' + stName + ')' : ' (' + stName + ')'),
+          ],
+          isDynamic: true,
+          showRepLookup: false,
+        };
+      }
+
+      if (df === 'state_capital') {
+        if (!st.isState || !st.capital) {
+          return {
+            items: [
+              isEs
+                ? 'Washington D. C. no es un estado y no tiene capital.'
+                : 'District of Columbia is not a state and does not have a capital.',
+            ],
+            isDynamic: true,
+            showRepLookup: false,
+          };
+        }
+        return {
+          items: [st.capital + ' (' + stName + ')'],
+          isDynamic: true,
+          showRepLookup: false,
+        };
+      }
+
+      return {
+        items: isEs ? (q.acceptedAnswersEs || q.acceptedAnswers) : q.acceptedAnswers,
+        isDynamic: false,
+        showRepLookup: false,
+      };
+    }
+
+    function pickBestVoice(voices, langCode) {
+      if (!voices || !voices.length) return null;
+      var isEs = langCode.toLowerCase().indexOf('es') === 0;
+      var preferredNames = isEs
+        ? ['paulina', 'google español de estados unidos', 'google espanol de estados unidos', 'google español', 'angelica', 'sabina', 'monica']
+        : ['samantha', 'google us english', 'aria', 'jenny', 'ava', 'allison'];
+
+      var best = null;
+      var bestScore = -1;
+      for (var v = 0; v < voices.length; v++) {
+        var voice = voices[v];
+        var vl = (voice.lang || '').toLowerCase().replace('_', '-');
+        var vn = (voice.name || '').toLowerCase();
+        var score = 0;
+
+        if (isEs) {
+          if (vl.indexOf('es') !== 0) continue;
+          if (vl === 'es-us' || vl === 'es-mx') score += 30;
+          else if (vl.indexOf('es-419') === 0) score += 20;
+          else score += 10;
+        } else {
+          if (vl.indexOf('en') !== 0) continue;
+          if (vl === 'en-us') score += 30;
+          else score += 10;
+        }
+
+        for (var p = 0; p < preferredNames.length; p++) {
+          if (vn.indexOf(preferredNames[p]) !== -1) {
+            score += 100 - p * 8;
+            break;
+          }
+        }
+        if (voice.localService) score += 2;
+        if (score > bestScore) {
+          bestScore = score;
+          best = voice;
+        }
+      }
+      return best;
+    }
+
+    function stopSpeech() {
+      speaking = false;
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (stopSpeakBtn) stopSpeakBtn.classList.add('hidden');
+      if (speakLabel) {
+        speakLabel.textContent = activeLang === 'es' ? 'Escuchar' : 'Listen';
+      }
+    }
+
+    function speakText(text, langCode) {
+      if (!('speechSynthesis' in window)) {
+        if (speechNoteEl) {
+          speechNoteEl.textContent =
+            activeLang === 'es'
+              ? 'Tu navegador no admite lectura de voz automática.'
+              : 'Voice read-aloud is not supported in this browser.';
+          speechNoteEl.classList.remove('hidden');
+        }
+        return;
+      }
+      stopSpeech();
+      if (speechNoteEl) speechNoteEl.classList.add('hidden');
+      var utter = new SpeechSynthesisUtterance(text);
+      utter.lang = langCode;
+      utter.rate = speechRate;
+      var voices = window.speechSynthesis.getVoices() || [];
+      var chosen = pickBestVoice(voices, langCode);
+      if (chosen) {
+        utter.voice = chosen;
+        if (chosen.lang) utter.lang = chosen.lang;
+      }
+      speaking = true;
+      if (stopSpeakBtn) stopSpeakBtn.classList.remove('hidden');
+      if (speakLabel) speakLabel.textContent = langCode.indexOf('es') === 0 ? 'Leyendo…' : 'Speaking…';
+      utter.onend = function () { stopSpeech(); };
+      utter.onerror = function () { stopSpeech(); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentQuestion() {
+      var cur = deck[idx];
+      if (!cur) return;
+      if (activeLang === 'es') speakText(cur.questionEs, 'es-US');
+      else speakText(cur.question, 'en-US');
+    }
+
+    function buildStateShareUrl() {
+      var base = window.location.origin + window.location.pathname;
+      var qs = '?state=' + encodeURIComponent(activeState);
+      if (activeLang !== 'en') qs += '&lang=' + encodeURIComponent(activeLang);
+      return base + qs;
+    }
+
+    function syncShareControls() {
+      var st = stateByCode[activeState] || stateByCode.CA || STATES[0];
+      var stName = activeLang === 'es' ? (st.esName || st.name) : st.name;
+      var url = buildStateShareUrl();
+      var es = activeLang === 'es';
+      var waMsg = es
+        ? 'Practica gratis las 128 preguntas oficiales de ciudadanía USCIS 2026 con los funcionarios de ' + stName + ' (' + activeState + '): ' + url
+        : 'Practice the free 2026 USCIS 128-question oral civics test with live ' + stName + ' (' + activeState + ') officials: ' + url;
+      if (waShareEl) {
+        waShareEl.setAttribute('href', 'https://wa.me/?text=' + encodeURIComponent(waMsg));
+      }
+      if (waLabelEl) waLabelEl.textContent = es ? 'Compartir por WhatsApp' : 'Share via WhatsApp';
+      if (shareCaptionEl) shareCaptionEl.textContent = es ? 'Estudia en familia o con amigos:' : 'Study with family or a friend:';
+      if (copyLinkLabel && copyLinkLabel.textContent.indexOf('✓') === -1) {
+        copyLinkLabel.textContent = es ? 'Copiar Enlace del Estado' : 'Copy State Drill Link';
+      }
+    }
+
+    function syncInterviewCountdown() {
+      if (!interviewLabel) return;
+      var es = activeLang === 'es';
+      if (interviewInput && interviewDateStr) interviewInput.value = interviewDateStr;
+
+      if (!interviewDateStr) {
+        interviewLabel.textContent = es ? 'Fecha entrevista' : 'Interview date';
+        if (interviewClear) interviewClear.classList.add('hidden');
+        return;
+      }
+
+      var parts = interviewDateStr.split('-');
+      if (parts.length !== 3) return;
+      var target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var diffDays = Math.ceil((target.getTime() - today.getTime()) / 86400000);
+
+      if (interviewClear) interviewClear.classList.remove('hidden');
+
+      if (diffDays > 0) {
+        var totalGoal = activeMode === 'senior6520' ? 20 : 128;
+        var remaining = Math.max(1, totalGoal - Math.min(masteredSet.size, totalGoal - 1));
+        var perDay = Math.max(1, Math.round(remaining / diffDays));
+        interviewLabel.textContent = es
+          ? diffDays + ' días para entrevista · ~' + perDay + ' preg./día'
+          : diffDays + (diffDays === 1 ? ' day' : ' days') + ' to interview · ~' + perDay + ' Qs/day';
+      } else if (diffDays === 0) {
+        interviewLabel.textContent = es ? '¡Entrevista hoy — éxito!' : 'Interview today — good luck!';
+      } else {
+        interviewLabel.textContent = es ? 'Entrevista pasada · Cambiar' : 'Interview passed · Update date';
+      }
+    }
+
+    function syncCounters() {
+      if (weakCountEl) weakCountEl.textContent = String(weakSet.size);
+      if (masteredNumEl) masteredNumEl.textContent = String(masteredSet.size);
+      syncInterviewCountdown();
+    }
+
+    function syncControlStyles() {
+      var es = activeLang === 'es';
+      var modeLabels = {
+        exam20: es ? ['20 Preg.', 'Examen 20 Preg.'] : ['20-Q', '20-Q Official Exam'],
+        senior6520: es ? ['65/20', '65/20 Mayores (20*)'] : ['65/20', '65/20 Senior (20*)'],
+        all128: es ? ['Las 128', 'Las 128 Preguntas'] : ['All 128', 'All 128 Drill'],
+        weak: es ? ['Difíciles', 'Tarjetas Difíciles'] : ['Weak', 'Weak Cards'],
+      };
+      root.querySelectorAll('.cd-mode-tab').forEach(function (btn) {
+        var modeKey = btn.getAttribute('data-cd-mode') || '';
+        var isAct = modeKey === activeMode;
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        btn.style.background = isAct ? 'var(--mf-ink)' : 'var(--mf-surface)';
+        btn.style.color = isAct ? '#FFFFFF' : 'var(--mf-ink)';
+        btn.style.borderColor = isAct ? 'var(--mf-ink)' : 'var(--mf-border)';
+        var pair = modeLabels[modeKey];
+        if (pair) {
+          var shortEl = btn.querySelector('[data-cd-mode-short]');
+          var fullEl = btn.querySelector('[data-cd-mode-full]');
+          if (shortEl) shortEl.textContent = pair[0];
+          if (fullEl) fullEl.textContent = pair[1];
+        }
+      });
+      if (masteredLabelEl) masteredLabelEl.textContent = es ? 'Dominadas: ' : 'Mastered: ';
+      if (stateLabelEl) stateLabelEl.textContent = es ? 'ESTADO' : 'STATE';
+      if (formatMcBtn) formatMcBtn.textContent = es ? '4 Opc.' : '4-Choice';
+
+      root.querySelectorAll('.cd-lang-btn').forEach(function (btn) {
+        var isAct = btn.getAttribute('data-cd-lang') === activeLang;
+        btn.style.background = isAct ? 'var(--mf-ink)' : 'transparent';
+        btn.style.color = isAct ? '#FFFFFF' : 'var(--mf-ink)';
+      });
+      root.querySelectorAll('.cd-format-btn').forEach(function (btn) {
+        var isAct = btn.getAttribute('data-cd-format') === activeFormat;
+        btn.style.background = isAct ? 'var(--mf-accent)' : 'transparent';
+        btn.style.color = isAct ? '#FFFFFF' : 'var(--mf-ink)';
+      });
+      root.querySelectorAll('.cd-speed-btn').forEach(function (btn) {
+        var isAct = Number(btn.getAttribute('data-cd-speed')) === speechRate;
+        btn.style.background = isAct ? 'var(--mf-ink)' : 'transparent';
+        btn.style.color = isAct ? '#FFFFFF' : 'var(--mf-ink)';
+      });
+
+      if (autoReadBtn) {
+        autoReadBtn.setAttribute('data-cd-autoread', autoRead ? '1' : '0');
+        autoReadBtn.setAttribute('aria-pressed', autoRead ? 'true' : 'false');
+        autoReadBtn.style.background = autoRead ? 'var(--mf-ink)' : 'var(--mf-surface)';
+        autoReadBtn.style.color = autoRead ? '#FFFFFF' : 'var(--mf-ink)';
+        autoReadBtn.style.borderColor = autoRead ? 'var(--mf-ink)' : 'var(--mf-border)';
+      }
+      if (autoReadLabel) autoReadLabel.textContent = es ? 'Auto-Leer' : 'Auto-Read';
+
+      if (catWrap) {
+        if (activeMode === 'all128') {
+          catWrap.classList.remove('hidden');
+          catWrap.classList.add('inline-flex');
+        } else {
+          catWrap.classList.add('hidden');
+          catWrap.classList.remove('inline-flex');
+        }
+      }
+      if (catSelect && catSelect.options && catSelect.options.length >= 4) {
+        catSelect.options[0].textContent = es ? 'Todas las Categorías (128)' : 'All Categories (128)';
+        catSelect.options[1].textContent = es ? 'Gobierno Americano (1–72)' : 'American Government (1–72)';
+        catSelect.options[2].textContent = es ? 'Historia Americana (73–118)' : 'American History (73–118)';
+        catSelect.options[3].textContent = es ? 'Símbolos y Festivos (119–128)' : 'Symbols & Holidays (119–128)';
+      }
+      if (orderToggle) {
+        orderToggle.textContent = shuffleAll128
+          ? (es ? 'Orden: Aleatorio' : 'Order: Shuffled')
+          : (es ? 'Orden: #1–128' : 'Order: #1–128');
+      }
+
+      if (stateSelect) stateSelect.value = activeState;
+      var st = stateByCode[activeState];
+      if (stateBannerEl && st) {
+        stateBannerEl.innerHTML =
+          (es ? 'Funcionarios 2026: ' : '2026 Officials: ') +
+          '<strong style="color:var(--mf-ink)">' + st.code + '</strong> · ' +
+          (st.isState ? st.governor + ' / ' + st.capital : (es ? 'Reglas Federales de D.C.' : 'D.C. Federal Rules'));
+      }
+
+      if (revealLabel) revealLabel.textContent = es ? 'Mostrar Respuesta Oficial' : 'Reveal Official Answer';
+      if (oralHintEl) {
+        oralHintEl.textContent = es
+          ? 'Responde en voz alta primero, como en la entrevista.'
+          : 'Say your answer aloud first, like the USCIS oral interview.';
+      }
+      if (btnKnewLabel) btnKnewLabel.textContent = es ? 'La Sabía' : 'I Knew It';
+      if (btnMissedLabel) btnMissedLabel.textContent = es ? 'Necesito Practicar' : 'Needs Practice';
+      if (speakLabel && !speaking) speakLabel.textContent = es ? 'Escuchar' : 'Listen';
+      if (stopSpeakBtn) stopSpeakBtn.textContent = es ? '■ Detener' : '■ Stop';
+      if (speakAltBtn) {
+        if (activeLang === 'both') speakAltBtn.classList.remove('hidden');
+        else speakAltBtn.classList.add('hidden');
+      }
+      if (answerHeadingEl) {
+        answerHeadingEl.textContent = es
+          ? 'Respuestas Oficiales Aceptadas por USCIS'
+          : 'Official Accepted USCIS Answers';
+      }
+      if (dynSourceBadge) {
+        dynSourceBadge.textContent = es
+          ? 'Actualizado 119.º Congreso · 2026'
+          : 'Updated 119th Congress · 2026';
+      }
+      if (repLookupTextEl) {
+        repLookupTextEl.textContent = es
+          ? 'Tu representante de EE. UU. depende de tu código postal residencial exacto. '
+          : 'Your U.S. Representative depends on your exact residential ZIP code. ';
+      }
+      if (repLookupLinkEl) {
+        repLookupLinkEl.textContent = es
+          ? 'Buscar tu representante en House.gov →'
+          : 'Look up your Representative on House.gov →';
+      }
+      if (mcNextBtn) {
+        mcNextBtn.textContent = es ? 'Siguiente Pregunta →' : 'Next Question →';
+      }
+      if (restartLabelEl) restartLabelEl.textContent = es ? 'Nuevo Examen' : 'New Set';
+      if (skipLabelEl) skipLabelEl.textContent = es ? 'Saltar →' : 'Skip →';
+
+      if (weakEmptyKickerEl) weakEmptyKickerEl.textContent = es ? 'Sin Tarjetas Difíciles Guardadas' : 'No Weak Cards Saved Yet';
+      if (weakEmptyTitleEl) weakEmptyTitleEl.textContent = es ? 'Tu mazo de tarjetas difíciles está vacío.' : 'Your weak-card deck is currently clear.';
+      if (weakEmptyDescEl) {
+        weakEmptyDescEl.textContent = es
+          ? 'Cualquier pregunta que marques como "Necesito Practicar" o falles en 4 Opciones se guarda aquí automáticamente.'
+          : 'Any question you mark as "Needs Practice" or miss in Multiple Choice is automatically saved here for focused review.';
+      }
+      if (weakToExamBtn) weakToExamBtn.textContent = es ? 'Iniciar Examen Oficial de 20 Preguntas →' : 'Start 20-Question Official Exam →';
+      if (doneRetryBtn) doneRetryBtn.textContent = es ? '↻ Nuevo Examen Mezclado' : '↻ Start New Shuffled Test';
+      if (doneDrillMissedBtn) doneDrillMissedBtn.textContent = es ? 'Repasar Solo Preguntas Falladas' : 'Drill Missed Questions Only';
+      if (doneSharePngBtn) doneSharePngBtn.textContent = es ? '⬇ Guardar Resultado PNG 1080×1080' : '⬇ Save 1080×1080 Result PNG';
+      if (doneEmailKickerEl) doneEmailKickerEl.textContent = es ? 'GRATIS · ENLACE EN 1 CLIC' : 'FREE · 1-CLICK RESUME LINK';
+      if (missedReviewHeadingEl) missedReviewHeadingEl.textContent = es ? 'Preguntas Para Repasar de Esta Sesión' : 'Questions to Review From This Session';
+
+      syncShareControls();
+      syncInterviewCountdown();
+    }
+
+    function buildDeck() {
+      stopSpeech();
+      idx = 0;
+      correct = 0;
+      wrong = 0;
+      sessionMissed = [];
+
+      if (activeMode === 'exam20') {
+        deck = shuffle(QUESTIONS).slice(0, 20);
+      } else if (activeMode === 'senior6520') {
+        var seniors = QUESTIONS.filter(function (q) { return q.is6520; });
+        deck = shuffle(seniors).slice(0, 10);
+      } else if (activeMode === 'weak') {
+        var weakArr = QUESTIONS.filter(function (q) { return weakSet.has(q.number); });
+        deck = shuffle(weakArr);
+      } else {
+        var filtered = QUESTIONS.filter(function (q) {
+          return activeCat === 'ALL' || q.category === activeCat;
+        });
+        deck = shuffleAll128 ? shuffle(filtered) : filtered;
+      }
+
+      if (doneEl) doneEl.classList.add('hidden');
+      if (activeMode === 'weak' && deck.length === 0) {
+        if (stageEl) stageEl.classList.add('hidden');
+        if (weakEmptyEl) weakEmptyEl.classList.remove('hidden');
+        updateProgressHeader();
+        return;
+      }
+      if (weakEmptyEl) weakEmptyEl.classList.add('hidden');
+      if (stageEl) stageEl.classList.remove('hidden');
+      renderCurrent();
+    }
+
+    function updateProgressHeader() {
+      var total = deck.length || 1;
+      var shownPos = Math.min(idx + 1, total);
+      if (counterPillEl) counterPillEl.textContent = 'Q ' + shownPos + ' / ' + total;
+      if (correctCountEl) correctCountEl.textContent = String(correct);
+      if (wrongCountEl) wrongCountEl.textContent = String(wrong);
+
+      var pct = Math.min(100, Math.round(((correct + wrong) / total) * 100));
+      if (progressFillEl) progressFillEl.style.width = Math.max(4, pct) + '%';
+
+      if (ruleLabelEl) {
+        var es = activeLang === 'es';
+        if (activeMode === 'exam20') {
+          ruleLabelEl.textContent = es
+            ? 'Regla Oct 2025: Aprueba 12/20 · 9 errores detiene'
+            : 'Oct 2025 Rule: Pass 12/20 · Stops at 9 missed';
+        } else if (activeMode === 'senior6520') {
+          ruleLabelEl.textContent = es
+            ? 'Exención 65/20: 10 de 20* · Aprueba con 6/10'
+            : '65/20 Senior Rule: 10 from 20* · Pass at 6/10';
+        } else if (activeMode === 'weak') {
+          ruleLabelEl.textContent = es
+            ? 'Tarjetas Difíciles (' + deck.length + ' guardadas)'
+            : 'Weak-Card Review (' + deck.length + ' saved)';
+        } else {
+          ruleLabelEl.textContent = es
+            ? 'Banco 2025/2026 (' + deck.length + ' preguntas)'
+            : 'Full 2025/2026 Bank (' + deck.length + ' questions)';
+        }
+      }
+    }
+
+    function stripDisplayParen(str) {
+      return String(str || '').replace(/\s*\([^)]*\)\s*$/g, '').trim();
+    }
+
+    function countWords(str) {
+      var s = String(str || '').trim();
+      return s ? s.split(/\s+/).length : 0;
+    }
+
+    function classifyAnswerType(ans, qText) {
+      var raw = String(ans || '').trim();
+      var q = String(qText || '').trim();
+      var lower = raw.toLowerCase();
+      var qLower = q.toLowerCase();
+      var noParen = raw.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+      var words = countWords(raw);
+
+      // 1. Year or exact calendar date with year
+      if (/^\d{4}$/.test(raw)) return 'year';
+      if (
+        /(january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre).*\b(1[6-9]\d{2}|20\d{2})\b/i.test(raw) ||
+        (/^(when |¿cu[aá]ndo )/i.test(qLower) && /\b(1[6-9]\d{2}|20\d{2})\b/.test(raw) && !/war of 1812|guerra de 1812/i.test(lower))
+      ) {
+        return 'year';
+      }
+
+      // 2. Numeric count, duration, or age (EN & ES)
+      if (
+        !/amendment|enmienda|1[6-9]\d{2}|20\d{2}/i.test(lower) &&
+        words <= 7 &&
+        (
+          /^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|eighteen|twenty|twenty-seven|fifty|one hundred|four hundred|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|dieciocho|veinte|veintisiete|cincuenta|cien|cuatrocientos|\d+)\b/i.test(raw) &&
+          (/\(\d+\)/.test(raw) || /^\d+(\s+(years?|a[ñn]os?))?$/i.test(raw) || /\b(years?|a[ñn]os?)\b/i.test(lower))
+        )
+      ) {
+        return 'number';
+      }
+
+      // 3. Holiday or Month (exclude full-sentence definitions like "A holiday to honor...")
+      if (
+        words <= 5 &&
+        !/^(a holiday to|un d[ií]a festivo para)\b/i.test(lower) &&
+        /\b(january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|new year|martin luther king, jr\. day|presidents day|memorial day|juneteenth|independence day|labor day|columbus day|veterans day|thanksgiving|christmas|a[ñn]o nuevo|d[ií]a de (los |la |las |del )?(veteranos|ca[ií]dos|independencia|trabajo|acci[oó]n de gracias|presidentes|raza|martin luther king)|navidad)\b/i.test(lower)
+      ) {
+        return 'holiday_month';
+      }
+
+      // 4. Founding documents & Constitutional Amendments (short names only)
+      var unquotedLower = lower.replace(/^[“”"'(]+/, '');
+      if (
+        words <= 7 &&
+        !/^(it |they |be born|nacer|dice que|ayudaron|apoyaron|est[aá]|establece|because of|debido a|writer of|autor de|father of|padre de|defend|defender|freed|liber[oó]|signed|firm[oó])/i.test(unquotedLower) &&
+        /\b(constitution|constituci[oó]n|bill of rights|carta de derechos|declaration of independence|declaraci[oó]n de independencia|federalist papers|documentos federalistas|anti-federalist|articles of confederation|art[ií]culos de la confederaci[oó]n|mayflower compact|pacto del mayflower|emancipation proclamation|proclamaci[oó]n de emancipaci[oó]n|amendment|enmienda)\b/i.test(lower)
+      ) {
+        return 'document';
+      }
+
+      // 5. Places: states, capitals, territories, oceans, rivers, countries
+      if (
+        words <= 5 &&
+        (/(washington,\s*d\.c\.|d\.c\.)/i.test(lower) ||
+          /\b(new york|nueva york|california|new hampshire|nuevo hampshire|massachusetts|rhode island|connecticut|new jersey|nueva jersey|pennsylvania|pensilvania|delaware|maryland|virginia|north carolina|south carolina|carolina del|georgia|louisiana|luisiana|canada|canad[aá]|mexico|m[eé]xico|atlantic ocean|pacific ocean|puerto rico|liberty island|isla de la libertad|soviet union|uni[oó]n sovi[eé]tica|ussr|urss|russia|rusia|texas|florida|sacramento|austin|albany|tallahassee|boston|philadelphia)\b/i.test(lower)) &&
+        !/\b(war|guerra|battle|batalla|compromise|compromiso|massacre|masacre|tea party|terrorist|terroristas|statute|estatuto)\b/i.test(lower)
+      ) {
+        return 'place';
+      }
+
+      // 6. Person: proper human names (2-4 capitalized words, or "(First) Last", no civic verbs/articles)
+      var personCandidate = noParen.replace(/,\s*Jr\.?$/i, '').trim();
+      var pTokens = personCandidate ? personCandidate.split(/\s+/) : [];
+      var startsBad = /^(the|to|it|by|a|an|for|in|of|so|because|el|la|los|las|un|una|para|en|por|porque|dice|todos|forma|escribe|firma|veta|revisa|libera|luch[oó]|trabaj[oó])\b/i.test(personCandidate);
+      var nonPersonTerms = /\b(court|corte|branch|rama|congress|congreso|senate|senado|house|c[aá]mara|president|presidente|vice|governor|gobernador|attorney|fiscal|secretary|secretario|war|guerra|battle|batalla|revolution|revoluci[oó]n|freedom|libertad|rights|derechos|citizens?|ciudadanos?|americans?|americanos?|indians?|indios|africans?|africanos|states?|estados?|federal|supreme|suprema|executive|ejecutiva|legislative|legislativa|judicial|republic|rep[uú]blica|capitalism|capitalismo|communism|comunismo|democracy|democracia|taxes|impuestos|star-spangled|apache|navajo|cherokee|light bulb|bombilla|pearl harbor|great crash|gran crac|great depression|gran depresi[oó]n|varies|var[ií]a|district of columbia|washington d\.|hampshire|island|isla)\b/i;
+
+      if (
+        !startsBad &&
+        !nonPersonTerms.test(lower) &&
+        (
+          /^\([A-Z][a-z]+\)\s+[A-Z][a-z]+/.test(raw) ||
+          (pTokens.length >= 2 && pTokens.length <= 4 && pTokens.every(function (t) { return /^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ.'-]*$/.test(t); }))
+        )
+      ) {
+        return 'person';
+      }
+
+      return 'phrase';
+    }
+
+    var MC_FALLBACKS = {
+      en: {
+        year: ['1776', '1787', '1789', '1803', '1865', '1870', '1920', '1929', '1945'],
+        date: ['September 17, 1787', 'April 19, 1775', 'March 4, 1789', 'December 15, 1791', 'June 14, 1777'],
+        number: ['Two (2)', 'Four (4)', 'Five (5)', 'Six (6)', 'Nine (9)', 'Thirteen (13)', 'Twenty-seven (27)', 'Fifty (50)', 'One hundred (100)', 'Four hundred thirty-five (435)'],
+        duration: ['Two (2) years', 'Four (4) years', 'Six (6) years', 'Eight (8) years', 'Ten (10) years'],
+        holiday_month: ['Flag Day', 'Valentine’s Day', 'Mother’s Day', 'Father’s Day', 'Arbor Day', 'Halloween', 'Memorial Day', 'Veterans Day', 'Independence Day', 'Thanksgiving Day', 'Labor Day'],
+        person: ['George Washington', 'Thomas Jefferson', 'James Madison', 'Alexander Hamilton', 'Benjamin Franklin', 'Abraham Lincoln', 'Franklin Roosevelt', 'Dwight Eisenhower', 'Susan B. Anthony', 'John Jay', 'John Roberts', 'Mike Johnson', 'Donald J. Trump', 'JD Vance'],
+        place: ['Washington, D.C.', 'New York (Harbor)', 'Louisiana Territory', 'Philadelphia, Pennsylvania', 'Boston, Massachusetts', 'Virginia', 'California', 'Puerto Rico', 'Canada', 'Mexico'],
+        document: ['(U.S.) Constitution', 'Declaration of Independence', 'Bill of Rights', 'Articles of Confederation', 'Federalist Papers', 'Mayflower Compact', '14th Amendment', '19th Amendment', '10th Amendment', '22nd Amendment'],
+      },
+      es: {
+        year: ['1776', '1787', '1789', '1803', '1865', '1870', '1920', '1929', '1945'],
+        date: ['El 17 de septiembre de 1787', 'El 19 de abril de 1775', 'El 4 de marzo de 1789', 'El 15 de diciembre de 1791', 'El 14 de junio de 1777'],
+        number: ['Dos (2)', 'Cuatro (4)', 'Cinco (5)', 'Seis (6)', 'Nueve (9)', 'Trece (13)', 'Veintisiete (27)', 'Cincuenta (50)', 'Cien (100)', 'Cuatrocientos treinta y cinco (435)'],
+        duration: ['Dos (2) años', 'Cuatro (4) años', 'Seis (6) años', 'Ocho (8) años', 'Diez (10) años'],
+        holiday_month: ['Día de la Bandera', 'Día de San Valentín', 'Día de las Madres', 'Día del Padre', 'Halloween', 'Día del Árbol', 'Día de los Caídos (Memorial Day)', 'Día de los Veteranos', 'Día de la Independencia', 'Día de Acción de Gracias'],
+        person: ['George Washington', 'Thomas Jefferson', 'James Madison', 'Alexander Hamilton', 'Benjamin Franklin', 'Abraham Lincoln', 'Franklin Roosevelt', 'Dwight Eisenhower', 'Susan B. Anthony', 'John Jay', 'John Roberts', 'Mike Johnson', 'Donald J. Trump', 'JD Vance'],
+        place: ['Washington, D.C.', 'Nueva York (Puerto)', 'El territorio de Luisiana', 'Filadelfia, Pensilvania', 'Boston, Massachusetts', 'Virginia', 'California', 'Puerto Rico', 'Canadá', 'México'],
+        document: ['La Constitución (de los EE. UU.)', 'La Declaración de Independencia', 'La Carta de Derechos', 'Los Artículos de la Confederación', 'Los Documentos Federalistas', 'El Pacto del Mayflower', 'La 14.ª enmienda', 'La 19.ª enmienda', 'La Décima Enmienda'],
+      },
+    };
+
+    function formatMcChoiceText(q, rawText) {
+      if (q && (q.dynamicField === 'us_senators' || q.dynamicField === 'governor' || q.dynamicField === 'state_capital')) {
+        if (!/district of columbia|washington d\. c\.|var[ií]a|varies/i.test(rawText)) {
+          return stripDisplayParen(rawText);
+        }
+      }
+      return String(rawText || '').trim();
+    }
+
+    function buildMcChoices(curQ, primaryLang) {
+      var isEs = primaryLang === 'es';
+      var fb = isEs ? MC_FALLBACKS.es : MC_FALLBACKS.en;
+      var correctResolved = resolveAnswers(curQ, primaryLang);
+      var rawCorrect = correctResolved.items[0] || '';
+      var correctText = formatMcChoiceText(curQ, rawCorrect);
+      var curQText = isEs ? curQ.questionEs : curQ.question;
+
+      // Classify target answer shape (dynamic official fields override cleanly)
+      var targetType = classifyAnswerType(correctText, curQText);
+      if (curQ.dynamicField === 'us_senators' || curQ.dynamicField === 'governor' || curQ.dynamicField === 'speaker_of_house' || curQ.dynamicField === 'president' || curQ.dynamicField === 'vice_president' || curQ.dynamicField === 'chief_justice') {
+        if (!/district of columbia|washington d\. c\./i.test(correctText)) targetType = 'person';
+      } else if (curQ.dynamicField === 'state_capital') {
+        if (!/district of columbia|washington d\. c\./i.test(correctText)) targetType = 'place';
+      }
+
+      var isDuration = targetType === 'number' && /\b(years?|a[ñn]os?)\b/i.test(correctText);
+      var isFullDate = targetType === 'year' && !/^\d{4}$/.test(correctText) && /(january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/i.test(correctText);
+      var targetWords = countWords(correctText);
+
+      // Build blocked set from ALL accepted answers of current question (both raw and stripped)
+      var blocked = {};
+      function markBlocked(str) {
+        var s = String(str || '').trim().toLowerCase();
+        if (!s) return;
+        blocked[s] = true;
+        var stripped = s.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+        if (stripped) blocked[stripped] = true;
+      }
+      markBlocked(correctText);
+      (correctResolved.items || []).forEach(markBlocked);
+      (isEs ? (curQ.acceptedAnswersEs || []) : (curQ.acceptedAnswers || [])).forEach(markBlocked);
+
+      var choices = [{ text: correctText, isCorrect: true }];
+      function tryAdd(cand) {
+        var clean = String(cand || '').trim();
+        if (!clean) return false;
+        var key = clean.toLowerCase();
+        var stripped = key.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+        if (blocked[key] || (stripped && blocked[stripped])) return false;
+        blocked[key] = true;
+        if (stripped) blocked[stripped] = true;
+        choices.push({ text: clean, isCorrect: false });
+        return true;
+      }
+
+      // Special high-realism pools for dynamic state/official questions
+      if (curQ.dynamicField === 'state_capital' && targetType === 'place') {
+        var otherCaps = shuffle(STATES.filter(function (s) { return s.isState && s.code !== activeState && s.capital; }));
+        for (var c = 0; c < otherCaps.length && choices.length < 4; c++) tryAdd(otherCaps[c].capital);
+      } else if (curQ.dynamicField === 'governor' && targetType === 'person') {
+        var otherGovs = shuffle(STATES.filter(function (s) { return s.isState && s.code !== activeState && s.governor; }));
+        for (var g = 0; g < otherGovs.length && choices.length < 4; g++) tryAdd(otherGovs[g].governor);
+      } else if (curQ.dynamicField === 'us_senators' && targetType === 'person') {
+        var otherSens = shuffle(STATES.filter(function (s) { return s.isState && s.code !== activeState && s.senators && s.senators.length; }));
+        for (var sn = 0; sn < otherSens.length && choices.length < 4; sn++) tryAdd(otherSens[sn].senators[0]);
+      }
+
+      // Tier 1: Draw candidates from OTHER questions with the EXACT SAME answerType
+      var sameTypeSameCat = [];
+      var sameTypeOtherCat = [];
+      for (var qIdx = 0; qIdx < QUESTIONS.length; qIdx++) {
+        var item = QUESTIONS[qIdx];
+        if (item.number === curQ.number) continue;
+        if (item.dynamicField === 'us_representative') continue;
+        var itemRes = resolveAnswers(item, primaryLang);
+        var itemRaw = itemRes.items[0] || '';
+        var itemText = formatMcChoiceText(item, itemRaw);
+        if (!itemText) continue;
+        var itemQText = isEs ? item.questionEs : item.question;
+        var itemType = classifyAnswerType(itemText, itemQText);
+        if (item.dynamicField === 'us_senators' || item.dynamicField === 'governor' || item.dynamicField === 'speaker_of_house' || item.dynamicField === 'president' || item.dynamicField === 'vice_president' || item.dynamicField === 'chief_justice') {
+          if (!/district of columbia|washington d\. c\./i.test(itemText)) itemType = 'person';
+        } else if (item.dynamicField === 'state_capital') {
+          if (!/district of columbia|washington d\. c\./i.test(itemText)) itemType = 'place';
+        }
+        if (itemType !== targetType) continue;
+        if (targetType === 'number') {
+          var candIsDur = /\b(years?|a[ñn]os?)\b/i.test(itemText);
+          if (candIsDur !== isDuration) continue;
+        }
+        if (targetType === 'year') {
+          var candIsPureYear = /^\d{4}$/.test(itemText);
+          var targetIsPureYear = /^\d{4}$/.test(correctText);
+          if (targetIsPureYear && !candIsPureYear) continue;
+          if (isFullDate && !/(january|february|march|april|may|june|july|august|september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/i.test(itemText)) continue;
+        }
+        var entry = { text: itemText, wordDiff: Math.abs(countWords(itemText) - targetWords), rnd: Math.random() };
+        if (item.category === curQ.category) sameTypeSameCat.push(entry);
+        else sameTypeOtherCat.push(entry);
+      }
+
+      if (targetType === 'phrase') {
+        sameTypeSameCat.sort(function (a, b) {
+          var d = a.wordDiff - b.wordDiff;
+          return Math.abs(d) <= 2 ? a.rnd - b.rnd : d;
+        });
+        sameTypeOtherCat.sort(function (a, b) {
+          var d = a.wordDiff - b.wordDiff;
+          return Math.abs(d) <= 2 ? a.rnd - b.rnd : d;
+        });
+      } else {
+        sameTypeSameCat = shuffle(sameTypeSameCat);
+        sameTypeOtherCat = shuffle(sameTypeOtherCat);
+      }
+
+      for (var i1 = 0; i1 < sameTypeSameCat.length && choices.length < 4; i1++) {
+        tryAdd(sameTypeSameCat[i1].text);
+      }
+      for (var i2 = 0; i2 < sameTypeOtherCat.length && choices.length < 4; i2++) {
+        tryAdd(sameTypeOtherCat[i2].text);
+      }
+
+      // Tier 2: Curated EN/ES civics fallback pools for exact-shape types
+      var fbKey = targetType;
+      if (targetType === 'number' && isDuration) fbKey = 'duration';
+      else if (targetType === 'year' && isFullDate) fbKey = 'date';
+      if (choices.length < 4 && fb[fbKey]) {
+        var fbList = shuffle(fb[fbKey]);
+        for (var f = 0; f < fbList.length && choices.length < 4; f++) {
+          tryAdd(fbList[f]);
+        }
+      }
+
+      // Final safety net: similar-length same-category phrases if still < 4
+      if (choices.length < 4) {
+        var safety = shuffle(QUESTIONS.filter(function (q) { return q.number !== curQ.number && q.category === curQ.category; }));
+        for (var sIdx = 0; sIdx < safety.length && choices.length < 4; sIdx++) {
+          tryAdd(formatMcChoiceText(safety[sIdx], resolveAnswers(safety[sIdx], primaryLang).items[0] || ''));
+        }
+      }
+
+      return shuffle(choices);
+    }
+
+    function renderAnswerContent(curQ) {
+      var primaryLang = activeLang === 'es' ? 'es' : 'en';
+      var resPrimary = resolveAnswers(curQ, primaryLang);
+
+      if (answerListEl) {
+        answerListEl.innerHTML = '';
+        resPrimary.items.forEach(function (ans) {
+          var li = document.createElement('li');
+          li.textContent = ans;
+          answerListEl.appendChild(li);
+        });
+      }
+
+      if (dynSourceBadge) {
+        if (resPrimary.isDynamic) dynSourceBadge.classList.remove('hidden');
+        else dynSourceBadge.classList.add('hidden');
+      }
+
+      if (repLookupEl) {
+        if (resPrimary.showRepLookup) repLookupEl.classList.remove('hidden');
+        else repLookupEl.classList.add('hidden');
+      }
+
+      // Render Officer Tip if available for this question
+      var tip = TIPS[curQ.number] || TIPS[String(curQ.number)];
+      if (officerTipEl && officerTipText) {
+        if (tip) {
+          if (officerTipLabel) {
+            officerTipLabel.textContent = activeLang === 'es' ? '★ Consejo de Entrevista' : '★ Officer Tip';
+          }
+          officerTipText.textContent = activeLang === 'es' ? tip.es : tip.en;
+          if (officerTipEs) {
+            if (activeLang === 'both' && tip.es) {
+              officerTipEs.textContent = tip.es;
+              officerTipEs.classList.remove('hidden');
+            } else {
+              officerTipEs.classList.add('hidden');
+            }
+          }
+          officerTipEl.classList.remove('hidden');
+        } else {
+          officerTipEl.classList.add('hidden');
+        }
+      }
+
+      if (answerAltWrap && answerAltList) {
+        if (activeLang === 'both') {
+          var resEs = resolveAnswers(curQ, 'es');
+          answerAltList.innerHTML = '';
+          resEs.items.forEach(function (ans) {
+            var li = document.createElement('li');
+            li.textContent = ans;
+            answerAltList.appendChild(li);
+          });
+          answerAltWrap.classList.remove('hidden');
+        } else {
+          answerAltWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderCurrent() {
+      stopSpeech();
+      var cur = deck[idx];
+      if (!cur) {
+        finishSession('complete');
+        return;
+      }
+
+      revealed = false;
+      mcAnswered = false;
+      updateProgressHeader();
+
+      var es = activeLang === 'es';
+      if (qNumEl) qNumEl.textContent = 'Q#' + String(cur.number).padStart(3, '0');
+      if (qCatEl) qCatEl.textContent = localizeCategory(cur.category, es);
+      if (qSubcatEl) qSubcatEl.textContent = localizeSubcategory(cur.subcategory, es);
+
+      if (q6520El) {
+        if (cur.is6520) q6520El.classList.remove('hidden');
+        else q6520El.classList.add('hidden');
+      }
+
+      if (qDynEl) {
+        if (cur.dynamicField) {
+          qDynEl.textContent = (es ? '2026 EN VIVO · ' : '2026 LIVE · ') + activeState;
+          qDynEl.classList.remove('hidden');
+        } else {
+          qDynEl.classList.add('hidden');
+        }
+      }
+
+      if (qPrimaryEl) {
+        qPrimaryEl.textContent = activeLang === 'es' ? cur.questionEs : cur.question;
+      }
+      if (qSecondaryEl) {
+        if (activeLang === 'both') {
+          qSecondaryEl.textContent = cur.questionEs;
+          qSecondaryEl.classList.remove('hidden');
+        } else {
+          qSecondaryEl.classList.add('hidden');
+        }
+      }
+
+      renderAnswerContent(cur);
+      if (answerBoxEl) answerBoxEl.classList.add('hidden');
+
+      if (activeFormat === 'mc') {
+        if (oralPromptEl) oralPromptEl.classList.add('hidden');
+        if (gradeControlsEl) gradeControlsEl.classList.add('hidden');
+        if (mcNextWrap) mcNextWrap.classList.add('hidden');
+        if (mcOptionsEl) {
+          mcOptionsEl.classList.remove('hidden');
+          mcOptionsEl.innerHTML = '';
+          var primaryLang = activeLang === 'es' ? 'es' : 'en';
+          var choices = buildMcChoices(cur, primaryLang);
+          choices.forEach(function (ch, cIdx) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mf-card-interactive w-full text-left px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm font-medium cursor-pointer flex items-start gap-2.5';
+            var letter = String.fromCharCode(65 + cIdx);
+            var tag = document.createElement('span');
+            tag.className = 'font-mono text-xs font-bold px-1.5 py-0.5 rounded shrink-0';
+            tag.style.background = 'var(--mf-surface-alt)';
+            tag.style.color = 'var(--mf-ink)';
+            tag.textContent = letter;
+            var txt = document.createElement('span');
+            txt.textContent = ch.text;
+            btn.appendChild(tag);
+            btn.appendChild(txt);
+            btn.addEventListener('click', function () {
+              userInteracted = true;
+              if (mcAnswered) return;
+              mcAnswered = true;
+              Array.prototype.forEach.call(mcOptionsEl.children, function (el, k) {
+                var item = choices[k];
+                if (item.isCorrect) {
+                  el.style.borderColor = '#15803D';
+                  el.style.background = 'rgba(21,128,61,0.08)';
+                } else if (k === cIdx) {
+                  el.style.borderColor = '#9B1C1C';
+                  el.style.background = 'rgba(155,28,28,0.08)';
+                }
+              });
+              recordOutcome(cur, ch.isCorrect, false);
+              if (answerBoxEl) answerBoxEl.classList.remove('hidden');
+              if (mcNextWrap) mcNextWrap.classList.remove('hidden');
+              if (mcVerdictEl) {
+                mcVerdictEl.textContent = ch.isCorrect
+                  ? (activeLang === 'es' ? '✓ Respuesta correcta' : '✓ Correct')
+                  : (activeLang === 'es' ? '✗ Revisar respuesta oficial' : '✗ Review official answer');
+                mcVerdictEl.style.color = ch.isCorrect ? 'var(--mf-pass)' : 'var(--mf-accent)';
+              }
+            });
+            mcOptionsEl.appendChild(btn);
+          });
+        }
+      } else {
+        if (mcOptionsEl) mcOptionsEl.classList.add('hidden');
+        if (mcNextWrap) mcNextWrap.classList.add('hidden');
+        if (oralPromptEl) oralPromptEl.classList.remove('hidden');
+        if (gradeControlsEl) gradeControlsEl.classList.remove('hidden');
+      }
+
+      // Auto-Read Officer Mode: speak automatically when moving to a new question
+      if (autoRead && userInteracted) {
+        speakCurrentQuestion();
+      }
+    }
+
+    function checkEarlyStop() {
+      if (activeMode === 'exam20') {
+        if (correct >= 12) return 'pass';
+        if (wrong >= 9) return 'fail';
+      } else if (activeMode === 'senior6520') {
+        if (correct >= 6) return 'pass';
+        if (wrong >= 5) return 'fail';
+      }
+      return null;
+    }
+
+    function recordOutcome(cur, isCorrect, advanceImmediately) {
+      if (isCorrect) {
+        correct++;
+        masteredSet.add(cur.number);
+        weakSet.delete(cur.number);
+      } else {
+        wrong++;
+        weakSet.add(cur.number);
+        sessionMissed.push(cur);
+      }
+      writeLS('cd_mastered', Array.from(masteredSet));
+      writeLS('cd_weak', Array.from(weakSet));
+      syncCounters();
+      updateProgressHeader();
+
+      if (advanceImmediately) {
+        var stopStatus = checkEarlyStop();
+        if (stopStatus) {
+          finishSession(stopStatus);
+          return;
+        }
+        idx++;
+        if (idx >= deck.length) finishSession('complete');
+        else renderCurrent();
+      }
+    }
+
+    function hydrateDoneCheckout() {
+      var st = stateByCode[activeState] || stateByCode.CA || STATES[0];
+      var es = activeLang === 'es';
+      var stName = es ? (st.esName || st.name) : st.name;
+
+      if (donePackTitleEl) {
+        donePackTitleEl.textContent = es
+          ? 'Descarga las 128 Tarjetas Bilingües + Hoja de ' + stName + ' 2026 (PDF)'
+          : 'Download the Bilingual 128-Q Flashcards + ' + stName + "'s 2026 Cheat Sheet PDF";
+      }
+      if (donePackDescEl) {
+        donePackDescEl.textContent = es
+          ? 'Estudia sin internet antes de tu cita: 128 tarjetas EN + ES listas para imprimir, hoja 65/20* en letra grande y funcionarios 2026 verificados. Pago único, garantía de 14 días.'
+          : 'Study offline before interview day: print-ready EN + ES 128-Q deck, 65/20* large-print sheet, and verified 119th Congress state officials. Zero subscription, 14-day refund guarantee.';
+      }
+      if (doneEmailTitleEl) {
+        doneEmailTitleEl.textContent = es
+          ? 'Enviar Mis Preguntas Falladas y Hoja del Estado (Gratis)'
+          : 'Email My Missed Questions & State Sheet (Free)';
+      }
+      if (doneEmailDescEl) {
+        doneEmailDescEl.textContent = es
+          ? 'Recibe un enlace único por correo para retomar tu práctica de ' + stName + ' y tarjetas difíciles en tu teléfono. Sin suscripciones ni spam.'
+          : 'Send a one-time link to your inbox so you can reopen your ' + stName + ' drill and weak cards on your phone before your USCIS appointment. No spam or mailing list.';
+      }
+      if (doneEmailBtn && !doneEmailBtn.disabled) {
+        doneEmailBtn.textContent = es
+          ? 'Enviar Mis Preguntas Falladas y Hoja (Gratis)'
+          : 'Email My Missed Questions & State Sheet (Free)';
+      }
+      if (donePrintPackLink) {
+        donePrintPackLink.textContent = es
+          ? 'Ver muestras visuales / ingresar código →'
+          : 'Preview visual flashcards & enter unlock code →';
+      }
+
+      fetch('/api/config')
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (cfg) {
+          var url = String((cfg && (cfg.checkoutUrl || cfg.checkout_url || cfg.paymentUrl)) || '').trim();
+          var price = cfg && cfg.priceUsd ? '$' + Number(cfg.priceUsd).toFixed(2) : PRICE_DISPLAY;
+          if (donePriceKickerEl) {
+            donePriceKickerEl.textContent = (es ? 'PAGO ÚNICO · ' : 'ONE-TIME · ') + price + ' · PRINTABLE PDF';
+          }
+          if (doneCheckoutLabel) {
+            doneCheckoutLabel.textContent = es
+              ? 'Obtener Paquete Bilingüe 128-Q (' + price + ') →'
+              : 'Get Bilingual 128-Q Pack (' + price + ') →';
+          }
+          if (url && /^https:\/\//.test(url)) {
+            liveCheckoutUrl = url;
+            if (doneCheckoutBtn) {
+              doneCheckoutBtn.setAttribute('href', url);
+              doneCheckoutBtn.setAttribute('target', '_blank');
+              doneCheckoutBtn.setAttribute('rel', 'noopener noreferrer');
+            }
+          }
+        })
+        .catch(function () {});
+    }
+
+    function finishSession(outcome) {
+      stopSpeech();
+      if (stageEl) stageEl.classList.add('hidden');
+      if (weakEmptyEl) weakEmptyEl.classList.add('hidden');
+      if (doneEl) doneEl.classList.remove('hidden');
+
+      var asked = correct + wrong;
+      var es = activeLang === 'es';
+      var passed = false;
+
+      if (activeMode === 'exam20') {
+        passed = outcome === 'pass' || correct >= 12;
+      } else if (activeMode === 'senior6520') {
+        passed = outcome === 'pass' || correct >= 6;
+      } else {
+        passed = asked > 0 && correct / asked >= 0.6;
+      }
+
+      var scoreLabel = correct + ' / ' + asked;
+      if (scoreBadgeEl) {
+        scoreBadgeEl.textContent = scoreLabel;
+        scoreBadgeEl.style.color = passed ? 'var(--mf-pass)' : 'var(--mf-accent)';
+      }
+
+      if (doneKickerEl) {
+        if (passed) {
+          doneKickerEl.textContent = es ? 'APROBADO · UMBRAL OFICIAL USCIS' : 'PASSED · OFFICIAL USCIS THRESHOLD MET';
+          doneKickerEl.style.background = 'rgba(21,128,61,0.10)';
+          doneKickerEl.style.borderColor = 'rgba(21,128,61,0.35)';
+          doneKickerEl.style.color = 'var(--mf-pass)';
+        } else {
+          doneKickerEl.textContent = es ? 'NECESITA REPASO · REGLA DE PARADA' : 'REVIEW NEEDED · OFFICER STOPPING RULE';
+          doneKickerEl.style.background = 'rgba(155,28,28,0.09)';
+          doneKickerEl.style.borderColor = 'rgba(155,28,28,0.35)';
+          doneKickerEl.style.color = 'var(--mf-accent)';
+        }
+      }
+
+      if (resultTitleEl) {
+        if (activeMode === 'exam20') {
+          resultTitleEl.textContent = passed
+            ? (es ? '¡Aprobaste el Examen Oral de 20 Preguntas!' : 'Passed Official 20-Question Civics Exam')
+            : (es ? 'Se alcanzó el límite de 9 errores (Repasar)' : 'Reached 9 Missed — Keep Drilling Weak Cards');
+        } else if (activeMode === 'senior6520') {
+          resultTitleEl.textContent = passed
+            ? (es ? '¡Aprobaste el Examen 65/20 (6/10)!' : 'Passed 65/20 Senior Civics Exam (6/10)')
+            : (es ? 'Repasa las 20 preguntas 65/20 marcadas' : 'Review the 20* Senior Exemption Questions');
+        } else {
+          resultTitleEl.textContent = es ? 'Sesión de Práctica Completada' : 'Civics Drill Session Complete';
+        }
+      }
+
+      if (doneSummaryEl) {
+        if (activeMode === 'exam20') {
+          doneSummaryEl.textContent = passed
+            ? (es
+                ? 'Lograste 12 respuestas correctas en ' + asked + ' preguntas. En la entrevista real de USCIS (vigente desde el 20 de octubre de 2025), el oficial detiene la prueba aquí.'
+                : 'You reached 12 correct answers in ' + asked + ' questions. Under the Oct 20, 2025 USCIS rule, the interviewing officer stops the civics test immediately once you hit 12.')
+            : (es
+                ? 'Fallaste ' + wrong + ' preguntas. En el examen oficial 2025/2026 la entrevista se detiene al noveno error. Practica tus tarjetas difíciles y vuelve a intentarlo.'
+                : 'You missed ' + wrong + ' questions. Under the 2025/2026 USCIS rule, the exam ends at 9 misses. Every missed question has been saved to Weak Cards below.');
+        } else if (activeMode === 'senior6520') {
+          doneSummaryEl.textContent = passed
+            ? (es
+                ? 'Alcanzaste 6 aciertos en ' + asked + ' preguntas del banco oficial 65/20.'
+                : 'You hit the 6/10 passing mark in ' + asked + ' questions from the official 20* senior bank.')
+            : (es
+                ? 'Fallaste ' + wrong + ' de las preguntas 65/20. Repasa las tarjetas falladas abajo.'
+                : 'You missed ' + wrong + ' questions in the 65/20 bank. Drill your missed questions below.');
+        } else {
+          doneSummaryEl.textContent =
+            (es ? 'Dominaste ' : 'You answered ') + correct + ' / ' + asked +
+            (es ? ' correctamente en esta ronda.' : ' correctly in this drill run.');
+        }
+      }
+
+      if (doneEmailStatus) {
+        doneEmailStatus.classList.add('hidden');
+        doneEmailStatus.textContent = '';
+      }
+      hydrateDoneCheckout();
+
+      if (missedReviewEl && missedListEl && doneDrillMissedBtn) {
+        if (sessionMissed.length > 0) {
+          missedReviewEl.classList.remove('hidden');
+          doneDrillMissedBtn.classList.remove('hidden');
+          missedListEl.innerHTML = '';
+          sessionMissed.forEach(function (mq) {
+            var card = document.createElement('div');
+            card.className = 'p-3.5 border bg-white space-y-1';
+            card.style.borderColor = 'var(--mf-border)';
+            card.style.borderRadius = '6px';
+            var qLine = document.createElement('div');
+            qLine.className = 'text-xs sm:text-sm font-bold';
+            qLine.style.color = 'var(--mf-ink)';
+            qLine.textContent = 'Q#' + mq.number + ': ' + (es ? mq.questionEs : mq.question);
+            var aLine = document.createElement('div');
+            aLine.className = 'text-xs';
+            aLine.style.color = 'var(--mf-muted)';
+            aLine.textContent = '→ ' + resolveAnswers(mq, es ? 'es' : 'en').items.slice(0, 3).join(' · ');
+            card.appendChild(qLine);
+            card.appendChild(aLine);
+            missedListEl.appendChild(card);
+          });
+        } else {
+          missedReviewEl.classList.add('hidden');
+          doneDrillMissedBtn.classList.add('hidden');
+        }
+      }
+
+      // Emit tool_complete to /api/track (forwarded to PostHog)
+      try {
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            type: 'tool_complete',
+            path: window.location.pathname,
+            meta: activeMode + ':' + correct + '/' + asked,
+          }),
+        }).catch(function () {});
+      } catch (e) {}
+    }
+
+    // Event wiring
+    root.querySelectorAll('.cd-mode-tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        userInteracted = true;
+        activeMode = btn.getAttribute('data-cd-mode') || 'exam20';
+        syncControlStyles();
+        buildDeck();
+      });
+    });
+
+    root.querySelectorAll('.cd-lang-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        userInteracted = true;
+        activeLang = btn.getAttribute('data-cd-lang') || 'en';
+        syncControlStyles();
+        if (doneEl && doneEl.classList.contains('hidden')) renderCurrent();
+        else hydrateDoneCheckout();
+      });
+    });
+
+    root.querySelectorAll('.cd-format-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        userInteracted = true;
+        activeFormat = btn.getAttribute('data-cd-format') || 'oral';
+        syncControlStyles();
+        if (doneEl && doneEl.classList.contains('hidden')) renderCurrent();
+      });
+    });
+
+    root.querySelectorAll('.cd-speed-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        userInteracted = true;
+        speechRate = Number(btn.getAttribute('data-cd-speed')) || 1;
+        syncControlStyles();
+      });
+    });
+
+    if (autoReadBtn) {
+      autoReadBtn.addEventListener('click', function () {
+        userInteracted = true;
+        autoRead = !autoRead;
+        try { localStorage.setItem('cd_autoread', autoRead ? '1' : '0'); } catch (e) {}
+        syncControlStyles();
+        if (autoRead && doneEl && doneEl.classList.contains('hidden')) {
+          speakCurrentQuestion();
+        } else if (!autoRead) {
+          stopSpeech();
+        }
+      });
+    }
+
+    if (stateSelect) {
+      stateSelect.addEventListener('change', function () {
+        userInteracted = true;
+        activeState = stateSelect.value || 'CA';
+        try { localStorage.setItem('cd_state', activeState); } catch (e) {}
+        try {
+          root.dispatchEvent(new CustomEvent('cd-state-change', { bubbles: true, detail: { code: activeState } }));
+        } catch (e) {}
+        syncControlStyles();
+        if (doneEl && doneEl.classList.contains('hidden')) renderCurrent();
+        else hydrateDoneCheckout();
+      });
+    }
+
+    if (catSelect) {
+      catSelect.addEventListener('change', function () {
+        userInteracted = true;
+        activeCat = catSelect.value || 'ALL';
+        buildDeck();
+      });
+    }
+
+    if (orderToggle) {
+      orderToggle.addEventListener('click', function () {
+        userInteracted = true;
+        shuffleAll128 = !shuffleAll128;
+        var es = activeLang === 'es';
+        orderToggle.textContent = shuffleAll128
+          ? (es ? 'Orden: Aleatorio' : 'Order: Shuffled')
+          : (es ? 'Orden: #1–128' : 'Order: #1–128');
+        buildDeck();
+      });
+    }
+
+    if (speakBtn) {
+      speakBtn.addEventListener('click', function () {
+        userInteracted = true;
+        speakCurrentQuestion();
+      });
+    }
+
+    if (speakAltBtn) {
+      speakAltBtn.addEventListener('click', function () {
+        userInteracted = true;
+        var cur = deck[idx];
+        if (!cur) return;
+        speakText(cur.questionEs, 'es-US');
+      });
+    }
+
+    if (stopSpeakBtn) {
+      stopSpeakBtn.addEventListener('click', stopSpeech);
+    }
+
+    if (revealBtn) {
+      revealBtn.addEventListener('click', function () {
+        userInteracted = true;
+        revealed = true;
+        if (oralPromptEl) oralPromptEl.classList.add('hidden');
+        if (answerBoxEl) answerBoxEl.classList.remove('hidden');
+      });
+    }
+
+    if (btnKnew) {
+      btnKnew.addEventListener('click', function () {
+        userInteracted = true;
+        var cur = deck[idx];
+        if (!cur) return;
+        recordOutcome(cur, true, true);
+      });
+    }
+
+    if (btnMissed) {
+      btnMissed.addEventListener('click', function () {
+        userInteracted = true;
+        var cur = deck[idx];
+        if (!cur) return;
+        recordOutcome(cur, false, true);
+      });
+    }
+
+    if (mcNextBtn) {
+      mcNextBtn.addEventListener('click', function () {
+        userInteracted = true;
+        var stopStatus = checkEarlyStop();
+        if (stopStatus) {
+          finishSession(stopStatus);
+          return;
+        }
+        idx++;
+        if (idx >= deck.length) finishSession('complete');
+        else renderCurrent();
+      });
+    }
+
+    var restartBtn = document.getElementById('cd-restart-btn');
+    if (restartBtn) {
+      restartBtn.addEventListener('click', function () {
+        userInteracted = true;
+        buildDeck();
+      });
+    }
+
+    var skipBtn = document.getElementById('cd-skip-btn');
+    if (skipBtn) {
+      skipBtn.addEventListener('click', function () {
+        userInteracted = true;
+        if (deck.length <= 1) return;
+        var skipped = deck.splice(idx, 1)[0];
+        deck.push(skipped);
+        renderCurrent();
+      });
+    }
+
+    // Cross-browser interview date picker (inline visible input + showPicker fallback -> zero dead clicks on Safari/iOS/Firefox)
+    if (interviewBtn && interviewInput) {
+      interviewBtn.addEventListener('click', function () {
+        var isHidden = interviewInput.classList.contains('hidden');
+        interviewInput.classList.toggle('hidden', !isHidden);
+        interviewBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        if (isHidden) {
+          try { interviewInput.focus(); } catch (e) {}
+          try {
+            if (typeof interviewInput.showPicker === 'function') interviewInput.showPicker();
+          } catch (e) {}
+        }
+      });
+
+      interviewInput.addEventListener('change', function () {
+        interviewDateStr = String(interviewInput.value || '').trim();
+        try {
+          if (interviewDateStr) localStorage.setItem('cd_interview_date', interviewDateStr);
+          else localStorage.removeItem('cd_interview_date');
+        } catch (e) {}
+        interviewInput.classList.add('hidden');
+        interviewBtn.setAttribute('aria-expanded', 'false');
+        syncInterviewCountdown();
+      });
+    }
+
+    if (interviewClear) {
+      interviewClear.addEventListener('click', function () {
+        interviewDateStr = '';
+        if (interviewInput) interviewInput.value = '';
+        try { localStorage.removeItem('cd_interview_date'); } catch (e) {}
+        syncInterviewCountdown();
+      });
+    }
+
+    // Copy State Drill Link button
+    if (copyLinkBtn && copyLinkLabel) {
+      copyLinkBtn.addEventListener('click', function () {
+        var link = buildStateShareUrl();
+        var doneCopy = function () {
+          var es = activeLang === 'es';
+          copyLinkLabel.textContent = es ? '✓ Copiado (' + activeState + ')' : '✓ Copied (' + activeState + ')';
+          setTimeout(function () {
+            copyLinkLabel.textContent = es ? 'Copiar Enlace del Estado' : 'Copy State Drill Link';
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(doneCopy).catch(function () {
+            doneCopy();
+          });
+        } else {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = link;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (e) {}
+          doneCopy();
+        }
+      });
+    }
+
+    // Done-stage Paid Checkout click tracking
+    if (doneCheckoutBtn) {
+      doneCheckoutBtn.addEventListener('click', function (ev) {
+        if (!liveCheckoutUrl) {
+          var slot = document.querySelector('[data-mf-track="pricing-slot"]');
+          if (slot) {
+            ev.preventDefault();
+            slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (doneCheckoutNote) {
+            ev.preventDefault();
+            doneCheckoutNote.textContent = 'Scroll down to the Bilingual Printable Pack section to complete checkout.';
+            doneCheckoutNote.classList.remove('hidden');
+          }
+          return;
+        }
+        try {
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              type: 'checkout_click',
+              path: window.location.pathname,
+              meta: 'trainer_done_card',
+            }),
+          }).catch(function () {});
+        } catch (e) {}
+      });
+    }
+
+    // Done-stage Free Email Lead Capture -> POST /api/draft-email
+    if (doneEmailForm && doneEmailInput && doneEmailBtn && doneEmailStatus) {
+      doneEmailForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var email = String(doneEmailInput.value || '').trim().toLowerCase();
+        var es = activeLang === 'es';
+        if (!email || email.indexOf('@') === -1) {
+          doneEmailStatus.textContent = es ? 'Ingresa un correo electrónico válido.' : 'Please enter a valid email address.';
+          doneEmailStatus.style.color = 'var(--mf-accent)';
+          doneEmailStatus.classList.remove('hidden');
+          return;
+        }
+
+        var missedNums = sessionMissed.map(function (q) { return q.number; });
+        var draftUrl =
+          window.location.origin +
+          '/?state=' + encodeURIComponent(activeState) +
+          (activeLang !== 'en' ? '&lang=' + encodeURIComponent(activeLang) : '') +
+          (missedNums.length ? '&mode=weak#missed=' + missedNums.join(',') : '');
+        var draftTitle = (
+          activeState +
+          ' Civics Review (' +
+          correct + '/' + (correct + wrong) +
+          (missedNums.length ? ' · ' + missedNums.length + ' missed' : '') +
+          ')'
+        ).slice(0, 80);
+
+        doneEmailBtn.disabled = true;
+        doneEmailBtn.textContent = es ? 'Enviando…' : 'Sending…';
+        doneEmailStatus.classList.add('hidden');
+
+        fetch('/api/draft-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: email,
+            draftUrl: draftUrl,
+            draftTitle: draftTitle,
+          }),
+        })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (j) {
+              return { ok: r.ok && j && j.ok, message: (j && (j.message || j.error)) || '' };
+            });
+          })
+          .then(function (res) {
+            doneEmailStatus.classList.remove('hidden');
+            if (res.ok) {
+              doneEmailStatus.style.color = 'var(--mf-pass)';
+              doneEmailStatus.textContent = es
+                ? '✓ ¡Enlace enviado! Revisa tu bandeja de entrada para repasar en 1 clic.'
+                : '✓ Sent! Check your inbox to reopen your state sheet & missed questions.';
+              doneEmailInput.value = '';
+            } else {
+              doneEmailStatus.style.color = 'var(--mf-accent)';
+              doneEmailStatus.textContent = res.message || (es ? 'No se pudo enviar ahora. Intenta nuevamente.' : 'Could not send email right now. Please try again.');
+            }
+          })
+          .catch(function () {
+            doneEmailStatus.classList.remove('hidden');
+            doneEmailStatus.style.color = 'var(--mf-accent)';
+            doneEmailStatus.textContent = es ? 'Error de red. Intenta de nuevo.' : 'Network error. Please try again.';
+          })
+          .finally(function () {
+            doneEmailBtn.disabled = false;
+            doneEmailBtn.textContent = es
+              ? 'Enviar Mis Preguntas Falladas (Gratis)'
+              : 'Email My Missed Questions & State Sheet (Free)';
+          });
+      });
+    }
+
+    if (weakToExamBtn) {
+      weakToExamBtn.addEventListener('click', function () {
+        userInteracted = true;
+        activeMode = 'exam20';
+        syncControlStyles();
+        buildDeck();
+      });
+    }
+
+    if (doneRetryBtn) {
+      doneRetryBtn.addEventListener('click', function () {
+        userInteracted = true;
+        buildDeck();
+      });
+    }
+
+    if (doneDrillMissedBtn) {
+      doneDrillMissedBtn.addEventListener('click', function () {
+        userInteracted = true;
+        activeMode = 'weak';
+        syncControlStyles();
+        buildDeck();
+      });
+    }
+
+    if (doneSharePngBtn) {
+      doneSharePngBtn.addEventListener('click', function () {
+        if (typeof window.mfExportResultCard === 'function') {
+          window.mfExportResultCard({
+            brand: 'CivicDrill',
+            domain: 'civicdrill.com',
+            headline: (resultTitleEl && resultTitleEl.textContent) || '2026 USCIS Civics Readiness',
+            metric: (scoreBadgeEl && scoreBadgeEl.textContent) || '12 / 12',
+            subline: 'Official Oct 2025 USCIS 128-Question Civics Trainer (' + activeState + ')',
+          });
+        }
+      });
+    }
+
+    // Keyboard shortcuts when not typing in an input/select
+    document.addEventListener('keydown', function (ev) {
+      var tag = (ev.target && ev.target.tagName) || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      if (!stageEl || stageEl.classList.contains('hidden')) return;
+      if (ev.code === 'Space' && activeFormat === 'oral' && !revealed) {
+        ev.preventDefault();
+        revealBtn && revealBtn.click();
+      } else if ((ev.key === 'l' || ev.key === 'L') && speakBtn) {
+        speakBtn.click();
+      } else if (revealed && activeFormat === 'oral') {
+        if (ev.key === '1' || ev.key === 'y' || ev.key === 'Y') btnKnew && btnKnew.click();
+        else if (ev.key === '2' || ev.key === 'n' || ev.key === 'N') btnMissed && btnMissed.click();
+      }
+    });
+
+    syncCounters();
+    syncControlStyles();
+    buildDeck();
+  })();
+</script>

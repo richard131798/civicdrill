@@ -1,0 +1,325 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CivicTrainer from '../components/CivicTrainer.astro';
+import MonetizationSlot from '../components/MonetizationSlot.astro';
+import EmbedWidgetSnippets from '../components/EmbedWidgetSnippets.astro';
+import ShareResultCard from '../components/ShareResultCard.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { buildHomeJsonLd } from '../lib/home-schema';
+import { CIVICS_META } from '../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026 } from '../data/officials-2026';
+
+const faqs = [
+  {
+    q: 'Who must take the 2025/2026 128-question USCIS civics test?',
+    a: 'Applicants who file Form N-400 (Application for Naturalization) on or after October 20, 2025 take the 2025 naturalization civics test (Form M-1778, 128 questions). Applicants who filed Form N-400 before October 20, 2025 generally remain on the 2008 100-question test.',
+  },
+  {
+    q: 'How does scoring work in the 20-question oral interview?',
+    a: 'The USCIS officer asks up to 20 questions orally from the 128-question bank. You pass as soon as you answer 12 questions correctly. Under the official stopping rule, the officer also stops the test if you answer 9 questions incorrectly.',
+  },
+  {
+    q: 'Who qualifies for the 65/20 Senior Special Consideration?',
+    a: 'Applicants age 65 or older who have been lawful permanent residents (Green Card holders) for at least 20 years at the time of filing Form N-400 only study the 20 starred (*) questions, are asked up to 10 questions (passing at 6/10), and may take the civics test in their native language.',
+  },
+  {
+    q: 'Are the 2026 President, Vice President, Speaker, and State Officials updated?',
+    a: `Yes. CivicDrill automatically resolves current 119th Congress federal officials (${FEDERAL_OFFICIALS_2026.president}, ${FEDERAL_OFFICIALS_2026.vicePresident}, Speaker ${FEDERAL_OFFICIALS_2026.speakerOfHouse}, Chief Justice ${FEDERAL_OFFICIALS_2026.chiefJustice}) plus current Governors, U.S. Senators, and Capitals across all 50 states and Washington, D.C.`,
+  },
+  {
+    q: 'Is the USCIS civics test multiple-choice or oral?',
+    a: 'The actual USCIS naturalization civics test is an oral interview, not a multiple-choice exam. CivicDrill defaults to authentic Oral Flashcard mode with Web Speech read-aloud, while also offering an optional 4-Choice self-quiz toggle for early memorization.',
+  },
+  {
+    q: 'How does the English Reading and Writing test work?',
+    a: 'During the interview, the officer gives you up to 3 sentences to read aloud and up to 3 sentences to write from dictation on a digital tablet. You pass each part as soon as you read 1 sentence correctly and write 1 sentence correctly.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Home',
+      item: `${SITE.url}/`,
+    },
+  ],
+};
+
+const homeJsonLd = [...buildHomeJsonLd(), breadcrumbJsonLd, faqJsonLd];
+const hreflangs = [
+  { lang: 'en', href: `${SITE.url}/` },
+  { lang: 'es', href: `${SITE.url}/es/` },
+  { lang: 'x-default', href: `${SITE.url}/` },
+];
+
+const studyHubs = [
+  {
+    href: '/65-20-senior/',
+    kicker: 'AGE 65+ · 20+ YRS LPR',
+    title: '65/20 Senior 20* Drill',
+    desc: 'Study only the 20 official starred questions (pass 6/10) with English & Spanish audio.',
+  },
+  {
+    href: '/questions/',
+    kicker: 'COMPLETE BANK · M-1778',
+    title: 'All 128 Official Questions',
+    desc: 'Searchable EN + ES side-by-side directory with live state officials and print view.',
+  },
+  {
+    href: '/reading-writing/',
+    kicker: 'PASS 1 OF 3 SENTENCES',
+    title: 'Reading & Writing Simulator',
+    desc: '50 USCIS vocabulary reading cards & voice dictation grader with word-level feedback.',
+  },
+  {
+    href: '/states/',
+    kicker: '50 STATES + D.C. · 2026',
+    title: '50-State Dynamic Officials',
+    desc: 'Verified 2026 Governors, U.S. Senators, and State Capitals for Q#23, Q#61, and Q#62.',
+  },
+  {
+    href: '/2026-uscis-128-civics-test-changes/',
+    kicker: 'OCT 20, 2025 TRANSITION',
+    title: '2008 vs. 2025 Test Changes',
+    desc: 'Side-by-side breakdown of the 28 added questions, 12/20 scoring rule, and N-400 cutoff.',
+  },
+  {
+    href: '/es/',
+    kicker: 'BILINGÜE · ESPAÑOL',
+    title: 'Examen en Español (128 Preg.)',
+    desc: 'Practica las 128 preguntas oficiales y reglas 50/20, 55/15 y 65/20 totalmente en español.',
+  },
+];
+---
+
+<BaseLayout
+  title="CivicDrill — Free 2026 USCIS 128-Question Civics Oral Trainer"
+  description="Practice all 128 official 2025/2026 USCIS naturalization civics questions (Form M-1778) with voice read-aloud, 12/20 exam stopping rule, 65/20 senior mode, and 50-state dynamic officials."
+  hreflangs={hreflangs}
+  jsonLd={homeJsonLd}
+  hideNextSteps={true}
+>
+  <div class="mx-auto max-w-5xl px-3 py-3 sm:px-6 sm:py-6 space-y-5 sm:space-y-8">
+    <!-- Compact Federal Almanac Hero (Tool Starts Immediately Above the Fold) -->
+    <section data-mf-track="hero" class="space-y-1.5 sm:space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+        <div class="inline-flex flex-wrap items-center gap-1 sm:gap-1.5 font-mono text-[10px] sm:text-[11px] font-semibold">
+          <span
+            class="px-1.5 py-0.5 sm:px-2 border"
+            style="background:var(--mf-ink);border-color:var(--mf-ink);color:#FFFFFF;border-radius:4px"
+          >
+            FORM {CIVICS_META.formNumber}
+          </span>
+          <span
+            class="px-1.5 py-0.5 sm:px-2 border"
+            style="background:var(--mf-surface);border-color:var(--mf-border);color:var(--mf-accent);border-radius:4px"
+          >
+            OCT 20, 2025 RULE
+          </span>
+          <span
+            class="hidden sm:inline-block px-2 py-0.5 border"
+            style="background:var(--mf-surface);border-color:var(--mf-border);color:var(--mf-muted);border-radius:4px"
+          >
+            119th Congress · 50 States + D.C.
+          </span>
+        </div>
+        <a
+          href="/es/"
+          class="font-mono text-[11px] sm:text-xs font-bold underline underline-offset-4"
+          style="color:var(--mf-accent)"
+        >
+          Español →
+        </a>
+      </div>
+
+      <div class="space-y-1 sm:space-y-1.5">
+        <h1 class="font-display text-xl sm:text-4xl font-extrabold tracking-tight leading-snug sm:leading-tight" style="color:var(--mf-ink)">
+          2026 USCIS 128-Question Civics Test Oral Trainer
+        </h1>
+        <p class="text-xs sm:text-base max-w-3xl leading-snug sm:leading-relaxed" style="color:var(--mf-muted)">
+          <span class="sm:hidden">Free oral interview drill with <strong>12/20 pass rule</strong>, 65/20 mode &amp; live 2026 state officials.</span>
+          <span class="hidden sm:inline">Authentic naturalization interview simulation with voice read-aloud, official <strong>12/20 pass &amp; 9-miss stopping rule</strong>, 65/20 senior deck, and live 2026 state officials — free in your browser with zero signup.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Primary Interactive Workbench (Above the Fold) -->
+    <CivicTrainer initialMode="exam20" initialLang="en" initialState="CA" />
+
+    <!-- Share & Free Embed Strip -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+      <div class="mf-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5 min-w-0">
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-accent)">
+            Track Your N-400 Readiness
+          </div>
+          <p class="text-xs leading-relaxed" style="color:var(--mf-muted)">
+            Export a crisp 1080×1080 study scorecard PNG after any 20-question or 65/20 practice run.
+          </p>
+        </div>
+        <ShareResultCard
+          buttonLabel="Export Score Card PNG"
+          defaultHeadline="2026 USCIS 128-Question Civics Readiness"
+          defaultMetric="12 / 20 Ready"
+          defaultSubline="Official Oct 2025 USCIS M-1778 Oral Practice"
+          selectorMetric="#cd-score-badge"
+          selectorHeadline="#cd-result-title"
+        />
+      </div>
+      <EmbedWidgetSnippets
+        embedPath="/practice/"
+        height={620}
+        label="Free for ESL Classrooms, Public Libraries & Legal Aid — Embed this 128-Question Trainer"
+      />
+    </section>
+
+    <!-- Study Modules Grid -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2 border-b pb-2.5" style="border-color:var(--mf-border)">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+            Complete Naturalization Prep Suite
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+            Every Component of the 2026 USCIS Interview
+          </h2>
+        </div>
+        <a href="/handbook/" class="text-xs font-bold underline" style="color:var(--mf-ink)">
+          Browse Full Handbook →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        {studyHubs.map((hub) => (
+          <a href={hub.href} class="mf-card-interactive p-4 flex flex-col justify-between gap-3 group">
+            <div class="space-y-1.5">
+              <div class="font-mono text-[10px] font-bold uppercase tracking-wider" style="color:var(--mf-accent)">
+                {hub.kicker}
+              </div>
+              <h3 class="font-display text-base sm:text-lg font-bold leading-snug group-hover:underline" style="color:var(--mf-ink)">
+                {hub.title}
+              </h3>
+              <p class="text-xs leading-relaxed" style="color:var(--mf-muted)">
+                {hub.desc}
+              </p>
+            </div>
+            <div class="font-mono text-xs font-bold" style="color:var(--mf-ink)">
+              Open Module →
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Official 2025/2026 Exam Format At-a-Glance -->
+    <section class="mf-card p-4 sm:p-6 space-y-4">
+      <div class="space-y-1 border-b pb-3" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          USCIS Naturalization Standards · 2025/2026
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          Official 2025/2026 Exam Format At-a-Glance
+        </h2>
+      </div>
+
+      <div class="overflow-x-auto -mx-1 px-1">
+        <table class="w-full min-w-[540px] border-collapse text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider" style="border-color:var(--mf-ink);color:var(--mf-muted);background:var(--mf-surface-alt)">
+              <th class="py-2.5 px-3 font-bold">Test Component</th>
+              <th class="py-2.5 px-3 font-bold">Eligibility</th>
+              <th class="py-2.5 px-3 font-bold">Question Bank</th>
+              <th class="py-2.5 px-3 font-bold">Passing Rule</th>
+              <th class="py-2.5 px-3 font-bold">Format &amp; Language</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--mf-border)">
+            <tr>
+              <td class="py-2.5 px-3 font-bold" style="color:var(--mf-ink)">Standard 2025 Civics Test (M-1778)</td>
+              <td class="py-2.5 px-3" style="color:var(--mf-muted)">N-400 filed on or after Oct 20, 2025</td>
+              <td class="py-2.5 px-3 font-mono font-semibold" style="color:var(--mf-ink)">128 questions</td>
+              <td class="py-2.5 px-3 font-semibold" style="color:var(--mf-pass)">12 / 20 to pass (stops at 9 missed)</td>
+              <td class="py-2.5 px-3" style="color:var(--mf-muted)">Oral in English (native language if 50/20 or 55/15)</td>
+            </tr>
+            <tr style="background:var(--mf-surface-alt)">
+              <td class="py-2.5 px-3 font-bold" style="color:var(--mf-ink)">65/20 Senior 20* Civics Test</td>
+              <td class="py-2.5 px-3" style="color:var(--mf-muted)">Age 65+ &amp; 20+ yrs Green Card</td>
+              <td class="py-2.5 px-3 font-mono font-semibold" style="color:var(--mf-ink)">20 starred (*)</td>
+              <td class="py-2.5 px-3 font-semibold" style="color:var(--mf-pass)">6 / 10 to pass (stops at 5 missed)</td>
+              <td class="py-2.5 px-3" style="color:var(--mf-muted)">Oral in native language with interpreter</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold" style="color:var(--mf-ink)">English Reading &amp; Writing</td>
+              <td class="py-2.5 px-3" style="color:var(--mf-muted)">Non-exempt N-400 applicants</td>
+              <td class="py-2.5 px-3 font-mono font-semibold" style="color:var(--mf-ink)">Official USCIS vocab</td>
+              <td class="py-2.5 px-3 font-semibold" style="color:var(--mf-pass)">1 of 3 read + 1 of 3 written</td>
+              <td class="py-2.5 px-3" style="color:var(--mf-muted)">Read aloud &amp; write from dictation on tablet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs leading-relaxed list-disc pl-5" style="color:var(--mf-muted)">
+        <li><strong style="color:var(--mf-ink)">Filing Date Cutoff:</strong> Only Form N-400 applications filed on or after <strong>October 20, 2025</strong> use the 128-question bank; earlier filings stay on the 2008 100-question version.</li>
+        <li><strong style="color:var(--mf-ink)">Oral Interview Only:</strong> There is no multiple-choice bubble sheet at USCIS — officers ask questions aloud and listen for any official accepted answer.</li>
+        <li><strong style="color:var(--mf-ink)">Immediate Stopping Rule:</strong> Officers stop asking civics questions as soon as you reach 12 right (pass) or 9 wrong (retest scheduled in 60–90 days).</li>
+        <li><strong style="color:var(--mf-ink)">Live Officials Graded on Interview Day:</strong> Answers for President, Vice President, Speaker, Chief Justice, Senators, Representative, and Governor must match who holds office on your appointment date.</li>
+      </ul>
+    </section>
+
+    <!-- Monetization Slot (Hybrid: Bilingual Printable Study Pack + Affiliate Comparison) -->
+    <div id="pricing-slot" data-mf-track="pricing-slot">
+      <MonetizationSlot
+        sourceTag="home_civic_trainer"
+        selectorMetric="#cd-score-badge"
+        selectorHeadline="#cd-result-title"
+      />
+    </div>
+
+    <!-- Official Rules & FAQ -->
+    <section data-mf-track="faq" class="mf-card p-5 sm:p-6 space-y-4">
+      <div class="space-y-1 border-b pb-3" style="border-color:var(--mf-border)">
+        <span class="font-mono text-[10px] font-bold uppercase tracking-widest" style="color:var(--mf-accent)">
+          Official USCIS Reference · Form M-1778
+        </span>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold" style="color:var(--mf-ink)">
+          Frequently Asked Questions About the 2025/2026 Civics Test
+        </h2>
+      </div>
+
+      <div class="divide-y" style="border-color:var(--mf-border)">
+        {faqs.map((item, idx) => (
+          <details class="py-3.5 group" open={idx < 2}>
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm sm:text-base font-bold select-none" style="color:var(--mf-ink)">
+              <span>{item.q}</span>
+              <span class="font-mono text-xs shrink-0 transition group-open:rotate-45" style="color:var(--mf-accent)">+</span>
+            </summary>
+            <p class="mt-2 text-xs sm:text-sm leading-relaxed pr-4" style="color:var(--mf-muted)">
+              {item.a}
+            </p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <MicroFeedbackBar label="USCIS 128-question trainer & 2026 official data" />
+  </div>
+</BaseLayout>

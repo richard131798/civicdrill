@@ -1,0 +1,795 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KitConversionCard from '../components/KitConversionCard.astro';
+import { SITE } from '../config/site';
+import { CIVICS_QUESTIONS, CIVICS_META } from '../data/civics-2025';
+import { FEDERAL_OFFICIALS_2026 } from '../data/officials-2026';
+
+const canonical = `${SITE.url}/2026-uscis-128-civics-test-changes/`;
+const title = '2026 USCIS 128-Question Civics Test: 2008 vs 2025 Changes';
+const description =
+  'Authoritative comparison of the 2008 USCIS 100-question test vs the 2025/2026 128-question civics exam (effective Oct 20, 2025): pass score 12/20, 9-wrong stop rule, category counts, and 65/20 rules.';
+
+// Compute category & subcategory counts directly from CIVICS_QUESTIONS
+const categoryOrder = ['AMERICAN GOVERNMENT', 'AMERICAN HISTORY', 'SYMBOLS AND HOLIDAYS'];
+const categoryStats = categoryOrder.map((cat) => {
+  const qs = CIVICS_QUESTIONS.filter((q) => q.category === cat);
+  const seniorCount = qs.filter((q) => q.is6520).length;
+  const dynamicCount = qs.filter((q) => q.dynamicField !== null).length;
+  const subMap = new Map<string, { total: number; senior: number }>();
+  for (const q of qs) {
+    const prev = subMap.get(q.subcategory) || { total: 0, senior: 0 };
+    prev.total += 1;
+    if (q.is6520) prev.senior += 1;
+    subMap.set(q.subcategory, prev);
+  }
+  return {
+    category: cat,
+    total: qs.length,
+    pct: ((qs.length / CIVICS_QUESTIONS.length) * 100).toFixed(1),
+    seniorCount,
+    dynamicCount,
+    subcategories: Array.from(subMap.entries()).map(([name, counts]) => ({
+      name,
+      total: counts.total,
+      senior: counts.senior,
+    })),
+  };
+});
+
+const totalCount = CIVICS_QUESTIONS.length;
+const total6520 = CIVICS_QUESTIONS.filter((q) => q.is6520).length;
+const totalDynamic = CIVICS_QUESTIONS.filter((q) => q.dynamicField !== null).length;
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: '2026 USCIS 128-Question Test Changes', item: canonical },
+  ],
+};
+
+const datasetLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: '2025/2026 USCIS 128-Question Naturalization Civics Test Benchmark (Form M-1778)',
+  description:
+    'Structured breakdown of the 2025/2026 USCIS 128-question naturalization civics exam effective October 20, 2025 compared against the 2008 100-question civics exam, including exact question counts by category, 65/20 starred questions, stopping rules, and current 2026 federal officeholders.',
+  url: canonical,
+  version: '2025-10-20 / 2026-11-28',
+  dateModified: FEDERAL_OFFICIALS_2026.asOfDate,
+  license: 'https://www.usa.gov/government-copyright',
+  creator: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+  },
+  isBasedOn: CIVICS_META.officialSourceUrl,
+  variableMeasured: [
+    'Total Civics Question Bank (128 vs 100)',
+    'Maximum Oral Questions Asked (20 vs 10)',
+    'Passing Score Threshold (12/20 vs 6/10)',
+    'Early-Fail Stop Threshold (9 wrong vs 5 wrong)',
+    '65/20 Senior Exemption Bank (20 starred questions, ask 10, pass 6)',
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: '2025-10-20',
+  dateModified: FEDERAL_OFFICIALS_2026.asOfDate,
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/og-cover.png` },
+  },
+  mainEntityOfPage: canonical,
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'When did the USCIS 128-question civics test take effect?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The 2025 USCIS 128-question naturalization civics test (Form M-1778) took effect on October 20, 2025. Applicants whose Form N-400 was filed on or after October 20, 2025 take the 128-question version in 2025 and 2026; applicants who filed before October 20, 2025 remain under the 2008 100-question version.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How many questions must you answer correctly to pass the 2025/2026 USCIS civics test?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'On the standard 2025/2026 128-question exam, the USCIS officer asks up to 20 oral questions and you must answer 12 correctly (60%) to pass. The officer stops the test immediately once you reach 12 correct answers or 9 incorrect answers.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Did the 65/20 senior exemption change under the 2025/2026 civics test?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'The scoring structure stayed accessible: applicants age 65 or older with at least 20 years as a lawful permanent resident still study only 20 starred (*) questions, are asked up to 10 oral questions, and need 6 correct answers (60%) to pass, though the exact list of 20 starred items reflects the updated M-1778 numbering.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Are there any multiple-choice questions on the 2026 USCIS citizenship test?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. Both the 2008 and 2025/2026 USCIS civics tests are strictly oral exams administered by a USCIS officer. You listen to each spoken question and answer out loud without seeing written choices.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Did the English reading and writing test change on October 20, 2025?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. The English reading and writing standard remains the same: applicants must read 1 out of 3 sentences aloud correctly and write 1 out of 3 dictated sentences correctly using official USCIS vocabulary lists, unless exempt under the 50/20, 55/15, 65/20, or Form N-648 disability rules.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={[breadcrumbLd, datasetLd, articleLd, faqLd]}
+>
+  <article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="text-xs font-medium" style="color:var(--mf-muted,#444444)">
+      <ol class="flex flex-wrap items-center gap-1.5">
+        <li><a href="/" class="hover:underline">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="font-semibold" style="color:#14213D">2026 USCIS 128-Question Test Changes</li>
+      </ol>
+    </nav>
+
+    <!-- Hero -->
+    <header
+      data-mf-track="hero"
+      class="border-2 p-6 sm:p-8 space-y-5"
+      style="background:var(--mf-surface,#FFFFFF);border-color:#14213D;border-radius:var(--mf-radius,4px)"
+    >
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
+        <span class="px-2.5 py-1 font-bold text-white" style="background:#9B1C1C">
+          Official Benchmark · Form {CIVICS_META.formNumber}
+        </span>
+        <span class="px-2.5 py-1 font-bold text-white" style="background:#14213D">
+          Effective October 20, 2025
+        </span>
+        <span class="px-2.5 py-1 border" style="border-color:var(--mf-border,#222222);color:var(--mf-muted,#444444)">
+          Verified {FEDERAL_OFFICIALS_2026.asOfDate}
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color:#14213D">
+        2026 USCIS 128-Question Civics Test Changes (2008 vs. 2025/2026)
+      </h1>
+
+      <p class="text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        On <strong>October 20, 2025</strong>, U.S. Citizenship and Immigration Services (USCIS) replaced the 2008 100-question
+        naturalization civics exam with the <strong>128-question Form {CIVICS_META.formNumber} exam</strong> for all newly filed
+        Form N-400 applications. While the passing percentage stays at <strong>60%</strong>, applicants now study <strong>28% more
+        questions</strong> and answer up to <strong>20 spoken prompts</strong> (passing at <strong>12 correct</strong>, stopping early
+        at <strong>9 incorrect</strong>). Senior 65/20 applicants retain the <strong>20-question starred pool</strong> (10 asked, 6 to pass).
+      </p>
+
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="/practice/" class="mf-btn-primary px-5 py-2.5 text-sm font-bold">
+          Take a 2026 20-Question Oral Mock Exam →
+        </a>
+        <a
+          href="/questions/"
+          class="border px-4 py-2.5 text-sm font-semibold hover:opacity-80"
+          style="border-color:#14213D;color:#14213D;background:var(--mf-surface-alt,#F2EFE9)"
+        >
+          Browse All 128 Official Questions
+        </a>
+        <a
+          href="/65-20-senior/"
+          class="border px-4 py-2.5 text-sm font-semibold hover:opacity-80"
+          style="border-color:#9B1C1C;color:#9B1C1C"
+        >
+          65/20 Senior 20★ Trainer
+        </a>
+      </div>
+    </header>
+
+    <!-- Interactive N-400 Test Version & 65/20 Eligibility Checker (Top — Above Comparison Table) -->
+    <section
+      id="n400-eligibility-checker"
+      data-mf-track="tool-workbench"
+      class="border-2 p-5 sm:p-7 space-y-5 shadow-sm"
+      style="background:var(--mf-surface-alt,#F2EFE9);border-color:#14213D;border-radius:var(--mf-radius,4px)"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-mono text-xs uppercase tracking-wider font-bold" style="color:#9B1C1C">
+            Instant N-400 Eligibility &amp; Test Version Checker · Zero Signup
+          </p>
+          <h2 class="text-xl sm:text-2xl font-bold" style="color:#14213D">
+            Check Your Exact USCIS Civics Test Version &amp; 65/20 / 50/20 / 55/15 Status
+          </h2>
+          <p class="text-sm" style="color:var(--mf-muted,#444444)">
+            Select your Form N-400 filing window and enter your age and green card years—your required exam rules update live below.
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Scenario Presets -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-mono uppercase tracking-wider font-semibold" style="color:var(--mf-muted,#444444)">Quick test:</span>
+        <button
+          type="button"
+          data-preset-period="on_or_after"
+          data-preset-age="36"
+          data-preset-lpr="5"
+          class="n400-preset-btn border px-2.5 py-1 font-semibold cursor-pointer hover:opacity-80"
+          style="background:#FFFFFF;border-color:rgba(20,33,61,0.3);color:#14213D"
+        >
+          Standard 2026 (Age 36, 5 yrs)
+        </button>
+        <button
+          type="button"
+          data-preset-period="on_or_after"
+          data-preset-age="68"
+          data-preset-lpr="22"
+          class="n400-preset-btn border px-2.5 py-1 font-semibold cursor-pointer hover:opacity-80"
+          style="background:#FFFFFF;border-color:rgba(20,33,61,0.3);color:#9B1C1C"
+        >
+          65/20 Senior (Age 68, 22 yrs)
+        </button>
+        <button
+          type="button"
+          data-preset-period="on_or_after"
+          data-preset-age="56"
+          data-preset-lpr="16"
+          class="n400-preset-btn border px-2.5 py-1 font-semibold cursor-pointer hover:opacity-80"
+          style="background:#FFFFFF;border-color:rgba(20,33,61,0.3);color:#14213D"
+        >
+          55/15 Exempt (Age 56, 16 yrs)
+        </button>
+        <button
+          type="button"
+          data-preset-period="before"
+          data-preset-age="42"
+          data-preset-lpr="6"
+          class="n400-preset-btn border px-2.5 py-1 font-semibold cursor-pointer hover:opacity-80"
+          style="background:#FFFFFF;border-color:rgba(20,33,61,0.3);color:#14213D"
+        >
+          Filed Before Oct 20, 2025
+        </button>
+      </div>
+
+      <!-- 3 Semantic Inputs -->
+      <div class="space-y-4">
+        <fieldset class="space-y-2">
+          <legend class="text-xs font-mono uppercase tracking-wider font-bold" style="color:#14213D">
+            1. When did you file (or plan to file) Form N-400?
+          </legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label
+              id="period-card-after"
+              class="flex items-start gap-3 border-2 p-3.5 cursor-pointer transition"
+              style="background:#FFFFFF;border-color:#14213D"
+            >
+              <input
+                type="radio"
+                name="n400_filing_period"
+                value="on_or_after"
+                checked
+                class="mt-1 h-4 w-4 accent-[#9B1C1C] cursor-pointer shrink-0"
+              />
+              <span class="space-y-0.5">
+                <span class="block text-sm font-bold" style="color:#14213D">
+                  ON or AFTER October 20, 2025
+                </span>
+                <span class="block text-xs" style="color:var(--mf-muted,#444444)">
+                  Includes all 2026 N-400 filings · Form M-1778 (128 questions)
+                </span>
+              </span>
+            </label>
+
+            <label
+              id="period-card-before"
+              class="flex items-start gap-3 border p-3.5 cursor-pointer transition"
+              style="background:#FFFFFF;border-color:rgba(20,33,61,0.28)"
+            >
+              <input
+                type="radio"
+                name="n400_filing_period"
+                value="before"
+                class="mt-1 h-4 w-4 accent-[#9B1C1C] cursor-pointer shrink-0"
+              />
+              <span class="space-y-0.5">
+                <span class="block text-sm font-bold" style="color:#14213D">
+                  BEFORE October 20, 2025
+                </span>
+                <span class="block text-xs" style="color:var(--mf-muted,#444444)">
+                  I-797C Receipt Date on or before Oct 19, 2025 · Legacy 2008 Test
+                </span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block space-y-1.5">
+            <span class="block text-xs font-mono uppercase tracking-wider font-bold" style="color:#14213D">
+              2. Your Age on Filing Date (Years)
+            </span>
+            <input
+              id="n400-applicant-age"
+              name="applicant_age"
+              type="number"
+              inputmode="numeric"
+              min="18"
+              max="115"
+              value="36"
+              class="w-full border px-3.5 py-2.5 text-base font-mono font-bold"
+              style="background:#FFFFFF;border-color:#14213D;color:#14213D"
+            />
+          </label>
+
+          <label class="block space-y-1.5">
+            <span class="block text-xs font-mono uppercase tracking-wider font-bold" style="color:#14213D">
+              3. Years as Permanent Resident (Green Card)
+            </span>
+            <input
+              id="n400-lpr-years"
+              name="lpr_years"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="90"
+              value="5"
+              class="w-full border px-3.5 py-2.5 text-base font-mono font-bold"
+              style="background:#FFFFFF;border-color:#14213D;color:#14213D"
+            />
+          </label>
+        </div>
+      </div>
+
+      <!-- Instant Live Result Card -->
+      <div
+        id="n400-check-result"
+        role="status"
+        aria-live="polite"
+        class="border-2 p-4 sm:p-5 space-y-4"
+        style="background:#FFFFFF;border-color:#14213D;border-radius:var(--mf-radius,4px)"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color:rgba(20,33,61,0.16)">
+          <span
+            id="n400-verdict-badge"
+            class="px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-white"
+            style="background:#9B1C1C"
+          >
+            2025/2026 Standard Track
+          </span>
+          <span class="font-mono text-xs" style="color:var(--mf-muted,#444444)">
+            Updates automatically as you type
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="border p-3 space-y-1" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase font-bold" style="color:#9B1C1C">Exact Test Version</div>
+            <div id="n400-out-version" class="text-sm font-bold" style="color:#14213D">
+              2025/2026 128-Question Form M-1778
+            </div>
+          </div>
+
+          <div class="border p-3 space-y-1" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase font-bold" style="color:#9B1C1C">Questions Asked &amp; Pass Score</div>
+            <div id="n400-out-score" class="text-sm font-bold" style="color:#14213D">
+              Up to 20 oral questions · Pass at 12/20 (60%), stops at 9 wrong
+            </div>
+          </div>
+
+          <div class="border p-3 space-y-1" style="background:var(--mf-surface-alt,#F2EFE9);border-color:rgba(20,33,61,0.2)">
+            <div class="font-mono text-[11px] uppercase font-bold" style="color:#9B1C1C">English Reading &amp; Writing</div>
+            <div id="n400-out-english" class="text-sm font-bold" style="color:#14213D">
+              Required — Read 1 of 3 &amp; write 1 of 3 English sentences
+            </div>
+          </div>
+        </div>
+
+        <p id="n400-out-summary" class="text-xs sm:text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+          Because your Form N-400 filing is on or after October 20, 2025 and no age/residency exemption applies, prepare the full 128-question Form M-1778 bank plus the English reading and writing sentences.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            id="n400-primary-cta"
+            href="/practice/"
+            class="mf-btn-primary inline-flex items-center justify-center px-5 py-2.5 text-sm font-bold"
+          >
+            Start 2026 20-Question Oral Mock Exam →
+          </a>
+          <a
+            id="n400-secondary-cta"
+            href="/reading-writing/"
+            class="inline-flex items-center justify-center border px-4 py-2.5 text-sm font-semibold hover:opacity-85"
+            style="border-color:#14213D;color:#14213D;background:var(--mf-surface,#FFFFFF)"
+          >
+            Practice English Reading &amp; Writing
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Side-by-Side Comparison Table -->
+    <section data-mf-track="comparison-table" class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        Side-by-Side Comparison: 2008 Test vs. 2025/2026 Test
+      </h2>
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:#14213D;color:#FAF8F4;border-color:#14213D">
+              <th class="px-4 py-3.5">Test Parameter</th>
+              <th class="px-4 py-3.5">2008 Civics Test (Legacy)</th>
+              <th class="px-4 py-3.5">2025/2026 Civics Test (Current)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Official USCIS Form</td>
+              <td class="px-4 py-3">Form M-638 / 2008 Civics Bank</td>
+              <td class="px-4 py-3 font-semibold" style="color:#9B1C1C">Form {CIVICS_META.formNumber}</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">N-400 Filing Cutoff Date</td>
+              <td class="px-4 py-3">Filed <strong>before</strong> October 20, 2025</td>
+              <td class="px-4 py-3 font-semibold">Filed <strong>on or after</strong> October 20, 2025</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Total Study Bank Size</td>
+              <td class="px-4 py-3">100 questions</td>
+              <td class="px-4 py-3 font-semibold">{totalCount} questions (+28%)</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Oral Questions Asked (Standard)</td>
+              <td class="px-4 py-3">Up to 10 spoken questions</td>
+              <td class="px-4 py-3 font-semibold">Up to {CIVICS_META.examAskCount} spoken questions</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Passing Score Required</td>
+              <td class="px-4 py-3">6 correct out of 10 (60%)</td>
+              <td class="px-4 py-3 font-semibold">{CIVICS_META.examPassScore} correct out of {CIVICS_META.examAskCount} (60%)</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Early-Stop Pass / Fail Rule</td>
+              <td class="px-4 py-3">Stops at 6 correct OR 5 wrong</td>
+              <td class="px-4 py-3 font-semibold">Stops at {CIVICS_META.examPassScore} correct OR {CIVICS_META.examFailStop} wrong</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">65/20 Senior Exemption</td>
+              <td class="px-4 py-3">20 starred (*) Qs · Ask 10 · Pass 6 (60%)</td>
+              <td class="px-4 py-3 font-semibold">{total6520} starred (*) Qs · Ask {CIVICS_META.senior6520AskCount} · Pass {CIVICS_META.senior6520PassScore} (60%)</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Exam Delivery Format</td>
+              <td class="px-4 py-3">100% oral (no multiple choice)</td>
+              <td class="px-4 py-3">100% oral (no multiple choice)</td>
+            </tr>
+            <tr class="border-b" style="border-color:rgba(34,34,34,0.16)">
+              <td class="px-4 py-3 font-bold" style="color:#14213D">English Reading &amp; Writing</td>
+              <td class="px-4 py-3">Read 1 of 3 &amp; Write 1 of 3 sentences</td>
+              <td class="px-4 py-3">Unchanged — Read 1 of 3 &amp; Write 1 of 3</td>
+            </tr>
+            <tr>
+              <td class="px-4 py-3 font-bold" style="color:#14213D">Retest Window if Failed</td>
+              <td class="px-4 py-3">1 retest within 60–90 days</td>
+              <td class="px-4 py-3">1 retest within 60–90 days (failed part only)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Paid Upgrade Card below Transition Table -->
+    <div data-mf-track="pricing-slot">
+      <KitConversionCard lang="en" sourceTag="changes_2026_page" />
+    </div>
+
+    <!-- Exact Category & Subcategory Breakdown Computed from CIVICS_QUESTIONS -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        Exact 128-Question Breakdown by Official Category &amp; Subcategory
+      </h2>
+      <p class="text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Every count below is computed directly from the full {totalCount}-question Form {CIVICS_META.formNumber} dataset.
+        Notice that <strong>American Government</strong> accounts for more than half of the entire bank ({categoryStats[0].total} questions,
+        {categoryStats[0].pct}%), including all {totalDynamic} dynamic official questions that depend on current leaders or your state.
+      </p>
+
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:var(--mf-surface-alt,#F2EFE9);border-color:var(--mf-border,#222222);color:#14213D">
+              <th class="px-4 py-3">Category / Subcategory</th>
+              <th class="px-4 py-3 text-right">Questions</th>
+              <th class="px-4 py-3 text-right">Share</th>
+              <th class="px-4 py-3 text-right">65/20★ Starred</th>
+            </tr>
+          </thead>
+          <tbody>
+            {categoryStats.map((cat) => (
+              <>
+                <tr class="border-b font-bold" style="background:rgba(20,33,61,0.05);border-color:rgba(34,34,34,0.22);color:#14213D">
+                  <td class="px-4 py-3">{cat.category}</td>
+                  <td class="px-4 py-3 text-right font-mono">{cat.total}</td>
+                  <td class="px-4 py-3 text-right font-mono">{cat.pct}%</td>
+                  <td class="px-4 py-3 text-right font-mono" style="color:#9B1C1C">{cat.seniorCount}★</td>
+                </tr>
+                {cat.subcategories.map((sub) => (
+                  <tr class="border-b" style="border-color:rgba(34,34,34,0.12);color:var(--mf-muted,#444444)">
+                    <td class="px-4 py-2.5 pl-8 text-xs sm:text-sm">{sub.name}</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-xs sm:text-sm">{sub.total}</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-xs sm:text-sm">
+                      {((sub.total / totalCount) * 100).toFixed(1)}%
+                    </td>
+                    <td class="px-4 py-2.5 text-right font-mono text-xs sm:text-sm">{sub.senior}★</td>
+                  </tr>
+                ))}
+              </>
+            ))}
+            <tr class="font-bold" style="background:#14213D;color:#FAF8F4">
+              <td class="px-4 py-3">TOTAL OFFICIAL FORM {CIVICS_META.formNumber}</td>
+              <td class="px-4 py-3 text-right font-mono">{totalCount}</td>
+              <td class="px-4 py-3 text-right font-mono">100.0%</td>
+              <td class="px-4 py-3 text-right font-mono">{total6520}★</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- What Actually Feels Harder in 2026 -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+        <h2 class="text-xl font-bold" style="color:#14213D">
+          5 Concrete Shifts Applicants Notice in 2026
+        </h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+          <li><strong>More System of Government detail:</strong> Subcategory B alone carries <strong>47 questions</strong> (36.7% of the bank), covering checks and balances, Electoral College, Cabinet roles, and federal vs. state powers.</li>
+          <li><strong>Exact multi-item prompts:</strong> Several 128-question items ask for <em>two</em> or <em>three</em> examples (for instance, 3 branches, 2 Cabinet-level positions, or 3 original states) rather than just one.</li>
+          <li><strong>Longer oral stamina:</strong> Answering up to 20 spoken questions takes roughly 5 to 8 minutes of focused recall under interview stress—double the 2008 length.</li>
+          <li><strong>8 dynamic official prompts:</strong> Q#23 (Senators), Q#29 (Representative), Q#30★ (House Speaker), Q#38★ (President), Q#39★ (Vice President), Q#57 (Chief Justice), Q#61★ (Governor), and Q#62 (State Capital) must reflect current 2026 officeholders.</li>
+          <li><strong>No penalty for alternate wording:</strong> USCIS officers accept any officially listed correct answer or accurate phrasing—memorizing one short, clear answer per prompt is faster than reciting entire paragraphs.</li>
+        </ul>
+      </div>
+
+      <div class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+        <h2 class="text-xl font-bold" style="color:#14213D">
+          2026 Verified Federal Snapshot ({FEDERAL_OFFICIALS_2026.asOfDate})
+        </h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+          <li><strong>Q#38★ President:</strong> {FEDERAL_OFFICIALS_2026.president} (also accepted: Donald Trump, Trump).</li>
+          <li><strong>Q#39★ Vice President:</strong> {FEDERAL_OFFICIALS_2026.vicePresident} (also accepted: Vance).</li>
+          <li><strong>Q#30★ Speaker of the House:</strong> {FEDERAL_OFFICIALS_2026.speakerOfHouse} (also accepted: Johnson).</li>
+          <li><strong>Q#57 Chief Justice:</strong> {FEDERAL_OFFICIALS_2026.chiefJustice} (also accepted: John Roberts, Roberts).</li>
+          <li><strong>Q#23, Q#29, Q#61★, Q#62 (State/District):</strong> Look up your exact state answers in our <a href="/states/" class="underline font-semibold" style="color:#9B1C1C">50 States &amp; D.C. Directory</a>.</li>
+        </ul>
+        <p class="text-xs pt-2" style="color:var(--mf-muted,#444444)">
+          Source attribution: Public-domain study items published by USCIS at{' '}
+          <a href={CIVICS_META.officialSourceUrl} target="_blank" rel="noopener noreferrer" class="underline">uscis.gov</a>.
+          CivicDrill is an independent educational tool and is not affiliated with USCIS or DHS.
+        </p>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section data-mf-track="faq" class="space-y-3">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        Frequently Asked Questions on the 2025/2026 Civics Test Changes
+      </h2>
+      {faqLd.mainEntity.map((item) => (
+        <details class="border p-4" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+          <summary class="font-bold text-sm sm:text-base cursor-pointer" style="color:#14213D">
+            {item.name}
+          </summary>
+          <p class="mt-2.5 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+            {item.acceptedAnswer.text}
+          </p>
+        </details>
+      ))}
+    </section>
+
+    <!-- Internal Navigation Strip -->
+    <section class="border-t pt-6 flex flex-wrap gap-3 text-sm font-semibold" style="border-color:rgba(34,34,34,0.2)">
+      <a href="/practice/" class="underline" style="color:#9B1C1C">Oral 128-Q Mock Exam →</a>
+      <a href="/states/" class="underline" style="color:#14213D">50-State Official Lookup</a>
+      <a href="/65-20-senior/" class="underline" style="color:#14213D">65/20 Senior Mode</a>
+      <a href="/reading-writing/" class="underline" style="color:#14213D">Reading &amp; Writing Practice</a>
+      <a href="/handbook/" class="underline" style="color:#14213D">Study Handbook Guides</a>
+      <a href="/es/" class="underline" style="color:#14213D">Estudio en Español</a>
+    </section>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var radios = document.querySelectorAll('input[name="n400_filing_period"]');
+      var ageInput = document.getElementById('n400-applicant-age');
+      var lprInput = document.getElementById('n400-lpr-years');
+      var cardAfter = document.getElementById('period-card-after');
+      var cardBefore = document.getElementById('period-card-before');
+
+      var badgeEl = document.getElementById('n400-verdict-badge');
+      var versionEl = document.getElementById('n400-out-version');
+      var scoreEl = document.getElementById('n400-out-score');
+      var englishEl = document.getElementById('n400-out-english');
+      var summaryEl = document.getElementById('n400-out-summary');
+      var primaryCta = document.getElementById('n400-primary-cta');
+      var secondaryCta = document.getElementById('n400-secondary-cta');
+      var presetBtns = document.querySelectorAll('.n400-preset-btn');
+
+      var trackSent = false;
+      var trackTimer = null;
+
+      function getSelectedPeriod() {
+        for (var i = 0; i < radios.length; i++) {
+          if (radios[i].checked) return radios[i].value;
+        }
+        return 'on_or_after';
+      }
+
+      function stylePeriodCards(period) {
+        if (cardAfter) {
+          cardAfter.style.borderWidth = period === 'on_or_after' ? '2px' : '1px';
+          cardAfter.style.borderColor = period === 'on_or_after' ? '#14213D' : 'rgba(20,33,61,0.28)';
+        }
+        if (cardBefore) {
+          cardBefore.style.borderWidth = period === 'before' ? '2px' : '1px';
+          cardBefore.style.borderColor = period === 'before' ? '#14213D' : 'rgba(20,33,61,0.28)';
+        }
+      }
+
+      function scheduleTrack(verdictKey) {
+        if (trackSent) return;
+        if (trackTimer) clearTimeout(trackTimer);
+        trackTimer = setTimeout(function () {
+          if (trackSent) return;
+          trackSent = true;
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'tool_complete', path: location.pathname, meta: verdictKey }),
+          }).catch(function () {});
+        }, 350);
+      }
+
+      function evaluate(fromUser) {
+        var period = getSelectedPeriod();
+        var isNew = period !== 'before';
+        var rawAge = ageInput ? parseInt(ageInput.value, 10) : 36;
+        var rawLpr = lprInput ? parseInt(lprInput.value, 10) : 5;
+        var age = isNaN(rawAge) ? 36 : Math.max(0, rawAge);
+        var lpr = isNaN(rawLpr) ? 0 : Math.max(0, rawLpr);
+
+        stylePeriodCards(period);
+
+        var is6520 = age >= 65 && lpr >= 20;
+        var is5020 = !is6520 && age >= 50 && lpr >= 20;
+        var is5515 = !is6520 && !is5020 && age >= 55 && lpr >= 15;
+
+        var badgeText = '';
+        var badgeBg = '#9B1C1C';
+        var versionText = isNew
+          ? '2025/2026 128-Question Form M-1778'
+          : '2008 100-Question Test (Form M-638)';
+        var scoreText = '';
+        var englishText = '';
+        var summaryText = '';
+        var ctaHref = '/practice/';
+        var ctaLabel = 'Start 2026 20-Question Oral Mock Exam →';
+        var secHref = '/reading-writing/';
+        var secLabel = 'Practice English Reading & Writing';
+        var verdictKey = '';
+
+        if (is6520) {
+          badgeText = isNew ? '2025/2026 · 65/20 Senior Exemption' : '2008 Legacy · 65/20 Senior Exemption';
+          badgeBg = '#14532D';
+          scoreText = '6/10 to pass (up to 10 asked from 20★ starred questions, stops at 5 wrong)';
+          englishText = 'Exempt under 65/20 Rule — Native language interpreter allowed + 20★ reduced bank';
+          summaryText = isNew
+            ? 'At age ' + age + ' with ' + lpr + ' years as a permanent resident, you qualify for the 65/20 senior special consideration under the 2025/2026 Form M-1778 test: study only the 20 starred (*) questions and take the oral exam in your native language with an interpreter.'
+            : 'Because you filed before Oct 20, 2025 and meet the 65/20 rule (age ' + age + ', ' + lpr + ' yrs LPR), you take the 2008 65/20 starred 20-question civics pool in your native language (pass at 6/10).';
+          ctaHref = '/65-20-senior/';
+          ctaLabel = 'Launch 65/20 Senior 20★ Trainer →';
+          secHref = '/es/';
+          secLabel = 'Practicar en Español (ES)';
+          verdictKey = (isNew ? 'm1778' : 'legacy2008') + '_6520';
+        } else if (is5020 || is5515) {
+          var ruleLabel = is5020 ? '50/20' : '55/15';
+          badgeText = (isNew ? '2025/2026' : '2008 Legacy') + ' · ' + ruleLabel + ' English Exemption';
+          badgeBg = '#14213D';
+          scoreText = isNew
+            ? '12/20 to pass (up to 20 oral questions from full 128-Q bank, stops at 9 wrong)'
+            : '6/10 to pass (up to 10 oral questions from 100-Q bank, stops at 5 wrong)';
+          englishText = 'Exempt under ' + ruleLabel + ' Rule — Native language interpreter allowed (full civics bank)';
+          summaryText = 'At age ' + age + ' with ' + lpr + ' years as a green card holder, you are exempt from the English reading & writing test under the ' + ruleLabel + ' rule and may bring an interpreter for the ' + (isNew ? 'full 128-question Form M-1778 civics test (pass 12/20, stop at 9 wrong).' : 'full 2008 100-question civics test (pass 6/10).');
+          ctaHref = '/es/';
+          ctaLabel = 'Open Bilingual Spanish / Native-Language Trainer →';
+          secHref = '/practice/';
+          secLabel = 'Practice 20-Question Mock Exam';
+          verdictKey = (isNew ? 'm1778' : 'legacy2008') + '_' + (is5020 ? '5020' : '5515');
+        } else {
+          badgeText = isNew ? '2025/2026 Standard Track' : '2008 Legacy Standard Track';
+          badgeBg = isNew ? '#9B1C1C' : '#14213D';
+          scoreText = isNew
+            ? '12/20 to pass (up to 20 oral questions from 128-Q bank, stops at 9 wrong)'
+            : '6/10 to pass (up to 10 oral questions from 100-Q bank, stops at 5 wrong)';
+          englishText = 'Required — Read 1 of 3 & write 1 of 3 dictated sentences in English';
+          summaryText = isNew
+            ? 'Because your Form N-400 filing is on or after October 20, 2025 and no age/residency exemption applies, prepare the full 128-question Form M-1778 bank (pass at 12/20, stops at 9 wrong) plus the English reading and writing test.'
+            : 'Because your Form N-400 was received before October 20, 2025, USCIS administers the legacy 2008 100-question civics test (pass at 6/10, stops at 5 wrong) plus the standard English reading and writing test.';
+          ctaHref = '/practice/';
+          ctaLabel = isNew ? 'Start 2026 20-Question Oral Mock Exam →' : 'Practice Official Civics Oral Drill →';
+          secHref = '/reading-writing/';
+          secLabel = 'Practice English Reading & Writing';
+          verdictKey = (isNew ? 'm1778' : 'legacy2008') + '_standard';
+        }
+
+        if (badgeEl) {
+          badgeEl.textContent = badgeText;
+          badgeEl.style.background = badgeBg;
+        }
+        if (versionEl) versionEl.textContent = versionText;
+        if (scoreEl) scoreEl.textContent = scoreText;
+        if (englishEl) englishEl.textContent = englishText;
+        if (summaryEl) summaryEl.textContent = summaryText;
+        if (primaryCta) {
+          primaryCta.setAttribute('href', ctaHref);
+          primaryCta.textContent = ctaLabel;
+        }
+        if (secondaryCta) {
+          secondaryCta.setAttribute('href', secHref);
+          secondaryCta.textContent = secLabel;
+        }
+
+        if (fromUser) scheduleTrack(verdictKey);
+      }
+
+      for (var i = 0; i < radios.length; i++) {
+        radios[i].addEventListener('change', function () { evaluate(true); });
+      }
+      if (ageInput) {
+        ageInput.addEventListener('input', function () { evaluate(true); });
+        ageInput.addEventListener('change', function () { evaluate(true); });
+      }
+      if (lprInput) {
+        lprInput.addEventListener('input', function () { evaluate(true); });
+        lprInput.addEventListener('change', function () { evaluate(true); });
+      }
+      for (var j = 0; j < presetBtns.length; j++) {
+        presetBtns[j].addEventListener('click', function () {
+          var pPeriod = this.getAttribute('data-preset-period') || 'on_or_after';
+          var pAge = this.getAttribute('data-preset-age') || '36';
+          var pLpr = this.getAttribute('data-preset-lpr') || '5';
+          for (var k = 0; k < radios.length; k++) {
+            radios[k].checked = radios[k].value === pPeriod;
+          }
+          if (ageInput) ageInput.value = pAge;
+          if (lprInput) lprInput.value = pLpr;
+          evaluate(true);
+        });
+      }
+
+      evaluate(false);
+    })();
+  </script>
+</BaseLayout>

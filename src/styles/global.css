@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Federal Almanac Editorial Palette */
+    --mf-bg: #F6F7FA;
+    --mf-surface: #FFFFFF;
+    --mf-surface-alt: #EDF0F6;
+    --mf-ink: #14213D;
+    --mf-muted: #475569;
+    --mf-accent: #9B1C1C;
+    --mf-accent-ink: #FFFFFF;
+    --mf-pass: #15803D;
+    --mf-border: #CBD5E1;
+    --mf-radius: 8px;
+
+    /* Civic Editorial Type Stack */
+    --mf-font-sans: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mf-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --mf-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Backwards-compatible aliases */
+    --bg-ivory: var(--mf-bg);
+    --bg-paper: var(--mf-surface);
+    --ink-primary: var(--mf-ink);
+    --ink-muted: var(--mf-muted);
+    --accent-sage: var(--mf-pass);
+    --accent-gold: var(--mf-accent);
+    --border-warm: var(--mf-border);
+  }
+
+  html {
+    background-color: var(--mf-bg);
+    color: var(--mf-ink);
+    scroll-behavior: smooth;
+    font-family: var(--mf-font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display, .font-serif-display {
+    font-family: var(--mf-font-display);
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono, code, pre {
+    font-family: var(--mf-font-mono);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--mf-ink);
+    outline-offset: 2px;
+  }
+}
+
+.mf-card,
+.paper-card {
+  background: var(--mf-surface);
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius);
+  box-shadow: 0 1px 2px rgba(20, 33, 61, 0.05);
+}
+
+.mf-card-interactive {
+  background: var(--mf-surface);
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius);
+  box-shadow: 0 1px 2px rgba(20, 33, 61, 0.05);
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.mf-card-interactive:hover {
+  border-color: var(--mf-ink);
+  box-shadow: 0 3px 10px rgba(20, 33, 61, 0.08);
+}
+
+.mf-btn-primary {
+  background: var(--mf-accent);
+  color: var(--mf-accent-ink);
+  border: 1px solid var(--mf-accent);
+  border-radius: var(--mf-radius);
+  cursor: pointer;
+  transition: filter 140ms ease, background-color 140ms ease;
+}
+
+.mf-btn-primary:hover {
+  filter: brightness(0.92);
+}
+
+.mf-btn-navy {
+  background: var(--mf-ink);
+  color: #FFFFFF;
+  border: 1px solid var(--mf-ink);
+  border-radius: var(--mf-radius);
+  cursor: pointer;
+  transition: filter 140ms ease;
+}
+
+.mf-btn-navy:hover {
+  filter: brightness(1.12);
+}
+
+.mf-btn-pass {
+  background: var(--mf-pass);
+  color: #FFFFFF;
+  border: 1px solid var(--mf-pass);
+  border-radius: var(--mf-radius);
+  cursor: pointer;
+  transition: filter 140ms ease;
+}
+
+.mf-btn-pass:hover {
+  filter: brightness(0.92);
+}
+
+.mf-btn-secondary {
+  background: var(--mf-surface);
+  color: var(--mf-ink);
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.mf-btn-secondary:hover {
+  border-color: var(--mf-ink);
+  background: var(--mf-surface-alt);
+}
+
+.mf-almanac-stripe {
+  height: 3px;
+  background: linear-gradient(90deg, #14213D 0%, #14213D 68%, #9B1C1C 68%, #9B1C1C 100%);
+}
+
+.mf-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print,
+  button,
+  select,
+  input[type="search"],
+  .mf-almanac-stripe {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-size: 11pt;
+  }
+
+  .mf-card,
+  .paper-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+    border-color: #94A3B8 !important;
+  }
+}

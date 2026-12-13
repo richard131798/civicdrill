@@ -1,0 +1,288 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { FEDERAL_OFFICIALS_2026 } from '../../data/officials-2026';
+
+const canonical = `${SITE.url}/handbook/n400-naturalization-interview-reading-writing-checklist/`;
+const title = 'N-400 Interview: English Reading, Writing & Day-Of Checklist (2026)';
+const description =
+  'Practical 2026 guide to the USCIS English reading and tablet writing test (read 1 of 3, write 1 of 3), official vocabulary groups, grading rules, and N-400 binder checklist.';
+
+const vocabCategories = [
+  {
+    group: 'People & Leaders',
+    readingWords: 'Abraham Lincoln, George Washington',
+    writingWords: 'Adams, Lincoln, Washington',
+    sampleSentence: 'Abraham Lincoln was the President during the Civil War.',
+  },
+  {
+    group: 'Civics & Government',
+    readingWords: 'American flag, Bill of Rights, capital, citizen, Congress, Constitution, President, Senators, White House',
+    writingWords: 'citizens, Congress, Father of Our Country, flag, free, freedom of speech, President, right, Senators, state, taxes, vote, White House',
+    sampleSentence: 'Citizens can vote and elect Congress.',
+  },
+  {
+    group: 'Places & Geography',
+    readingWords: 'America, United States, U.S.',
+    writingWords: 'Alaska, California, Canada, Delaware, Mexico, New York City, United States, Washington, Washington, D.C.',
+    sampleSentence: 'Washington, D.C. is the capital of the United States.',
+  },
+  {
+    group: 'Holidays & Months',
+    readingWords: 'Presidents’ Day, Memorial Day, Flag Day, Independence Day, Labor Day, Columbus Day, Thanksgiving',
+    writingWords: 'February, May, June, July, September, October, November, Presidents’ Day, Memorial Day, Flag Day, Independence Day, Labor Day, Columbus Day, Thanksgiving',
+    sampleSentence: 'Independence Day is in July.',
+  },
+  {
+    group: 'Question Words & Verbs',
+    readingWords: 'How, What, When, Where, Who, Why, can, come, do/does, elects, have/has, is/are/was/be, lives/lived, meet, name, pay, vote, want',
+    writingWords: 'can, come, elect, have/has, is/was/be, lives/lived, meets, pay, vote, want',
+    sampleSentence: 'Congress meets in Washington, D.C.',
+  },
+];
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Handbook', item: `${SITE.url}/handbook/` },
+    { '@type': 'ListItem', position: 3, name: 'N-400 Reading, Writing & Interview Checklist', item: canonical },
+  ],
+};
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: '2025-11-10',
+  dateModified: FEDERAL_OFFICIALS_2026.asOfDate,
+  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: { '@type': 'ImageObject', url: `${SITE.url}/og-cover.png` },
+  },
+  mainEntityOfPage: canonical,
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How many sentences must I read and write to pass the USCIS English test?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'You get up to 3 tries for reading and up to 3 tries for writing. You pass reading as soon as you read 1 sentence aloud cleanly, and you pass writing as soon as you write 1 dictated sentence cleanly on the USCIS digital tablet.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Will minor capitalization or punctuation mistakes fail the USCIS writing test?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Under USCIS Policy Manual guidelines, minor capitalization, punctuation, or small spelling slips that do not change the meaning of the sentence are generally forgiven. However, omitting key content words, writing abbreviations instead of full words (other than U.S. or D.C.), or making the sentence unreadable will count as a miss.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Do I write on paper or a digital tablet at the 2026 naturalization interview?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Most USCIS field offices now use a digital tablet with a stylus for both reading display and writing dictation. Write slowly in clear print letters rather than fast cursive so the officer can read every word easily.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={[breadcrumbLd, articleLd, faqLd]}
+>
+  <article class="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <nav aria-label="Breadcrumb" class="text-xs font-medium" style="color:var(--mf-muted,#444444)">
+      <ol class="flex flex-wrap items-center gap-1.5">
+        <li><a href="/" class="hover:underline">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/handbook/" class="hover:underline">Handbook</a></li>
+        <li aria-hidden="true">/</li>
+        <li class="font-semibold" style="color:#14213D">N-400 Reading, Writing &amp; Checklist</li>
+      </ol>
+    </nav>
+
+    <header class="border-b pb-6 space-y-3" style="border-color:rgba(34,34,34,0.22)">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider">
+        <span class="px-2 py-0.5 font-bold text-white" style="background:#14213D">English Test + Interview Day</span>
+        <span class="px-2 py-0.5 border" style="border-color:#9B1C1C;color:#9B1C1C">Updated {FEDERAL_OFFICIALS_2026.asOfDate}</span>
+        <span style="color:var(--mf-muted,#444444)">7 min read</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight" style="color:#14213D">
+        N-400 Naturalization Interview: English Reading, Writing &amp; Document Checklist
+      </h1>
+      <p class="text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        During your 15-to-25-minute N-400 appointment, the USCIS officer tests three English skills—<strong>speaking</strong> (evaluated
+        naturally while reviewing your N-400), <strong>reading</strong> (1 of 3 sentences aloud), and <strong>writing</strong> (1 of 3
+        dictated sentences on a digital tablet)—alongside the 2025/2026 128-question civics exam.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href="/reading-writing/" class="mf-btn-primary px-5 py-2.5 text-sm font-bold">
+          Open Interactive Reading &amp; Writing Drill →
+        </a>
+        <a
+          href="/practice/"
+          class="border px-4 py-2.5 text-sm font-semibold"
+          style="border-color:#14213D;color:#14213D;background:var(--mf-surface-alt,#F2EFE9)"
+        >
+          Practice 128-Q Civics Oral Exam
+        </a>
+      </div>
+    </header>
+
+    <!-- Official Vocabulary Matrix Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold" style="color:#14213D">
+        1. Official USCIS Reading &amp; Writing Vocabulary Groups
+      </h2>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--mf-muted,#444444)">
+        Every reading and writing sentence is built strictly from USCIS’s published ~65-word reading and ~75-word writing vocabulary
+        lists. Master the spelling of tricky proper nouns (<strong>Delaware, California, Washington, Lincoln, Citizens, Independence,
+        February, Thanksgiving</strong>) and you eliminate 90% of writing errors.
+      </p>
+
+      <div class="overflow-x-auto border" style="border-color:var(--mf-border,#222222);background:var(--mf-surface,#FFFFFF)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs font-mono uppercase tracking-wider" style="background:#14213D;color:#FAF8F4;border-color:#14213D">
+              <th class="px-4 py-3">Vocabulary Group</th>
+              <th class="px-4 py-3">Key Writing Words to Spell Cleanly</th>
+              <th class="px-4 py-3">Realistic Practice Sentence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {vocabCategories.map((row) => (
+              <tr class="border-b last:border-b-0" style="border-color:rgba(34,34,34,0.16)">
+                <td class="px-4 py-3 font-bold whitespace-nowrap" style="color:#9B1C1C">{row.group}</td>
+                <td class="px-4 py-3 text-xs sm:text-sm" style="color:var(--mf-muted,#444444)">{row.writingWords}</td>
+                <td class="px-4 py-3 font-medium" style="color:#14213D">“{row.sampleSentence}”</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- What Officers Pass vs Fail -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+        <h2 class="text-xl font-bold" style="color:#14213D">
+          2. What USCIS Officers Forgive (Pass)
+        </h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+          <li><strong>Accents &amp; natural pauses:</strong> Heavy accents never fail reading as long as every word is intelligible and conveys clear meaning.</li>
+          <li><strong>Numbers as numerals or words:</strong> Writing either <code>50</code> or <code>fifty</code> (or <code>100</code> vs. <code>one hundred</code>) is accepted.</li>
+          <li><strong>Minor capitalization or period slips:</strong> Missing a period at the end or a stray lowercase letter does not automatically fail writing.</li>
+          <li><strong>Asking for a repeat:</strong> Asking the officer to read the writing sentence a second time slowly is allowed.</li>
+        </ul>
+      </div>
+
+      <div class="border p-6 space-y-3" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+        <h2 class="text-xl font-bold" style="color:#9B1C1C">
+          3. Mistakes That Count as a Miss
+        </h2>
+        <ul class="list-disc pl-5 space-y-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">
+          <li><strong>Skipping a content word:</strong> Leaving out a noun, verb, or state name (e.g., skipping "the Civil War" or "July").</li>
+          <li><strong>Unrecognized abbreviations:</strong> Writing "Pres." instead of "President" or "govt" instead of "government" (only standard forms like <em>U.S.</em> or <em>D.C.</em> are safe).</li>
+          <li><strong>Long silent pauses in reading:</strong> Stopping for many seconds on key words or substituting a different word that changes meaning.</li>
+          <li><strong>Illegible stylus handwriting:</strong> Print each letter clearly on the tablet; erase and rewrite if a letter looks ambiguous.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Interactive N-400 Interview Day Binder Checklist -->
+    <section
+      data-mf-track="tool-workbench"
+      class="border-2 p-6 space-y-4"
+      style="background:var(--mf-surface-alt,#F2EFE9);border-color:#14213D"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xl font-bold" style="color:#14213D">
+          4. N-400 Interview Day Document &amp; Timing Checklist
+        </h2>
+        <button
+          id="print-checklist-btn"
+          type="button"
+          class="border px-3 py-1.5 text-xs font-mono font-bold uppercase cursor-pointer"
+          style="background:#FFFFFF;border-color:#14213D;color:#14213D"
+        >
+          Print Checklist
+        </button>
+      </div>
+      <p class="text-sm" style="color:var(--mf-muted,#444444)">
+        Arrive at your USCIS field office <strong>15 to 30 minutes</strong> before your appointment time (security screening takes 10–15 minutes).
+        Verify every document the evening before:
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="n400_doc_1" class="mt-1 h-4 w-4 accent-red-800" />
+          <span><strong>Appointment Notice (Form I-797C):</strong> Original printed copy with barcode.</span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="n400_doc_2" class="mt-1 h-4 w-4 accent-red-800" />
+          <span><strong>Permanent Resident Card (Green Card):</strong> Even if expired or paired with an extension notice.</span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="n400_doc_3" class="mt-1 h-4 w-4 accent-red-800" />
+          <span><strong>State Photo ID &amp; All Passports:</strong> Current and expired passports covering the last 5 years (or 3 years if marriage-based).</span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="n400_doc_4" class="mt-1 h-4 w-4 accent-red-800" />
+          <span><strong>IRS Tax Transcripts:</strong> Last 5 years (or 3 years for marriage-based N-400), plus any payment plan proof.</span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="n400_doc_5" class="mt-1 h-4 w-4 accent-red-800" />
+          <span><strong>Copy of Your Filed N-400:</strong> Review Part 9/Part 12 "Yes/No" vocabulary and exact travel dates outside the U.S.</span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="n400_doc_6" class="mt-1 h-4 w-4 accent-red-800" />
+          <span><strong>Civil &amp; Selective Service Records:</strong> Marriage/divorce certificates, birth certificates of children, Selective Service registration (if applicable).</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section data-mf-track="faq" class="space-y-3">
+      <h2 class="text-2xl font-bold" style="color:#14213D">Frequently Asked Questions</h2>
+      {faqLd.mainEntity.map((item) => (
+        <details class="border p-4" style="background:var(--mf-surface,#FFFFFF);border-color:var(--mf-border,#222222)">
+          <summary class="font-bold text-sm sm:text-base cursor-pointer" style="color:#14213D">{item.name}</summary>
+          <p class="mt-2 text-sm leading-relaxed" style="color:var(--mf-muted,#444444)">{item.acceptedAnswer.text}</p>
+        </details>
+      ))}
+    </section>
+
+    <footer class="border-t pt-6 flex flex-wrap gap-4 text-sm font-semibold" style="border-color:rgba(34,34,34,0.2)">
+      <a href="/reading-writing/" class="underline" style="color:#9B1C1C">Practice Reading &amp; Writing Now →</a>
+      <a href="/practice/" class="underline" style="color:#14213D">128-Question Civics Mock Exam</a>
+      <a href="/states/" class="underline" style="color:#14213D">2026 State Official Answers</a>
+      <a href="/handbook/" class="underline" style="color:#14213D">All Handbook Guides</a>
+    </footer>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('print-checklist-btn');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          window.print();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>
